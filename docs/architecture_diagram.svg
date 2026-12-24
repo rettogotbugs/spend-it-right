@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" font-family="system-ui, -apple-system, 'DM Sans', sans-serif">
+  <rect width="1120" height="640" rx="18" fill="#F2F6FA" />
+  <rect x="20" y="20" width="1080" height="600" rx="16" fill="#FFFFFF" stroke="#E7EBF0" stroke-width="1.5" />
+
+  <!-- Title Bar -->
+  <text x="44" y="56" font-size="11" font-weight="700" letter-spacing="1.8" fill="#788391">SYSTEM ARCHITECTURE · SPEND IT RIGHT</text>
+  <text x="44" y="80" font-size="20" font-weight="700" fill="#19212B">Strict Causal Pre-Publication ML Pipeline &amp; Deterministic INR Optimization</text>
+  <line x1="44" y1="96" x2="1076" y2="96" stroke="#E7EBF0" stroke-width="1.2" />
+
+  <!-- Stage 1: Offline Data & Parity Artifact -->
+  <rect x="44" y="116" width="320" height="220" rx="14" fill="#F7F9FC" stroke="#E7EBF0" stroke-width="1.2" />
+  <text x="62" y="140" font-size="11" font-weight="700" letter-spacing="1.2" fill="#5A6573">1. OFFLINE DATA &amp; PARITY CONTRACT</text>
+
+  <rect x="62" y="154" width="284" height="50" rx="10" fill="#FFFFFF" stroke="#D0D8E2" />
+  <text x="76" y="175" font-size="13" font-weight="600" fill="#19212B">Public YouTube India Trending</text>
+  <text x="76" y="193" font-size="11" fill="#5A6573">248,111 clean rows (&lt;= 2024-04-15) · 78,847 videos</text>
+
+  <path d="M204 204 L204 218" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="62" y="220" width="284" height="52" rx="10" fill="#F5EFD9" stroke="#E8DCBA" />
+  <text x="76" y="241" font-size="13" font-weight="600" fill="#19212B">Anonymized History &amp; Split Builder</text>
+  <text x="76" y="259" font-size="11" fill="#6E4D16">CR-001..CR-4521 · Raw &amp; mapping git-ignored</text>
+
+  <path d="M204 272 L204 284" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="62" y="286" width="284" height="38" rx="8" fill="#E3F0FC" stroke="#CBE0F7" />
+  <text x="76" y="309" font-size="11.5" font-weight="600" fill="#1C588C">creator_history_snapshots.csv.gz (5.3 MB)</text>
+
+  <!-- Stage 2: Point-in-Time Features & CatBoost -->
+  <rect x="392" y="116" width="336" height="220" rx="14" fill="#F7F9FC" stroke="#E7EBF0" stroke-width="1.2" />
+  <text x="410" y="140" font-size="11" font-weight="700" letter-spacing="1.2" fill="#5A6573">2. CAUSAL FEATURES &amp; CATBOOST v2</text>
+
+  <rect x="410" y="154" width="300" height="52" rx="10" fill="#FFFFFF" stroke="#D0D8E2" />
+  <text x="424" y="175" font-size="13" font-weight="600" fill="#19212B">Shared Pre-Publication Kernel</text>
+  <text x="424" y="193" font-size="11" fill="#5A6573">25 causal features · 0.0 train/serve diff (1,207 test)</text>
+
+  <path d="M560 206 L560 220" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="410" y="222" width="300" height="52" rx="10" fill="#EAE4F3" stroke="#DDD4EC" />
+  <text x="424" y="243" font-size="13" font-weight="600" fill="#19212B">CatBoost Quantile P10 / P50 / P90</text>
+  <text x="424" y="261" font-size="11" fill="#5D4B8A">Split 5,630 / 1,206 / 1,207 · v1_legacy blocked</text>
+
+  <path d="M560 274 L560 284" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="410" y="286" width="300" height="38" rx="8" fill="#DFEFE4" stroke="#CBE3D4" />
+  <text x="424" y="309" font-size="11.5" font-weight="600" fill="#25866B">Validation CQR (q_hat=0.2303 -> 81.44% cov)</text>
+
+  <!-- Stage 3: Agents & Deterministic Optimizer -->
+  <rect x="756" y="116" width="320" height="220" rx="14" fill="#F7F9FC" stroke="#E7EBF0" stroke-width="1.2" />
+  <text x="774" y="140" font-size="11" font-weight="700" letter-spacing="1.2" fill="#5A6573">3. AGENTS &amp; DETERMINISTIC OPTIMIZER</text>
+
+  <rect x="774" y="154" width="284" height="52" rx="10" fill="#FFFFFF" stroke="#D0D8E2" />
+  <text x="788" y="175" font-size="13" font-weight="600" fill="#19212B">3 Specialist Agents</text>
+  <text x="788" y="193" font-size="11" fill="#5A6573">Trend Scout · Influencer Intel · Campaign Auditor</text>
+
+  <path d="M916 206 L916 220" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="774" y="222" width="284" height="52" rx="10" fill="#F5EFD9" stroke="#E8DCBA" />
+  <text x="788" y="243" font-size="13" font-weight="600" fill="#19212B">Simulated INR CPM &amp; Risk Scoring</text>
+  <text x="788" y="261" font-size="11" fill="#6E4D16">is_simulated=true · Bounded multipliers</text>
+
+  <path d="M916 274 L916 284" stroke="#788391" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="774" y="286" width="284" height="38" rx="8" fill="#E3F0FC" stroke="#CBE0F7" />
+  <text x="788" y="309" font-size="11.5" font-weight="600" fill="#1C588C">0/1 Ceiling Knapsack + Budget Guard</text>
+
+  <!-- Horizontal Connectors between Top Blocks -->
+  <path d="M346 180 L408 180" stroke="#6CA9DB" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <path d="M710 248 L772 180" stroke="#6CA9DB" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+  <!-- Bottom Row: API, Semantic Boundary & Cloud Hosting -->
+  <rect x="44" y="366" width="500" height="226" rx="14" fill="#202321" />
+  <text x="64" y="394" font-size="11" font-weight="700" letter-spacing="1.2" fill="#6CA9DB">4. FASTAPI BACKEND · RENDER DOCKER CONTAINER</text>
+  <text x="64" y="416" font-size="14" font-weight="600" fill="#FFFFFF">https://spend-it-right-api.onrender.com</text>
+  <text x="64" y="436" font-size="11.5" fill="#9EA7A3">Packaged via Dockerfile + .dockerignore (315.9 MB Peak RSS &lt; 512 MB limit)</text>
+
+  <rect x="64" y="454" width="220" height="58" rx="10" fill="#2B302C" stroke="#3B423D" />
+  <text x="78" y="476" font-size="12" font-weight="600" fill="#FFFFFF">Semantic Guard (LLM/Parser)</text>
+  <text x="78" y="494" font-size="10.5" fill="#9EA7A3">Extracts constraints only; never metrics</text>
+
+  <rect x="298" y="454" width="226" height="58" rx="10" fill="#2B302C" stroke="#3B423D" />
+  <text x="312" y="476" font-size="12" font-weight="600" fill="#FFFFFF">API Endpoints + Caches</text>
+  <text x="312" y="494" font-size="10.5" fill="#9EA7A3">/health /plan /revise /report /creators</text>
+
+  <rect x="64" y="524" width="460" height="48" rx="10" fill="#272B28" />
+  <text x="78" y="546" font-size="11" font-weight="600" fill="#E3F0FC">Bundled: model_p10/p50/p90.cbm, evaluation.json, backtest, weekly_topic_data.csv</text>
+  <text x="78" y="563" font-size="10.5" fill="#9EA7A3">X-Cache: MISS (5.97s) -&gt; HIT (0.38s) · Full rejected lookup index per campaign</text>
+
+  <!-- Frontend Block -->
+  <rect x="576" y="366" width="500" height="226" rx="14" fill="#E3F0FC" stroke="#CBE0F7" stroke-width="1.4" />
+  <text x="596" y="394" font-size="11" font-weight="700" letter-spacing="1.2" fill="#1C588C">5. REACT + VITE + RECHARTS FRONTEND · VERCEL CDN</text>
+  <text x="596" y="416" font-size="14" font-weight="600" fill="#19212B">https://spend-it-right-six.vercel.app</text>
+  <text x="596" y="436" font-size="11.5" fill="#5A6573">CORS-verified HTTPS + 90s cold-start wake recovery + zero blind POST retries</text>
+
+  <rect x="596" y="454" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#CBE0F7" />
+  <text x="610" y="476" font-size="12" font-weight="600" fill="#19212B">Planner &amp; Workspace</text>
+  <text x="610" y="494" font-size="10.5" fill="#5A6573">Brief, INR allocation, CR Dossier, Copilot</text>
+
+  <rect x="830" y="454" width="226" height="58" rx="10" fill="#FFFFFF" stroke="#CBE0F7" />
+  <text x="844" y="476" font-size="12" font-weight="600" fill="#19212B">Evidence &amp; Backtest</text>
+  <text x="844" y="494" font-size="10.5" fill="#5A6573">Quantile metrics, CQR, 6-window audit</text>
+
+  <rect x="596" y="524" width="460" height="48" rx="10" fill="#FFFFFF" stroke="#CBE0F7" />
+  <text x="610" y="546" font-size="11" font-weight="600" fill="#19212B">Responsive Verified: Desktop (1280px) · Tablet (768px) · Mobile (390px)</text>
+  <text x="610" y="563" font-size="10.5" fill="#5A6573">VITE_API_BASE_URL baked at build time · Explicit simulated &amp; organic disclaimers</text>
+
+  <!-- Vertical Connectors down to API and across to Frontend -->
+  <path d="M916 336 L916 352 L294 352 L294 364" stroke="#6CA9DB" stroke-width="2" fill="none" marker-end="url(#arrowBlue)" />
+  <path d="M544 480 L574 480" stroke="#19212B" stroke-width="2" marker-end="url(#arrowDark)" />
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#788391" />
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#6CA9DB" />
+    </marker>
+    <marker id="arrowDark" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#19212B" />
+    </marker>
+  </defs>
+</svg>

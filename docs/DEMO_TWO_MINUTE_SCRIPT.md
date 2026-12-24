@@ -1,51 +1,55 @@
 # SPEND IT RIGHT — Two-Minute Live Product Demo Script (120 Seconds)
 
-**Format**: Single continuous screen recording of the live web app (`http://127.0.0.1:5173`) backed by the FastAPI + CatBoost strict `v2` server (`http://127.0.0.1:8000`). No slides; no mockups.
+**Live Production Target**: [https://spend-it-right-six.vercel.app](https://spend-it-right-six.vercel.app) backed by [https://spend-it-right-api.onrender.com](https://spend-it-right-api.onrender.com) (`commit 37e541d`).  
+**Format**: One continuous live browser walkthrough with no slide deck and no mock data.
 
 ---
 
-## Storyboard & Exact Dialogue
+## Shot List & Timeline
 
-### 0:00 – 0:15 | The Business Problem (Campaign Planner Landing)
-- **Visual**: Start on the **Campaign Planner** screen showing the `"CatBoost Quantile Models & Historical Cohort Ready"` health indicator. Hover briefly over the budget field (`₹10,00,000`).
-- **Narration (~35 words)**:
-  > "Indian brand managers routinely allocate ₹10 lakh across creators using follower counts and gut feel—even though creator views vary wildly post to post. **SPEND IT RIGHT** replaces guesswork with causal ML forecasting and deterministic optimization."
-
-### 0:15 – 0:30 | Enter an Unclear Natural-Language Goal
-- **Visual**: Click the **Skincare launch** preset (or type an ambiguous brief: *"We're launching an affordable sunscreen for college students in India. Budget is around ₹10 lakh. Want strong awareness and engagement, maybe educational creators."*).
-- **Narration (~35 words)**:
-  > "A manager can start with an ordinary, imprecise brief—an affordable college sunscreen launch around ₹10 lakh, prioritizing awareness and educational creators—without needing creator IDs, spreadsheets, or hand-built formulas."
-
-### 0:30 – 0:50 | Generate the Campaign Spending Recommendation
-- **Visual**: Click **Generate Campaign Plan**. Transition smoothly to **Campaign Workspace**, highlighting the top KPI strip (`₹10,00,000` budget, `₹9,72,000` allocated across `7` creators, `₹28,000` unallocated, `3.38 Cr` predicted gross median organic views) and the **Simulated Fee** labels.
-- **Narration (~45 words)**:
-  > "Our brief parser extracts constraints—never numbers—and triggers three agents plus a knapsack optimizer. With a ₹10 lakh cap, it allocates ₹9,72,000 across seven creators, explicitly leaves ₹28,000 unallocated, and clearly labels fees as simulated CPM assumptions and view estimates as organic—never guaranteed."
-
-### 0:50 – 1:10 | Inspect Creator Prediction & Agent Evidence
-- **Visual**: Click row **`CR-012`** to open the **Creator Evidence Dossier** side panel (`Education`, Simulated Fee `₹2,83,000`, `8` causal prior posts, `P10 / P50 / P90` calibrated interval `28.6L / 71.7L / 1.54 Cr` vs. `69.4L` baseline, plus top pre-publication drivers `prev_5_mean_views`, `prev_5_std_views`). Briefly close dossier and point to the three Specialist Agent cards (`Trend Scout`, `Influencer Intel`, `Campaign Auditor`).
-- **Narration (~45 words)**:
-  > "Clicking creator CR-012 opens their evidence dossier: eight prior observed posts, a ₹2,83,000 simulated fee, and a calibrated 80% range from 28.6 lakh to 1.54 crore views driven strictly by pre-publication history—alongside Trend Scout momentum and Campaign Auditor reliability checks."
-
-### 1:10 – 1:30 | Interrogate Decisions in the Decision Copilot
-- **Visual**: In **Decision Copilot**, type `"Why did you select CR-012?"` (or `"Exclude CR-012"`), show the instant evidence-backed response citing risk-adjusted ROI and eligibility, then run an interactive query/exclusion so the audience sees constraint enforcement.
-- **Narration (~40 words)**:
-  > "When the manager challenges a pick—asking why CR-012 was selected, or excluding a creator—the Copilot translates intent into constraints while the deterministic backend explains the decision using calibrated risk-adjusted views per rupee, never fabricated prose."
-
-### 1:30 – 1:45 | Revise Budget from ₹10 Lakh to ₹6 Lakh
-- **Visual**: Enter `"Reduce the budget to ₹6 lakh."` in **Decision Copilot** and click **Apply Revision**. Highlight the updated KPI strip (`₹6,00,000` budget, `₹5,97,000` allocated across `6` creators, `₹3,000` unallocated) and the **Session Revision History** diff (`Removed: CR-012, CR-2347, CR-1054`; `Added: CR-3253, CR-2485`).
-- **Narration (~35 words)**:
-  > "Cutting the budget to ₹6 lakh triggers a full re-optimization—never simple scaling. The system swaps expensive anchors for lower-fee educational fits, allocating ₹5,97,000 across six creators and logging every added and removed ID."
-
-### 1:45 – 2:00 | Show Strict ML Evaluation & Honest Uncertainty
-- **Visual**: Click **Model Evidence** (`catboost_strict_prepublication_v2`, `81.44%` CQR test coverage vs `80%` target, `0.00%` crossing rate, `LLM Baseline: Pending Credentials`) and briefly flash **Portfolio Backtest** (`6` non-overlapping windows, exploratory incomplete-coverage caveat, `Top Historical Reach (Proxy)`).
-- **Narration (~40 words)**:
-  > "Finally, Model Evidence proves integrity: strict pre-publication CatBoost v2 removes all target-post metadata, hits 81.4% calibrated test coverage versus 80% nominal, leaves uncredentialed LLM runs transparently pending, and discloses trending-data limits upfront. That is SPEND IT RIGHT."
+| Shot | Window | Duration | Screen / Action | Visual Focus |
+|---|---|---:|---|---|
+| **1** | `0:00 – 0:15` | 15s | Campaign Planner (warmed) | Dark sidebar, `Online` readiness card, `catboost_strict_prepublication_v2` |
+| **2** | `0:15 – 0:30` | 15s | Campaign Brief Entry | Click `"Skincare launch"` preset (`₹10,00,000` budget) -> `"Generate Campaign Plan"` |
+| **3** | `0:30 – 0:50` | 20s | Campaign Workspace Top | KPI strip (`₹10,00,000` across `30` creators, `7.29 Cr` median views) + Allocation chart |
+| **4** | `0:50 – 1:10` | 20s | Creator Dossier & Agents | Open `CR-2669` (`₹48,000` simulated, `9.78L–2.27 Cr` CQR range) -> close -> scroll Agents |
+| **5** | `1:10 – 1:25` | 15s | Decision Copilot (`₹6L`) | Submit `"Reduce the budget to ₹6 lakh."` -> show diff (`18` creators, `4.97 Cr` views) |
+| **6** | `1:25 – 1:40` | 15s | Decision Copilot (Exclude) | Submit `"Exclude CR-2669."` -> show 3-for-3 deterministic replacement |
+| **7** | `1:40 – 1:52` | 12s | Model Evidence | Point to `81.44%` CQR coverage, 12 causal feature bars, `Pending Credentials` LLM card |
+| **8** | `1:52 – 2:00` | 8s | Portfolio Backtest & Close | Show 6 disjoint cutoffs (`-48.74%` / `-49.85%`), incomplete-coverage caveat, close |
 
 ---
 
-## Pre-Recording Checklist (Do Before Capturing)
-- [ ] Start backend (`cd backend && uv run uvicorn main:app --host 127.0.0.1 --port 8000`) and verify `GET /api/health` shows `model_ready: true` and `dataset_ready: true`.
-- [ ] Start frontend (`cd apps/web && bun run dev -- --host 127.0.0.1 --port 5173`) at `1440x900` viewport, `100%` zoom, notifications muted.
-- [ ] Pre-warm browser once so `/api/creators` cache is warm (`X-Cache: HIT`, ~1.3 ms), then refresh Campaign Planner clean for `0:00`.
-- [ ] Confirm **Skincare launch** preset runs cleanly (`₹10L` -> `₹6L`) and `Model Evidence` renders `catboost_strict_prepublication_v2`.
-- [ ] Time a dry run with a stopwatch (`<= 120s`). Note: **Recording is performed manually by the team; do not treat this script as a finished video.**
+## Spoken Narration Script
+
+### `0:00 – 0:15` | Opening & Business Problem *(Shot 1 — Campaign Planner)*
+> "Indian brand managers routinely split ₹10 lakh creator budgets using surface follower counts or spreadsheets—even though creator view counts swing dramatically post to post. **SPEND IT RIGHT** turns an ordinary campaign goal into a calibrated, budget-constrained creator plan."
+
+### `0:15 – 0:30` | Brief Generation *(Shot 2 — Brief Input)*
+> "Let's test a real live brief on production: launching an affordable college sunscreen in India with a ₹10 lakh budget and a preference for educational creators. Notice there are no magic multipliers in the UI—when I click Generate, our parser extracts constraints only, never numbers."
+
+### `0:30 – 0:50` | ₹10 Lakh Campaign Allocation *(Shot 3 — Campaign Workspace)*
+> "In one pass, three specialist agents score eligible creators using strict pre-publication CatBoost models and a deterministic 0/1 knapsack. For ₹10 lakh, the system allocates across 30 creators for an estimated 7.29 crore near-7-day organic views—explicitly labelling fees as simulated INR assumptions, never guaranteed paid outcomes."
+
+### `0:50 – 1:10` | Creator Detail Inspection *(Shot 4 — Dossier + Rejected Candidates)*
+> "Clicking any creator, like CR-2669, opens their analyst dossier: six causal prior posts, an 80% calibrated interval from 9.8 lakh to 2.27 crore views, Trend Scout momentum, Campaign Auditor variance notes, and the exact ₹48,000 simulated pricing formula. We can also expand rejected candidates right below."
+
+### `1:10 – 1:25` | Decision Copilot — Budget Cut to ₹6 Lakh *(Shot 5)*
+> "What if the manager disagrees? In Decision Copilot, I'll type: *'Reduce the budget to ₹6 lakh.'* Instead of crudely scaling fees down, the backend re-runs the entire knapsack under the new ₹6 lakh cap, trimming 12 slots down to 18 creators and logging the exact diff."
+
+### `1:25 – 1:40` | Decision Copilot — Creator Exclusion *(Shot 6)*
+> "If the manager wants CR-2669 removed, typing *'Exclude CR-2669'* deterministically swaps out three creators and slots in three eligible replacements (`CR-4381`, `CR-2768`, `CR-3209`) while keeping spend right at ₹6 lakh."
+
+### `1:40 – 1:52` | Model Evidence *(Shot 7)*
+> "On Model Evidence, judges can audit every assumption: `catboost_strict_prepublication_v2` excludes all target-post metadata, runs 25 strictly causal features with exact train–serving parity, hits 81.44% validation-calibrated CQR coverage, and marks the uncredentialed LLM baseline transparently as Pending."
+
+### `1:52 – 2:00` | Portfolio Backtest & Honest Close *(Shot 8)*
+> "And Portfolio Backtest shows 6 non-overlapping historical cutoffs upfront—including where sparse trending-chart observations cause conservative proxy comparisons to lag (`-48.7%`). Evidence over hype—that is SPEND IT RIGHT."
+
+---
+
+## Pre-Recording Verification Checklist
+- [ ] Pre-warm `https://spend-it-right-api.onrender.com/api/health` (`Online` badge green in sidebar).
+- [ ] Verify desktop viewport `1280x850` or `1440x900` (`100%` zoom) before hitting Record.
+- [ ] Do not edit backtest caveats out of Frame 8; disclose exploratory status clearly.
+- *(Note: The live app workflow has been browser-verified on commit `37e541d`; actual screen recording/voiceover is performed by the presenting team.)*

@@ -26,7 +26,7 @@ Inspecting `.gitignore` confirms strict data/credential hygiene:
 - **Fail-Clearly Behavior**: If model artifacts or processed datasets are unavailable on startup, FastAPI logs a startup warning, reports `model_ready: false` / `missing_artifacts` on `GET /api/health`, and returns HTTP `503 MODEL_NOT_READY` on planning routes (never fabricating predictions).
 
 ## 4. Backend Deployment (Render via `render.yaml`)
-1. Connect your GitHub repository in **Render -> Blueprints** (uses [render.yaml](file:///Users/anshunavbora/Documents/Anshunav%20-%20Code/Spend%20It%20Right/render.yaml) and [backend/Dockerfile](file:///Users/anshunavbora/Documents/Anshunav%20-%20Code/Spend%20It%20Right/backend/Dockerfile)).
+1. Connect your GitHub repository in **Render -> Blueprints** (uses [render.yaml](../render.yaml) and [backend/Dockerfile](../backend/Dockerfile)).
 2. Set `CORS_ORIGINS` to your Vercel URL (e.g., `https://your-app.vercel.app`).
 3. Leave `LLM_PROVIDER=none` unless supplying a server-side provider key.
 4. Confirm Render health check passes at `GET /api/health` (`dataset_ready: true`, `model_ready: true`).

@@ -23,7 +23,7 @@
 - **Trending Selection Bias**: Dataset observes trending India videos only, not baseline non-trending uploads.
 - **Cold-Start Indistinguishability**: In `v2`, 51 test rows with `0` prior posts receive identical global priors (`Spearman = 0.0` within cold-start segment) and are rejected by `InfluencerIntelAgent` for campaign allocation.
 - **Observation Age Spread & Temporal Shift**: Snapshots span 5–9 days; CQR coverage (`81.44%`) is empirical under temporal shift, not an unconditional guarantee.
-- **Simulated Pricing & Proxy Backtest**: Documented in [PRICING_ASSUMPTIONS.md](PRICING_ASSUMPTIONS.md) and [BACKTEST_ROBUSTNESS.md](BACKTEST_ROBUSTNESS.md).
+- **Simulated Pricing & Proxy Backtest**: Documented in [pricing_config.json](../backend/optimizer/pricing_config.json) and [BACKTEST_ROBUSTNESS.md](BACKTEST_ROBUSTNESS.md).
 
 ## Train vs. Serving Feature Consistency Audit
 - **Resolved Architecture**: Production serving (`orchestrator.py`) and backtesting (`portfolio_backtest.py`) load **`creator_history_snapshots.csv.gz`** (`5.26 MB`, `248,111` anonymized deduplicated snapshots, 11 non-PII columns) plus `category_names.json` (`692 B`), rather than shipping the `409 MB` raw Kaggle CSV or falling back to the `8,043`-row `5–9d` subset table.
