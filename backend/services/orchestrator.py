@@ -70,6 +70,9 @@ class CampaignOrchestrator:
         self.settings = settings
         self.predictor = QuantilePredictor(settings.model_artifacts_dir)
         self.brief_parser = BriefParser(settings=settings)
+        self._trend_agent: TrendScoutAgent | None = None
+        self._intel_agent: InfluencerIntelAgent | None = None
+        self._auditor_agent = CampaignAuditorAgent()
         self._creators_cache: dict[tuple[Any, ...], CreatorsResponse] = {}
         self._history_cache: dict[tuple[str, int], tuple[pd.DataFrame, dict[int, str], pd.Timestamp]] = {}
         self._active_features_cache: dict[tuple[str, int, int, int], list[dict[str, Any]]] = {}
@@ -458,18 +461,20 @@ class CampaignOrchestrator:
         if not cand_rows:
             raise InfeasibleBudgetError("No eligible historical creators found in processed cohort.")
 
-        # Run all three specialist agents
-        trend_agent = TrendScoutAgent(processed_dir / "weekly_topic_data.csv")
-        intel_agent = InfluencerIntelAgent(self.settings.model_artifacts_dir)
-        auditor_agent = CampaignAuditorAgent()
+        # Run all three specialist agents (reuse loaded CatBoost predictor across requests)
+        topic_csv = processed_dir / "weekly_topic_data.csv"
+        if self._trend_agent is None or self._trend_agent.weekly_topic_csv != topic_csv:
+            self._trend_agent = TrendScoutAgent(topic_csv)
+        if self._intel_agent is None or self._intel_agent.artifacts_dir != self.settings.model_artifacts_dir:
+            self._intel_agent = InfluencerIntelAgent(self.settings.model_artifacts_dir)
 
-        trend_report = trend_agent.analyze(parsed_brief, as_of_utc=latest_cutoff)
+        trend_report = self._trend_agent.analyze(parsed_brief, as_of_utc=latest_cutoff)
         trend_by_topic = {str(f["topic"]): float(f["momentum_score"]) for f in trend_report.findings}
 
-        intel_report = intel_agent.analyze(parsed_brief, cand_rows)
+        intel_report = self._intel_agent.analyze(parsed_brief, cand_rows)
         intel_by_id = {str(f["creator_id"]): f for f in intel_report.findings}
 
-        auditor_report = auditor_agent.analyze(parsed_brief, cand_rows)
+        auditor_report = self._auditor_agent.analyze(parsed_brief, cand_rows)
         audit_by_id = {str(f["creator_id"]): f for f in auditor_report.findings}
 
         pricing_cfg = load_pricing_config()

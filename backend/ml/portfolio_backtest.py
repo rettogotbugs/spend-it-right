@@ -12,6 +12,7 @@ IMPORTANT TRANSPARENCY:
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -22,10 +23,7 @@ from agents.campaign_auditor import CampaignAuditorAgent
 from agents.influencer_intel import InfluencerIntelAgent
 from agents.trend_scout import TrendScoutAgent
 from config import settings
-from ml.feature_engineering import (
-    compute_creator_features_from_prior_snapshots,
-    compute_effective_observation_time,
-)
+from ml.feature_engineering import compute_effective_observation_time
 from ml.predictor import ModelNotReadyError, QuantilePredictor
 from optimizer.allocator import OptimizationConstraints, allocate_budget
 from optimizer.pricing import load_pricing_config, simulate_creator_price_inr
@@ -143,36 +141,124 @@ def build_as_of_creator_features(
         recent_cutoff = as_of_ts - pd.Timedelta(days=lookback_days)
         cat_lookup = category_names or {}
 
+        # Vectorized global snapshot stats & per-(creator_id, video_id) deduplication
+        snap_stats = causal.groupby("creator_id", sort=False).agg(
+            snap_cnt=("video_id", "size"),
+            last_eff=("effective_observed_at", "max"),
+        )
+        active_cids = set(snap_stats.index[snap_stats["last_eff"] >= recent_cutoff])
+        if not active_cids:
+            return []
+
+        causal_active = causal.loc[causal["creator_id"].isin(active_cids)]
+        dedup = (
+            causal_active.sort_values(["creator_id", "effective_observed_at", "view_count", "video_id"])
+            .drop_duplicates(subset=["creator_id", "video_id"], keep="last")
+            .sort_values(["creator_id", "_pub_ts", "effective_observed_at"])
+        )
+        if dedup.empty:
+            return []
+
+        ref_s = as_of_ts.timestamp()
+        cut_30_s = (as_of_ts - pd.Timedelta(days=30)).timestamp()
+        cut_90_s = (as_of_ts - pd.Timedelta(days=90)).timestamp()
+
+        cids = dedup["creator_id"].astype(str).to_numpy()
+        pub_dt = dedup["_pub_ts"]
+        pub_s = (pub_dt - pd.Timestamp("1970-01-01T00:00:00Z")).dt.total_seconds().to_numpy(dtype=float)
+        pub_hr = pub_dt.dt.hour.to_numpy(dtype=float)
+        pub_dow = pub_dt.dt.day_of_week.to_numpy(dtype=int)
+        views_arr = dedup["view_count"].to_numpy(dtype=float)
+        likes_arr = dedup["likes"].to_numpy(dtype=float)
+        comm_arr = dedup["comment_count"].to_numpy(dtype=float)
+        cat_arr = dedup["category_id"].to_numpy(dtype=int)
+        has_cat_name = "category_name" in dedup.columns
+        cat_name_arr = dedup["category_name"].astype(str).to_numpy() if has_cat_name else None
+        tlen_arr = (
+            dedup["title_len"].to_numpy(dtype=float)
+            if "title_len" in dedup.columns
+            else np.full(len(dedup), np.nan, dtype=float)
+        )
+        tag_arr = (
+            dedup["tag_count"].to_numpy(dtype=float)
+            if "tag_count" in dedup.columns
+            else np.full(len(dedup), np.nan, dtype=float)
+        )
+        desc_arr = (
+            dedup["has_description"].to_numpy(dtype=float)
+            if "has_description" in dedup.columns
+            else np.full(len(dedup), np.nan, dtype=float)
+        )
+        snap_cnt_map = snap_stats["snap_cnt"].to_dict()
+
         rows: list[dict[str, Any]] = []
-        for creator_id, grp in causal.groupby("creator_id", sort=True):
-            grp_sorted = grp.sort_values(["effective_observed_at", "_pub_ts", "video_id"])
-            if grp_sorted["effective_observed_at"].iloc[-1] < recent_cutoff:
-                continue
+        boundaries = np.flatnonzero(cids[1:] != cids[:-1]) + 1
+        starts = np.concatenate(([0], boundaries))
+        ends = np.concatenate((boundaries, [len(cids)]))
 
-            strict_feats = compute_creator_features_from_prior_snapshots(grp_sorted, as_of_ts)
-            if int(strict_feats["prior_post_count"]) < min_prior_posts:
+        for s, e in zip(starts, ends, strict=True):
+            n = int(e - s)
+            if n < min_prior_posts:
                 continue
+            cid = str(cids[s])
+            vw = views_arr[s:e]
+            v5 = vw[-5:]
+            v5_mean = float(np.mean(v5))
+            v5_std = float(np.std(v5, ddof=1)) if len(v5) >= 2 else np.nan
+            v5_cv = float(v5_std / v5_mean) if len(v5) >= 2 and v5_mean > 0 else np.nan
+            tot_v = float(np.sum(vw))
 
-            prior_posts = (
-                grp_sorted.sort_values(["effective_observed_at", "view_count"])
-                .groupby("video_id", as_index=False, sort=False)
-                .last()
-            )
-            cat_ids = prior_posts["category_id"].astype(int)
-            if "category_name" in prior_posts.columns:
-                cat_names_series = prior_posts["category_name"].astype(str)
+            p_s = pub_s[s:e]
+            cats = cat_arr[s:e]
+            cat_cnt = Counter(int(x) for x in cats)
+            primary_cid, primary_cnt = max(cat_cnt.items(), key=lambda kv: kv[1])
+            tl = tlen_arr[s:e]
+            tg = tag_arr[s:e]
+            dc = desc_arr[s:e]
+            p_hr = pub_hr[s:e]
+            dw_cnt = Counter(int(x) for x in pub_dow[s:e])
+            mode_dow = max(dw_cnt.items(), key=lambda kv: kv[1])[0]
+
+            if cat_name_arr is not None:
+                cname_list = cat_name_arr[s:e].tolist()
             else:
-                cat_names_series = cat_ids.map(lambda cid: cat_lookup.get(int(cid), f"Category {cid}"))
-
-            primary_cat = str(cat_names_series.value_counts().index[0])
-            avail_cats = "|".join(sorted(cat_names_series.unique().tolist()))
+                cname_list = [cat_lookup.get(int(x), f"Category {int(x)}") for x in cats]
+            cname_cnt = Counter(cname_list)
+            primary_cat = max(cname_cnt.items(), key=lambda kv: kv[1])[0]
+            avail_cats = "|".join(sorted(cname_cnt.keys()))
 
             rows.append(
                 {
-                    "creator_id": str(creator_id),
+                    "creator_id": cid,
                     "primary_category": primary_cat,
                     "available_categories": avail_cats,
-                    **strict_feats,
+                    "prior_post_count": n,
+                    "prior_snapshot_count": int(snap_cnt_map[cid]),
+                    "has_prior_history": 1,
+                    "prev_5_median_views": float(np.median(v5)),
+                    "prev_5_mean_views": v5_mean,
+                    "prev_all_median_views": float(np.median(vw)),
+                    "prev_5_std_views": v5_std,
+                    "prev_5_cv_views": v5_cv,
+                    "prev_5_median_likes": float(np.median(likes_arr[s:e][-5:])),
+                    "prev_5_median_comments": float(np.median(comm_arr[s:e][-5:])),
+                    "hist_like_to_view_ratio": float(np.sum(likes_arr[s:e]) / tot_v) if tot_v > 0 else np.nan,
+                    "hist_comment_to_view_ratio": float(np.sum(comm_arr[s:e]) / tot_v) if tot_v > 0 else np.nan,
+                    "days_since_last_prior_post": float((ref_s - p_s[-1]) / 86400.0),
+                    "prior_posts_30d": int(np.sum(p_s >= cut_30_s)),
+                    "prior_posts_90d": int(np.sum(p_s >= cut_90_s)),
+                    "prev_mean_title_len": float(np.nanmean(tl)) if not np.all(np.isnan(tl)) else np.nan,
+                    "prev_mean_tag_count": float(np.nanmean(tg)) if not np.all(np.isnan(tg)) else np.nan,
+                    "prev_has_description_rate": float(np.nanmean(dc)) if not np.all(np.isnan(dc)) else np.nan,
+                    "hist_primary_category_id": primary_cid,
+                    "hist_primary_category_share": float(primary_cnt / n),
+                    "hist_unique_categories_count": len(cat_cnt),
+                    "hist_mean_pub_hour_utc": float(np.mean(p_hr)),
+                    "hist_std_pub_hour_utc": float(np.std(p_hr, ddof=1)) if n >= 2 else np.nan,
+                    "hist_mode_pub_dayofweek_utc": float(mode_dow),
+                    "hist_mean_posting_interval_days": (
+                        float(np.mean(np.diff(p_s)) / 86400.0) if n >= 2 else np.nan
+                    ),
                 }
             )
         return rows
