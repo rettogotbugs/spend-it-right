@@ -331,7 +331,7 @@ export function App({
         <button
           type="button"
           onClick={() => selectScreen("home")}
-          className="mb-7 flex w-full items-center gap-3 rounded-xl px-1.5 py-1 text-left transition-opacity hover:opacity-90"
+          className="mb-7 flex w-full items-center gap-3 rounded-xl px-1.5 py-1 pr-10 text-left transition-opacity hover:opacity-90"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EFD9] text-[#202321]">
             <svg
@@ -443,7 +443,7 @@ export function App({
                 type="button"
                 aria-label="Close navigation"
                 onClick={() => setMobileNavOpen(false)}
-                className="absolute top-4 right-4 rounded-lg p-1.5 text-[#9EA7A3] hover:bg-[#2F3532] hover:text-white"
+                className="absolute top-4 right-4 z-20 rounded-lg p-1.5 text-[#9EA7A3] hover:bg-[#2F3532] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

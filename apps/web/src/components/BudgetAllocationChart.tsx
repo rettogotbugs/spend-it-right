@@ -77,16 +77,17 @@ export const BudgetAllocationChart: React.FC<BudgetAllocationChartProps> = ({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Bar Chart by Creator */}
-        <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC]/60 p-4 lg:col-span-7">
+        <div className="min-w-0 rounded-xl border border-[#E7EBF0] bg-[#F7F9FC]/60 p-4 lg:col-span-7">
           <p className="mb-3 text-xs font-medium text-[#5A6573]">
             Simulated Fee Allocation by Creator (INR)
           </p>
-          <div className="h-60 w-full">
+          <div className="h-60 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+              <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
                 <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E7EBF0" />
                 <XAxis
                   dataKey="creator_id"
+                  padding={{ left: 4, right: 8 }}
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 11, fill: "#5A6573" }}
@@ -110,7 +111,7 @@ export const BudgetAllocationChart: React.FC<BudgetAllocationChartProps> = ({
                   itemStyle={{ color: "#E3F0FC" }}
                   labelStyle={{ color: "#FFFFFF", fontWeight: 600 }}
                 />
-                <Bar dataKey="allocated_fee_inr" radius={[6, 6, 0, 0]} maxBarSize={38}>
+                <Bar dataKey="allocated_fee_inr" radius={[6, 6, 0, 0]} maxBarSize={26}>
                   {chartData.map((entry, idx) => (
                     <Cell
                       key={entry.creator_id}
