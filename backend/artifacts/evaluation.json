@@ -1,0 +1,690 @@
+{
+  "available": true,
+  "status": "trained",
+  "evaluated_at_utc": "2026-12-24T14:04:17.443908+00:00",
+  "model_version": "catboost_strict_prepublication_v2",
+  "target_definition": "near-seven-day observed views (5.0-9.0 days post-publication; median age 5.77d)",
+  "dataset_period": "2020-08-12 to 2024-04-15 UTC (India YouTube Trending Cohort)",
+  "train_size": 5630,
+  "validation_size": 1206,
+  "test_size": 1207,
+  "model_comparisons": [
+    {
+      "model_name": "CatBoost Strict v2 (P50, All Test)",
+      "split": "chronological_test",
+      "mae": 4796961.88,
+      "rmse": 11839174.03,
+      "mape_pct": 78.9,
+      "median_ae": 1523895.44,
+      "rmsle": 0.768966,
+      "r2": 0.32288,
+      "r2_log": 0.558967,
+      "spearman_rho": 0.771287,
+      "sample_size": 1207,
+      "notes": "Strict pre-publication 25 features only (no target title/tags/hour/category)."
+    },
+    {
+      "model_name": "CatBoost Strict v2 (P50, History Subset)",
+      "split": "chronological_test",
+      "mae": 4733183.97,
+      "rmse": 11302465.96,
+      "mape_pct": 76.45,
+      "median_ae": 1474129.91,
+      "rmsle": 0.751004,
+      "r2": 0.354291,
+      "r2_log": 0.581156,
+      "spearman_rho": 0.787476,
+      "sample_size": 1156,
+      "notes": "Evaluated on identical 1,156 test rows with >=1 prior observed post."
+    },
+    {
+      "model_name": "Baseline A: Creator Recent 5-Post Median",
+      "split": "chronological_test",
+      "mae": 5321512.13,
+      "rmse": 11523192.58,
+      "mape_pct": 57.54,
+      "median_ae": 1707835.5,
+      "rmsle": 1.288509,
+      "r2": 0.328824,
+      "r2_log": -0.232943,
+      "spearman_rho": 0.646516,
+      "sample_size": 1156,
+      "notes": "Excludes 51 cold-start rows with 0 prior posts."
+    },
+    {
+      "model_name": "Baseline A2: Creator All-Prior Median",
+      "split": "chronological_test",
+      "mae": 5799933.88,
+      "rmse": 12903950.29,
+      "mape_pct": 56.2,
+      "median_ae": 1677685.25,
+      "rmsle": 1.221209,
+      "r2": 0.158341,
+      "r2_log": -0.10751,
+      "spearman_rho": 0.628816,
+      "sample_size": 1156,
+      "notes": "All causal prior observed posts per creator."
+    },
+    {
+      "model_name": "CatBoost Strict v2 (P50, Validation)",
+      "split": "validation",
+      "mae": 3970949.23,
+      "rmse": 9106254.42,
+      "mape_pct": 87.41,
+      "median_ae": 1459088.75,
+      "rmsle": 0.761968,
+      "r2": 0.424887,
+      "r2_log": 0.566449,
+      "spearman_rho": 0.795816,
+      "sample_size": 1206,
+      "notes": "Calibration split (not used for training)."
+    }
+  ],
+  "v1_vs_v2_comparison": {
+    "v1_model_version": "catboost_quantile_cqr_v1.0.0",
+    "v1_all_test": {
+      "model_name": "CatBoost Quantile (P50, All Test)",
+      "split": "chronological_test",
+      "mae": 4753851.92,
+      "rmse": 11671858.23,
+      "mape_pct": 83.29,
+      "median_ae": 1553070.42,
+      "rmsle": 0.745867,
+      "r2": 0.341884,
+      "r2_log": 0.585066,
+      "spearman_rho": 0.798564,
+      "sample_size": 1207,
+      "notes": "Full untouched chronological test set including 51 cold-start rows."
+    },
+    "v1_calibration": {
+      "nominal_coverage": 0.8,
+      "empirical_coverage": 0.827672,
+      "raw_empirical_coverage": 0.648716,
+      "val_raw_coverage": 0.648425,
+      "val_calibrated_coverage": 0.801824,
+      "q_hat_log": 0.24391766520214375,
+      "mean_interval_width_views": 15608189.66,
+      "median_interval_width_views": 9386027.03,
+      "raw_mean_interval_width_views": 10937555.11,
+      "quantile_crossing_rate_test": 0.0,
+      "quantile_crossing_rate_val": 0.0,
+      "pinball_loss_lower": 654976.8,
+      "pinball_loss_median": 2376925.96,
+      "pinball_loss_upper": 1869585.42,
+      "pinball_loss_log": {
+        "p10": 0.114098,
+        "p50": 0.286817,
+        "p90": 0.142051
+      },
+      "sample_size": 1207
+    },
+    "delta_v2_minus_v1": {
+      "mae_diff": 43109.96,
+      "rmsle_diff": 0.023099,
+      "r2_log_diff": -0.026099,
+      "spearman_diff": -0.027277
+    }
+  },
+  "cohort_sensitivity_6_to_8d": {
+    "window": "6.0-8.0 days",
+    "total_eligible_videos": 3269,
+    "unique_creators": 979,
+    "train_size": 2288,
+    "validation_size": 490,
+    "test_size": 491,
+    "mae": 8262775.59,
+    "median_ae": 3424424.92,
+    "rmse": 17168177.51,
+    "rmsle": 0.810217,
+    "r2_log": 0.404455,
+    "spearman_rho": 0.694816,
+    "calibrated_coverage_80": 0.8411,
+    "mean_interval_width_views": 27799786.7
+  },
+  "calibration": {
+    "nominal_coverage": 0.8,
+    "empirical_coverage": 0.814416,
+    "raw_empirical_coverage": 0.652858,
+    "val_raw_coverage": 0.65257,
+    "val_calibrated_coverage": 0.801824,
+    "q_hat_log": 0.23029826823121446,
+    "mean_interval_width_views": 14911347.67,
+    "median_interval_width_views": 8976237.83,
+    "raw_mean_interval_width_views": 10614195.98,
+    "quantile_crossing_rate_test": 0.0,
+    "quantile_crossing_rate_val": 0.000829,
+    "pinball_loss_lower": 656064.8,
+    "pinball_loss_median": 2398480.94,
+    "pinball_loss_upper": 1967895.65,
+    "pinball_loss_log": {
+      "p10": 0.114563,
+      "p50": 0.292678,
+      "p90": 0.148192
+    },
+    "sample_size": 1207
+  },
+  "llm_baseline": {
+    "provider": "none",
+    "model_id": null,
+    "prompt_version": "llm_baseline_v2.0.0_strict_prepub",
+    "temperature": 0.0,
+    "sample_size": 200,
+    "test_sample_ids": [
+      "zoEbc9w1GrE",
+      "qUxDLYLZ24E",
+      "t7roMhZg6zg",
+      "JLRSEP2JLHo",
+      "focAkPYSTXc",
+      "9tbOxIbVsxQ",
+      "RVLNBVK8auM",
+      "QF-oyCwaArU",
+      "GKyq8hq6NqM",
+      "NyeG2mLVCS4",
+      "xZ1FXdIGf9Q",
+      "cJeb5_XljVo",
+      "wh3KhisUmak",
+      "QBuhCvG1v7o",
+      "rE8749CZQdA",
+      "-RM7N8ZqhdY",
+      "IEfBBYmxtIo",
+      "j5irDtqXOy8",
+      "YpK65Eexe7E",
+      "CZOxAG0aUTc",
+      "sAYxYq2PEF4",
+      "KThxF3DKhMA",
+      "oBlxdr1KbEA",
+      "7pUMmpeNo18",
+      "csHj3WSs980",
+      "8Io_R4NvZ_U",
+      "mljj92tRwlk",
+      "pNKxI6NeJD4",
+      "WIWULzvK9MU",
+      "K0au9OQBrro",
+      "dug56u8NN7g",
+      "fPH0MFjCrEQ",
+      "Y5BeWdODPqo",
+      "AamJyEZw6hA",
+      "OOwJ8SmVnSc",
+      "1QeAcyWz198",
+      "le4nxzbJBJc",
+      "mTgXn4wWqhE",
+      "mhQZ6ulONvE",
+      "AsvGScyj4gw",
+      "jAgms4dveVw",
+      "n7i3uuS9L8I",
+      "MzegNf-M20w",
+      "g8lIO35vwH4",
+      "FspDWCCQwVU",
+      "fx9-C1S5_gc",
+      "hrlXjYLzR2U",
+      "oSp-n0els5A",
+      "SimktTARa94",
+      "aVj0BldnisY",
+      "SRhDjptowzE",
+      "CvEDpurv-mA",
+      "eJqOGr-kp2Q",
+      "htggHFyIzXc",
+      "K4Zm67P9Z6Y",
+      "s1TBzhmt1vU",
+      "c5IzB5fTokk",
+      "kahCaDucgRw",
+      "_IcgGYZTXQw",
+      "oA_fFteYQwg",
+      "8ikCPDSVVSs",
+      "YEykaNUPUDU",
+      "lNfPa0PkZEM",
+      "HeDdkMIyhoQ",
+      "xKz-_4Gc2WU",
+      "eI0iTRS0Ha8",
+      "K4mrkQv8Tb8",
+      "ASxxe18JU8c",
+      "ZiP1l7jlIIA",
+      "azrW-87DFAU",
+      "bLkdk1HsJ5w",
+      "u8Pcgeg5FSU",
+      "JhIBqykjzbs",
+      "6hz_TFHYIKY",
+      "0zzkc5yihfk",
+      "Oh5WjBqud5k",
+      "HqSBrnUm8uE",
+      "pCPkbXw1ga0",
+      "FkyzTPXnAn0",
+      "You5G-6hFvI",
+      "p6b_MaVsAEo",
+      "CnPT4OV_INs",
+      "nNvpEZUhYzk",
+      "Dydmpfo68DA",
+      "fF89KVsaJ28",
+      "OYQzr1VV5Eg",
+      "osICSvsbX3k",
+      "CdwIA8ZBksQ",
+      "Po3jStA673E",
+      "UuR6m3H3dq8",
+      "S4zy0AJw8V8",
+      "szovD3BnvJI",
+      "VVVzSLXjcHI",
+      "jrJOK5tZbLU",
+      "OlxOyDQxqpM",
+      "Lu1v8VFLDno",
+      "qf3BxwtPS_E",
+      "-JFFtYCA8EA",
+      "iW5tYPlAXRQ",
+      "OM4o2e78lGU",
+      "GbXtCRCT0Ig",
+      "V47eD4nMP80",
+      "teF5k_Yz9TY",
+      "qG_sKsAQ9fw",
+      "VOmLEPd1av4",
+      "FTLWCbMP_DE",
+      "PvAP6FS3ksA",
+      "-119YmjtccU",
+      "fpD6YKicNFY",
+      "MMO5Askw3Ak",
+      "m7flVYFhHbg",
+      "xMTy77RJW8A",
+      "VChwoluq5-s",
+      "whBpNPVRM_A",
+      "IsN-fqGzpHg",
+      "peU3_BhZpk4",
+      "hCPD3Ht-P_c",
+      "UM2I-A1DjAA",
+      "uc0kllY_Rgo",
+      "28dRFDYN-LA",
+      "IYYKR41XYko",
+      "Qemrwu2kc3s",
+      "Frp0zC4643U",
+      "ED-4d0S4Mj0",
+      "vBTXR5bZJC4",
+      "-QE6tkqvYW4",
+      "HihakYi5M2I",
+      "FtJRfsJgtYI",
+      "ZqN-2PLOeJ0",
+      "4dTSDHDyMoc",
+      "W1lkgYYifCg",
+      "6bg5tM2jmUU",
+      "973Ct2AC3EA",
+      "VnoZnQ9bCto",
+      "8bpLS2YWLn0",
+      "IhuS4GT7c_o",
+      "6UVXGcjYY4k",
+      "L1KYlnMRtqc",
+      "p2-m37D0phk",
+      "JPl4qCScTMY",
+      "-w3XV04YdGc",
+      "Ldn11dMHTJ8",
+      "IWSLnU-WJqg",
+      "HPXJPuZO_U4",
+      "M9YL8IZA4P8",
+      "kNpwAxnjbNA",
+      "ujhWbKP1rKA",
+      "MbcPCSkIEb4",
+      "5uAznq66Ubw",
+      "Q_quvGiBv2s",
+      "RqmwLMwNumo",
+      "tp5u1VpZBc4",
+      "Zf_xvZv4q7c",
+      "A4sWvpW6XUQ",
+      "xBwfbsv3WjU",
+      "EU4fJn0YdXw",
+      "yitMBcgOIp4",
+      "0UEhu4uWUAM",
+      "L0yEMl8PXnw",
+      "MKAv1K9BjYI",
+      "1xi5_OOPM-I",
+      "wmkrIowYtvY",
+      "AUY6dNjNmhQ",
+      "6tpbc18SH6k",
+      "7giq73AJll8",
+      "QGhhmXgAhzc",
+      "iTJhcoFEcy4",
+      "bz0EDmERKqI",
+      "XBvnLpTJ6Uk",
+      "AtYlm_h33LE",
+      "55pzldrBRJM",
+      "dJ6O-0YOlIA",
+      "fs0HBZa_GwA",
+      "f5VPu5SVwus",
+      "XjDJiZs-hjs",
+      "uI8TMMc4E38",
+      "roX7EqczsUs",
+      "hF4o7dK-G7c",
+      "wLtsYdl9y4k",
+      "sNpy-C-VxYY",
+      "Uqq2EpKOTKw",
+      "VJ1infDuDqg",
+      "HmTFyH-jKMg",
+      "LxyWuPV_MRs",
+      "KA5-65lKW68",
+      "IgbCwmVECA8",
+      "B7VP47oCZfE",
+      "JkheWANH4MM",
+      "11gLtAGg0Dc",
+      "qvsiJKdDxPs",
+      "ZoSi65o08p4",
+      "FZmAjcX_6vw",
+      "Xlkd8gdSNBo",
+      "UDjvLknqNY8",
+      "NfXuxo7kIpI",
+      "RL_pCwx6G7k",
+      "nLINrlaH-oc",
+      "uDdNwweI_Gg",
+      "i7NcPAnnxDk",
+      "iFdhyaXhpbQ"
+    ],
+    "input_feature_manifest": [
+      "video_id",
+      "creator_id",
+      "prior_post_count",
+      "prior_snapshot_count",
+      "has_prior_history",
+      "prev_5_median_views",
+      "prev_5_mean_views",
+      "prev_all_median_views",
+      "prev_5_std_views",
+      "prev_5_cv_views",
+      "prev_5_median_likes",
+      "prev_5_median_comments",
+      "hist_like_to_view_ratio",
+      "hist_comment_to_view_ratio",
+      "days_since_last_prior_post",
+      "prior_posts_30d",
+      "prior_posts_90d",
+      "prev_mean_title_len",
+      "prev_mean_tag_count",
+      "prev_has_description_rate",
+      "hist_primary_category_id",
+      "hist_primary_category_share",
+      "hist_unique_categories_count",
+      "hist_mean_pub_hour_utc",
+      "hist_std_pub_hour_utc",
+      "hist_mode_pub_dayofweek_utc",
+      "hist_mean_posting_interval_days"
+    ],
+    "failed_requests": [],
+    "cache_hits": 0,
+    "status": "pending_credentials",
+    "message": "LLM credentials are not configured (LLM_PROVIDER=none or missing API key). Comparison is marked pending; no predictions were fabricated.",
+    "metrics": null,
+    "catboost_on_llm_subset": {
+      "mae": 4203844.43,
+      "median_ae": 1216375.45,
+      "rmse": 9229924.77,
+      "rmsle": 0.740605,
+      "r2": 0.192751,
+      "r2_log": 0.529775,
+      "mape_pct": 62.6,
+      "spearman_rho": 0.763096,
+      "sample_size": 200
+    },
+    "recent_baseline_on_llm_subset": {
+      "mae": 5306666.66,
+      "median_ae": 1875458.5,
+      "rmse": 10439808.04,
+      "rmsle": 1.412748,
+      "r2": 0.006956,
+      "r2_log": -0.667829,
+      "mape_pct": 57.75,
+      "spearman_rho": 0.601166,
+      "sample_size": 190
+    },
+    "prediction_count": 0
+  },
+  "segment_evaluation": {
+    "by_target_age_band": [
+      {
+        "age_band": "5.0-6.0d",
+        "sample_size": 755,
+        "empirical_coverage": 0.8013,
+        "mean_interval_width": 12298775.1,
+        "mae": 2720954.47,
+        "rmsle": 0.723238
+      },
+      {
+        "age_band": "6.0-7.0d",
+        "sample_size": 387,
+        "empirical_coverage": 0.8656,
+        "mean_interval_width": 18792399.8,
+        "mae": 7053970.21,
+        "rmsle": 0.745904
+      },
+      {
+        "age_band": "7.0-9.0d",
+        "sample_size": 65,
+        "empirical_coverage": 0.6615,
+        "mean_interval_width": 22150195.7,
+        "mae": 15472705.96,
+        "rmsle": 1.2617
+      }
+    ],
+    "by_history_sufficiency": [
+      {
+        "segment": "0_prior_posts (cold_start)",
+        "sample_size": 51,
+        "empirical_coverage": 0.8431,
+        "mae": 6242594.51,
+        "median_ae": 2379218.01,
+        "rmsle": 1.100063,
+        "spearman_rho": 0.0
+      },
+      {
+        "segment": "1_to_4_prior_posts (limited)",
+        "sample_size": 68,
+        "empirical_coverage": 0.8088,
+        "mae": 4105950.04,
+        "median_ae": 1371860.66,
+        "rmsle": 0.822904,
+        "spearman_rho": 0.700602
+      },
+      {
+        "segment": "5_plus_prior_posts (stronger)",
+        "sample_size": 1088,
+        "empirical_coverage": 0.8134,
+        "mae": 4772386.09,
+        "median_ae": 1476103.03,
+        "rmsle": 0.74628,
+        "spearman_rho": 0.790783
+      }
+    ],
+    "by_category_top": [
+      {
+        "category_name": "Entertainment",
+        "sample_size": 426,
+        "empirical_coverage": 0.7793,
+        "mae": 6293428.92,
+        "median_ae": 1414133.92,
+        "rmsle": 0.832632
+      },
+      {
+        "category_name": "Music",
+        "sample_size": 241,
+        "empirical_coverage": 0.7842,
+        "mae": 5742624.28,
+        "median_ae": 2903603.55,
+        "rmsle": 0.837124
+      },
+      {
+        "category_name": "People & Blogs",
+        "sample_size": 119,
+        "empirical_coverage": 0.8151,
+        "mae": 1952776.79,
+        "median_ae": 1056790.09,
+        "rmsle": 0.689626
+      },
+      {
+        "category_name": "Comedy",
+        "sample_size": 117,
+        "empirical_coverage": 0.906,
+        "mae": 1495889.84,
+        "median_ae": 808298.92,
+        "rmsle": 0.458399
+      },
+      {
+        "category_name": "Film & Animation",
+        "sample_size": 91,
+        "empirical_coverage": 0.7802,
+        "mae": 7234296.93,
+        "median_ae": 3065809.32,
+        "rmsle": 0.886789
+      },
+      {
+        "category_name": "Gaming",
+        "sample_size": 61,
+        "empirical_coverage": 0.8852,
+        "mae": 3645119.97,
+        "median_ae": 711715.15,
+        "rmsle": 0.622017
+      },
+      {
+        "category_name": "News & Politics",
+        "sample_size": 39,
+        "empirical_coverage": 0.8718,
+        "mae": 2350685.52,
+        "median_ae": 1020444.58,
+        "rmsle": 0.78539
+      },
+      {
+        "category_name": "Howto & Style",
+        "sample_size": 32,
+        "empirical_coverage": 0.9062,
+        "mae": 2694246.11,
+        "median_ae": 2421756.15,
+        "rmsle": 0.54513
+      },
+      {
+        "category_name": "Science & Technology",
+        "sample_size": 32,
+        "empirical_coverage": 0.875,
+        "mae": 4791288.95,
+        "median_ae": 1402218.2,
+        "rmsle": 0.717278
+      },
+      {
+        "category_name": "Sports",
+        "sample_size": 25,
+        "empirical_coverage": 0.84,
+        "mae": 2531776.15,
+        "median_ae": 1519644.89,
+        "rmsle": 0.68903
+      },
+      {
+        "category_name": "Education",
+        "sample_size": 21,
+        "empirical_coverage": 0.9524,
+        "mae": 1809257.57,
+        "median_ae": 1570000.7,
+        "rmsle": 0.677927
+      }
+    ]
+  },
+  "portfolio_backtest": [],
+  "feature_importance": [
+    {
+      "feature_name": "prev_5_mean_views",
+      "importance": 21.8621
+    },
+    {
+      "feature_name": "prev_5_std_views",
+      "importance": 9.8773
+    },
+    {
+      "feature_name": "days_since_last_prior_post",
+      "importance": 6.4141
+    },
+    {
+      "feature_name": "prev_all_median_views",
+      "importance": 6.275
+    },
+    {
+      "feature_name": "prior_posts_30d",
+      "importance": 4.7309
+    },
+    {
+      "feature_name": "hist_mean_pub_hour_utc",
+      "importance": 4.7204
+    },
+    {
+      "feature_name": "hist_comment_to_view_ratio",
+      "importance": 4.25
+    },
+    {
+      "feature_name": "hist_primary_category_id",
+      "importance": 4.0648
+    },
+    {
+      "feature_name": "prev_5_median_likes",
+      "importance": 3.961
+    },
+    {
+      "feature_name": "prev_5_median_views",
+      "importance": 3.9088
+    },
+    {
+      "feature_name": "prev_mean_title_len",
+      "importance": 2.8975
+    },
+    {
+      "feature_name": "prev_mean_tag_count",
+      "importance": 2.8668
+    },
+    {
+      "feature_name": "hist_mean_posting_interval_days",
+      "importance": 2.8265
+    },
+    {
+      "feature_name": "prev_5_cv_views",
+      "importance": 2.7563
+    },
+    {
+      "feature_name": "hist_like_to_view_ratio",
+      "importance": 2.7339
+    },
+    {
+      "feature_name": "hist_std_pub_hour_utc",
+      "importance": 2.6883
+    },
+    {
+      "feature_name": "prior_posts_90d",
+      "importance": 2.4458
+    },
+    {
+      "feature_name": "prev_5_median_comments",
+      "importance": 2.3717
+    },
+    {
+      "feature_name": "prev_has_description_rate",
+      "importance": 2.1414
+    },
+    {
+      "feature_name": "hist_mode_pub_dayofweek_utc",
+      "importance": 1.9007
+    },
+    {
+      "feature_name": "prior_snapshot_count",
+      "importance": 1.6699
+    },
+    {
+      "feature_name": "prior_post_count",
+      "importance": 1.3113
+    },
+    {
+      "feature_name": "hist_primary_category_share",
+      "importance": 0.7054
+    },
+    {
+      "feature_name": "has_prior_history",
+      "importance": 0.3609
+    },
+    {
+      "feature_name": "hist_unique_categories_count",
+      "importance": 0.2596
+    }
+  ],
+  "limitations": [
+    "Strict pre-publication constraint: v2 removes all target-post title, tag, description, assigned category, and publish-hour features (retained only in archived v1 comparison), which can reduce point accuracy while guaranteeing valid pre-publication forecasting.",
+    "Trending-list selection bias: dataset only observes videos that appeared on YouTube India trending lists.",
+    "Near-seven-day age spread: eligible snapshots span 5.0\u20139.0 days (median 5.77 days) rather than an exact 168-hour mark.",
+    "Temporal shift caveat: conformalized quantile calibration is fit on 2022\u20132023 validation data and evaluated on 2023\u20132024 test data; coverage under future regime shifts is empirical, not guaranteed.",
+    "Cold-start uncertainty: 51 test videos (4.2%) have 0 prior observed posts in the cohort and rely on global priors."
+  ],
+  "message": "Evaluated strict pre-publication CatBoost v2 P10/P50/P90 CQR models on untouched chronological test split."
+}

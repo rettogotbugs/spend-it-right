@@ -1,0 +1,35 @@
+{
+  "model_version": "catboost_quantile_cqr_v1.0.0",
+  "catboost_version": "1.2.10",
+  "target_name": "near-seven-day observed views",
+  "target_transform": "log1p",
+  "inverse_transform": "expm1_clipped_non_negative",
+  "quantiles": {
+    "lower": 0.1,
+    "median": 0.5,
+    "upper": 0.9
+  },
+  "hyperparameters": {
+    "iterations": 204,
+    "learning_rate": 0.04,
+    "depth": 6,
+    "l2_leaf_reg": 6.0,
+    "random_seed": 42,
+    "verbose": 0,
+    "allow_writing_files": false
+  },
+  "early_stopping_best_iterations_by_quantile": {
+    "p10": 184,
+    "p50": 287,
+    "p90": 204
+  },
+  "early_stopping_subset": "last 15% of chronological training split",
+  "cat_features": [
+    "category_id"
+  ],
+  "text_pipeline": {
+    "fitted_on": "train_only",
+    "tfidf_max_features": 400,
+    "svd_components": 8
+  }
+}

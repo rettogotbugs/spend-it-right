@@ -1,0 +1,633 @@
+[
+  {
+    "regime_label": "non_overlapping_primary",
+    "budget_inr": 1000000.0,
+    "eval_window_days": 45,
+    "num_cutoffs": 6,
+    "pricing_model_version": "sim_cpm_inr_v1.0.0",
+    "pricing_is_simulated": true,
+    "subscriber_baseline_status": {
+      "subscriber_baseline_available": false,
+      "proxy_strategy_name": "Top Historical Reach (Proxy)",
+      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date."
+    },
+    "aggregate_summary": {
+      "optimized": {
+        "total_selected_slots": 33,
+        "total_observed_posts": 8,
+        "total_unobserved_slots": 25,
+        "unique_selected_creators": 13,
+        "unique_observed_creators": 4,
+        "unique_observed_videos": 8,
+        "repeated_observed_videos": 0,
+        "portfolio_observation_coverage": 0.2424,
+        "total_simulated_spend_inr": 5963000.0,
+        "total_unallocated_inr": 37000.0,
+        "total_realized_gross_views": 518816684.0,
+        "realized_views_per_1000_inr": 87006.0
+      },
+      "baseline_proxy": {
+        "strategy_name": "Top Historical Reach (Proxy)",
+        "total_selected_slots": 18,
+        "total_observed_posts": 10,
+        "total_unobserved_slots": 8,
+        "unique_selected_creators": 6,
+        "unique_observed_creators": 5,
+        "unique_observed_videos": 10,
+        "repeated_observed_videos": 0,
+        "portfolio_observation_coverage": 0.5556,
+        "total_simulated_spend_inr": 5940000.0,
+        "total_unallocated_inr": 60000.0,
+        "total_realized_gross_views": 413577076.0,
+        "realized_views_per_1000_inr": 69625.8
+      },
+      "views_per_1000_inr_delta_pct": 24.96
+    },
+    "cutoffs": [
+      {
+        "cutoff_utc": "2023-06-25T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-08-09T00:00:00+00:00",
+        "candidate_pool_size": 256,
+        "optimized": {
+          "selected_creators": 6,
+          "allocated_inr": 983000.0,
+          "unallocated_inr": 17000.0,
+          "predicted_gross_median_views": 72452845.8,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 4,
+          "observation_coverage": 0.3333,
+          "realized_gross_views": 88683686.0,
+          "realized_views_per_1000_inr": 90217.4,
+          "observed_creator_ids": [
+            "CR-2412",
+            "CR-3992"
+          ],
+          "unobserved_creator_ids": [
+            "CR-402",
+            "CR-1971",
+            "CR-3342",
+            "CR-3399"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 993000.0,
+          "unallocated_inr": 7000.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.6667,
+          "realized_gross_views": 53614966.0,
+          "realized_views_per_1000_inr": 53992.9,
+          "observed_creator_ids": [
+            "CR-3828",
+            "CR-472"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1824"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 36224.5
+      },
+      {
+        "cutoff_utc": "2023-08-09T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
+        "candidate_pool_size": 257,
+        "optimized": {
+          "selected_creators": 7,
+          "allocated_inr": 1000000.0,
+          "unallocated_inr": 0.0,
+          "predicted_gross_median_views": 73085470.6,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 5,
+          "observation_coverage": 0.2857,
+          "realized_gross_views": 109892005.0,
+          "realized_views_per_1000_inr": 109892.0,
+          "observed_creator_ids": [
+            "CR-2412",
+            "CR-3342"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-843",
+            "CR-3992",
+            "CR-935",
+            "CR-3399"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 998000.0,
+          "unallocated_inr": 2000.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 2,
+          "observation_coverage": 0.3333,
+          "realized_gross_views": 40019002.0,
+          "realized_views_per_1000_inr": 40099.2,
+          "observed_creator_ids": [
+            "CR-3828"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1824",
+            "CR-1996"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 69792.8
+      },
+      {
+        "cutoff_utc": "2023-09-23T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
+        "candidate_pool_size": 256,
+        "optimized": {
+          "selected_creators": 3,
+          "allocated_inr": 989000.0,
+          "unallocated_inr": 11000.0,
+          "predicted_gross_median_views": 74818766.8,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 2,
+          "observation_coverage": 0.3333,
+          "realized_gross_views": 28741975.0,
+          "realized_views_per_1000_inr": 29061.7,
+          "observed_creator_ids": [
+            "CR-323"
+          ],
+          "unobserved_creator_ids": [
+            "CR-2412",
+            "CR-3992"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 977000.0,
+          "unallocated_inr": 23000.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.6667,
+          "realized_gross_views": 26896104.0,
+          "realized_views_per_1000_inr": 27529.3,
+          "observed_creator_ids": [
+            "CR-1824",
+            "CR-472"
+          ],
+          "unobserved_creator_ids": [
+            "CR-2412"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 1532.4
+      },
+      {
+        "cutoff_utc": "2023-11-07T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
+        "candidate_pool_size": 265,
+        "optimized": {
+          "selected_creators": 6,
+          "allocated_inr": 1000000.0,
+          "unallocated_inr": 0.0,
+          "predicted_gross_median_views": 68036346.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 5,
+          "observation_coverage": 0.1667,
+          "realized_gross_views": 96242776.0,
+          "realized_views_per_1000_inr": 96242.8,
+          "observed_creator_ids": [
+            "CR-2412"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-4293",
+            "CR-2894",
+            "CR-3992",
+            "CR-935"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 976000.0,
+          "unallocated_inr": 24000.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.6667,
+          "realized_gross_views": 97188806.0,
+          "realized_views_per_1000_inr": 99578.7,
+          "observed_creator_ids": [
+            "CR-2412",
+            "CR-472"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1824"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": -3335.9
+      },
+      {
+        "cutoff_utc": "2023-12-22T00:00:00+00:00",
+        "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
+        "candidate_pool_size": 253,
+        "optimized": {
+          "selected_creators": 6,
+          "allocated_inr": 1000000.0,
+          "unallocated_inr": 0.0,
+          "predicted_gross_median_views": 68081068.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 5,
+          "observation_coverage": 0.1667,
+          "realized_gross_views": 85458562.0,
+          "realized_views_per_1000_inr": 85458.6,
+          "observed_creator_ids": [
+            "CR-2412"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-4293",
+            "CR-2894",
+            "CR-3992",
+            "CR-935"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 998000.0,
+          "unallocated_inr": 2000.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 2,
+          "observation_coverage": 0.3333,
+          "realized_gross_views": 85458562.0,
+          "realized_views_per_1000_inr": 85629.8,
+          "observed_creator_ids": [
+            "CR-2412"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1824",
+            "CR-2977"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": -171.2
+      },
+      {
+        "cutoff_utc": "2024-02-05T00:00:00+00:00",
+        "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
+        "candidate_pool_size": 233,
+        "optimized": {
+          "selected_creators": 5,
+          "allocated_inr": 991000.0,
+          "unallocated_inr": 9000.0,
+          "predicted_gross_median_views": 66379295.4,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 4,
+          "observation_coverage": 0.2,
+          "realized_gross_views": 109797680.0,
+          "realized_views_per_1000_inr": 110794.8,
+          "observed_creator_ids": [
+            "CR-2412"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1375",
+            "CR-1971",
+            "CR-2894",
+            "CR-3553"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 998000.0,
+          "unallocated_inr": 2000.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.6667,
+          "realized_gross_views": 110399636.0,
+          "realized_views_per_1000_inr": 110620.9,
+          "observed_creator_ids": [
+            "CR-2412",
+            "CR-2977"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1824"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 173.9
+      }
+    ],
+    "limitations": [
+      "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
+      "Underlying dataset is trending-video sampled; creators who uploaded non-trending videos during an evaluation window appear as unobserved.",
+      "Simulated INR fees are deterministic demo assumptions, not verified creator rate cards.",
+      "Realized gross views from observed posts do not imply deduplicated unique reach or causal lift."
+    ]
+  },
+  {
+    "regime_label": "non_overlapping_primary",
+    "budget_inr": 600000.0,
+    "eval_window_days": 45,
+    "num_cutoffs": 6,
+    "pricing_model_version": "sim_cpm_inr_v1.0.0",
+    "pricing_is_simulated": true,
+    "subscriber_baseline_status": {
+      "subscriber_baseline_available": false,
+      "proxy_strategy_name": "Top Historical Reach (Proxy)",
+      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date."
+    },
+    "aggregate_summary": {
+      "optimized": {
+        "total_selected_slots": 31,
+        "total_observed_posts": 5,
+        "total_unobserved_slots": 26,
+        "unique_selected_creators": 13,
+        "unique_observed_creators": 5,
+        "unique_observed_videos": 5,
+        "repeated_observed_videos": 0,
+        "portfolio_observation_coverage": 0.1613,
+        "total_simulated_spend_inr": 3565000.0,
+        "total_unallocated_inr": 35000.0,
+        "total_realized_gross_views": 22867680.0,
+        "realized_views_per_1000_inr": 6414.5
+      },
+      "baseline_proxy": {
+        "strategy_name": "Top Historical Reach (Proxy)",
+        "total_selected_slots": 16,
+        "total_observed_posts": 3,
+        "total_unobserved_slots": 13,
+        "unique_selected_creators": 10,
+        "unique_observed_creators": 3,
+        "unique_observed_videos": 3,
+        "repeated_observed_videos": 0,
+        "portfolio_observation_coverage": 0.1875,
+        "total_simulated_spend_inr": 3545000.0,
+        "total_unallocated_inr": 55000.0,
+        "total_realized_gross_views": 13530482.0,
+        "realized_views_per_1000_inr": 3816.8
+      },
+      "views_per_1000_inr_delta_pct": 68.06
+    },
+    "cutoffs": [
+      {
+        "cutoff_utc": "2023-06-25T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-08-09T00:00:00+00:00",
+        "candidate_pool_size": 256,
+        "optimized": {
+          "selected_creators": 5,
+          "allocated_inr": 596000.0,
+          "unallocated_inr": 4000.0,
+          "predicted_gross_median_views": 42062917.6,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 4,
+          "observation_coverage": 0.2,
+          "realized_gross_views": 1740343.0,
+          "realized_views_per_1000_inr": 2920.0,
+          "observed_creator_ids": [
+            "CR-3992"
+          ],
+          "unobserved_creator_ids": [
+            "CR-402",
+            "CR-1971",
+            "CR-3342",
+            "CR-843"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 2,
+          "allocated_inr": 589000.0,
+          "unallocated_inr": 11000.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.5,
+          "realized_gross_views": 11362346.0,
+          "realized_views_per_1000_inr": 19290.9,
+          "observed_creator_ids": [
+            "CR-1714"
+          ],
+          "unobserved_creator_ids": [
+            "CR-4229"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": -16370.9
+      },
+      {
+        "cutoff_utc": "2023-08-09T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
+        "candidate_pool_size": 257,
+        "optimized": {
+          "selected_creators": 6,
+          "allocated_inr": 596000.0,
+          "unallocated_inr": 4000.0,
+          "predicted_gross_median_views": 43035620.3,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 5,
+          "observation_coverage": 0.1667,
+          "realized_gross_views": 4416220.0,
+          "realized_views_per_1000_inr": 7409.8,
+          "observed_creator_ids": [
+            "CR-3342"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-4293",
+            "CR-843",
+            "CR-3992",
+            "CR-3399"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 2,
+          "allocated_inr": 582000.0,
+          "unallocated_inr": 18000.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 1,
+          "observation_coverage": 0.5,
+          "realized_gross_views": 1546056.0,
+          "realized_views_per_1000_inr": 2656.5,
+          "observed_creator_ids": [
+            "CR-219"
+          ],
+          "unobserved_creator_ids": [
+            "CR-4229"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 4753.3
+      },
+      {
+        "cutoff_utc": "2023-09-23T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
+        "candidate_pool_size": 256,
+        "optimized": {
+          "selected_creators": 5,
+          "allocated_inr": 596000.0,
+          "unallocated_inr": 4000.0,
+          "predicted_gross_median_views": 40844229.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 3,
+          "observation_coverage": 0.4,
+          "realized_gross_views": 11099941.0,
+          "realized_views_per_1000_inr": 18624.1,
+          "observed_creator_ids": [
+            "CR-1971",
+            "CR-2646"
+          ],
+          "unobserved_creator_ids": [
+            "CR-4293",
+            "CR-4400",
+            "CR-3992"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 600000.0,
+          "unallocated_inr": 0.0,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 2,
+          "observation_coverage": 0.3333,
+          "realized_gross_views": 622080.0,
+          "realized_views_per_1000_inr": 1036.8,
+          "observed_creator_ids": [
+            "CR-1749"
+          ],
+          "unobserved_creator_ids": [
+            "CR-4229",
+            "CR-1831"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 17587.3
+      },
+      {
+        "cutoff_utc": "2023-11-07T00:00:00+00:00",
+        "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
+        "candidate_pool_size": 265,
+        "optimized": {
+          "selected_creators": 6,
+          "allocated_inr": 595000.0,
+          "unallocated_inr": 5000.0,
+          "predicted_gross_median_views": 40348384.9,
+          "observed_post_count": 0,
+          "unobserved_creator_count": 6,
+          "observation_coverage": 0.0,
+          "realized_gross_views": 0.0,
+          "realized_views_per_1000_inr": 0.0,
+          "observed_creator_ids": [],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-4293",
+            "CR-2894",
+            "CR-3992",
+            "CR-935",
+            "CR-3399"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 598000.0,
+          "unallocated_inr": 2000.0,
+          "observed_post_count": 0,
+          "unobserved_creator_count": 3,
+          "observation_coverage": 0.0,
+          "realized_gross_views": 0.0,
+          "realized_views_per_1000_inr": 0.0,
+          "observed_creator_ids": [],
+          "unobserved_creator_ids": [
+            "CR-4229",
+            "CR-1831",
+            "CR-3399"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 0.0
+      },
+      {
+        "cutoff_utc": "2023-12-22T00:00:00+00:00",
+        "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
+        "candidate_pool_size": 253,
+        "optimized": {
+          "selected_creators": 5,
+          "allocated_inr": 592000.0,
+          "unallocated_inr": 8000.0,
+          "predicted_gross_median_views": 39929399.7,
+          "observed_post_count": 1,
+          "unobserved_creator_count": 4,
+          "observation_coverage": 0.2,
+          "realized_gross_views": 5611176.0,
+          "realized_views_per_1000_inr": 9478.3,
+          "observed_creator_ids": [
+            "CR-4400"
+          ],
+          "unobserved_creator_ids": [
+            "CR-1971",
+            "CR-4293",
+            "CR-2894",
+            "CR-3992"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 582000.0,
+          "unallocated_inr": 18000.0,
+          "observed_post_count": 0,
+          "unobserved_creator_count": 3,
+          "observation_coverage": 0.0,
+          "realized_gross_views": 0.0,
+          "realized_views_per_1000_inr": 0.0,
+          "observed_creator_ids": [],
+          "unobserved_creator_ids": [
+            "CR-1831",
+            "CR-2679",
+            "CR-472"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 9478.3
+      },
+      {
+        "cutoff_utc": "2024-02-05T00:00:00+00:00",
+        "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
+        "candidate_pool_size": 233,
+        "optimized": {
+          "selected_creators": 4,
+          "allocated_inr": 590000.0,
+          "unallocated_inr": 10000.0,
+          "predicted_gross_median_views": 38849274.4,
+          "observed_post_count": 0,
+          "unobserved_creator_count": 4,
+          "observation_coverage": 0.0,
+          "realized_gross_views": 0.0,
+          "realized_views_per_1000_inr": 0.0,
+          "observed_creator_ids": [],
+          "unobserved_creator_ids": [
+            "CR-1375",
+            "CR-1962",
+            "CR-1971",
+            "CR-2894"
+          ]
+        },
+        "baseline_proxy": {
+          "strategy_name": "Top Historical Reach (Proxy)",
+          "selected_creators": 3,
+          "allocated_inr": 594000.0,
+          "unallocated_inr": 6000.0,
+          "observed_post_count": 0,
+          "unobserved_creator_count": 3,
+          "observation_coverage": 0.0,
+          "realized_gross_views": 0.0,
+          "realized_views_per_1000_inr": 0.0,
+          "observed_creator_ids": [],
+          "unobserved_creator_ids": [
+            "CR-2679",
+            "CR-358",
+            "CR-2142"
+          ]
+        },
+        "paired_delta_views_per_1000_inr": 0.0
+      }
+    ],
+    "limitations": [
+      "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
+      "Underlying dataset is trending-video sampled; creators who uploaded non-trending videos during an evaluation window appear as unobserved.",
+      "Simulated INR fees are deterministic demo assumptions, not verified creator rate cards.",
+      "Realized gross views from observed posts do not imply deduplicated unique reach or causal lift."
+    ]
+  }
+]

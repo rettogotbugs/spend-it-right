@@ -1,0 +1,150 @@
+[
+  {
+    "feature_name": "prev_5_mean_views",
+    "importance": 21.3326
+  },
+  {
+    "feature_name": "prev_5_std_views",
+    "importance": 7.2557
+  },
+  {
+    "feature_name": "prior_posts_30d",
+    "importance": 5.7756
+  },
+  {
+    "feature_name": "prev_all_median_views",
+    "importance": 5.0495
+  },
+  {
+    "feature_name": "days_since_last_prior_post",
+    "importance": 5.0369
+  },
+  {
+    "feature_name": "text_svd_6",
+    "importance": 4.8286
+  },
+  {
+    "feature_name": "pub_hour_utc",
+    "importance": 4.4265
+  },
+  {
+    "feature_name": "text_svd_2",
+    "importance": 4.3811
+  },
+  {
+    "feature_name": "text_svd_0",
+    "importance": 4.1832
+  },
+  {
+    "feature_name": "prev_5_median_views",
+    "importance": 3.3509
+  },
+  {
+    "feature_name": "hist_comment_to_view_ratio",
+    "importance": 3.2125
+  },
+  {
+    "feature_name": "text_svd_3",
+    "importance": 2.6943
+  },
+  {
+    "feature_name": "prev_5_median_likes",
+    "importance": 2.3823
+  },
+  {
+    "feature_name": "text_svd_5",
+    "importance": 1.9478
+  },
+  {
+    "feature_name": "prev_has_description_rate",
+    "importance": 1.8245
+  },
+  {
+    "feature_name": "text_svd_1",
+    "importance": 1.654
+  },
+  {
+    "feature_name": "prev_mean_title_len",
+    "importance": 1.4
+  },
+  {
+    "feature_name": "prior_post_count",
+    "importance": 1.3982
+  },
+  {
+    "feature_name": "title_length_chars",
+    "importance": 1.3979
+  },
+  {
+    "feature_name": "pub_month_utc",
+    "importance": 1.3736
+  },
+  {
+    "feature_name": "text_svd_7",
+    "importance": 1.3695
+  },
+  {
+    "feature_name": "prev_5_cv_views",
+    "importance": 1.2626
+  },
+  {
+    "feature_name": "category_id",
+    "importance": 1.2211
+  },
+  {
+    "feature_name": "category_match_prior_share",
+    "importance": 1.1965
+  },
+  {
+    "feature_name": "prior_snapshot_count",
+    "importance": 1.1176
+  },
+  {
+    "feature_name": "tag_count",
+    "importance": 1.075
+  },
+  {
+    "feature_name": "prev_5_median_comments",
+    "importance": 1.0084
+  },
+  {
+    "feature_name": "has_description",
+    "importance": 1.0016
+  },
+  {
+    "feature_name": "title_caps_ratio",
+    "importance": 0.9705
+  },
+  {
+    "feature_name": "description_length_chars",
+    "importance": 0.9059
+  },
+  {
+    "feature_name": "text_svd_4",
+    "importance": 0.9037
+  },
+  {
+    "feature_name": "hist_like_to_view_ratio",
+    "importance": 0.8708
+  },
+  {
+    "feature_name": "title_word_count",
+    "importance": 0.6642
+  },
+  {
+    "feature_name": "has_prior_history",
+    "importance": 0.6026
+  },
+  {
+    "feature_name": "prev_mean_tag_count",
+    "importance": 0.4434
+  },
+  {
+    "feature_name": "pub_dayofweek_utc",
+    "importance": 0.4419
+  },
+  {
+    "feature_name": "title_has_question_or_exclaim",
+    "importance": 0.0391
+  }
+]

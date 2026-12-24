@@ -1,0 +1,58 @@
+# Data Sources, Acquisition & Licensing — SPEND IT RIGHT
+
+## 1. Primary Dataset
+- **Dataset**: YouTube Trending Video Dataset (India region)
+- **URL**: https://www.kaggle.com/datasets/rsrishav/youtube-trending-video-dataset
+- **Maintainer**: Rishav Sharma (`rsrishav`) on Kaggle
+- **Files Used**:
+  - `IN_youtube_trending_data.csv` (daily trending snapshot records for India)
+  - `IN_category_id.json` (YouTube category ID to category title mapping for India)
+- **Collection Mechanism**: Collected by the dataset author via the YouTube Data API (`mostPopular` / trending charts). SPEND IT RIGHT does **not** scrape YouTube and does **not** contact creators.
+
+## 2. Historical Cohort Boundary Policy (Cutoff: `2024-04-15`)
+Per the dataset's December 2026 update notes on Kaggle:
+1. **Collection Gap**: Daily collection stopped after **15 April 2024** and resumed on **5 December 2026**. There are no records between `2024-04-16` and `2026-12-04`.
+2. **Chart Definition Change (21 July 2025)**: YouTube retired its general "Trending Now" page; subsequent `mostPopular` API responses draw from Trending Music, Movies, and Gaming charts rather than the earlier general trending list.
+3. **View-Count Definition Changes**: YouTube updated public view counting (Shorts starts/replays from `2025-03-31`; co-views from `2026-11-16`).
+4. **Dislikes Privacy Change**: Public dislike counts became private on `2021-12-13`, so `dislikes` is `0` for all observations from that date forward.
+
+**Policy Decision**: The primary historical cohort strictly includes records with observation/trending date `<= 2024-04-15` UTC inclusive. Records from December 2026 onward are excluded so incompatible chart regimes and view-count definitions are never silently mixed.
+
+## 3. Acquisition Instructions (No Mandatory API Credentials)
+The pipeline first checks whether `backend/data/raw/IN_youtube_trending_data.csv` and `backend/data/raw/IN_category_id.json` already exist locally.
+
+If absent, you can obtain them without Kaggle API credentials using either option:
+
+### Option A — Direct Public Download Script / `curl`
+Kaggle's dataset download endpoint redirects publicly for this dataset without requiring API keys:
+```bash
+mkdir -p backend/data/raw
+curl -fSL "https://www.kaggle.com/api/v1/datasets/download/rsrishav/youtube-trending-video-dataset?fileName=IN_category_id.json" \
+  -o backend/data/raw/IN_category_id.json
+curl -fSL "https://www.kaggle.com/api/v1/datasets/download/rsrishav/youtube-trending-video-dataset?fileName=IN_youtube_trending_data.csv" \
+  -o backend/data/raw/IN_youtube_trending_data.csv
+```
+
+### Option B — Manual Browser Download from Kaggle
+1. Visit https://www.kaggle.com/datasets/rsrishav/youtube-trending-video-dataset
+2. Download `IN_youtube_trending_data.csv` and `IN_category_id.json`
+3. Place both files in `backend/data/raw/`
+
+Then run the reproducible Milestone 2 pipeline:
+```bash
+cd backend
+uv run python -m ml.data_pipeline
+```
+
+## 4. Stated Licence & Reuse / Policy Uncertainties
+- **Stated Kaggle Licence**: `CC0: Public Domain` (`https://creativecommons.org/publicdomain/zero/1.0/`).
+- **Important Legal & Platform Caveats**:
+  1. **Underlying YouTube Data & API Terms**: Although the Kaggle compilation carries a `CC0` marker, the underlying video metadata originates from the YouTube Data API and YouTube creator uploads. YouTube API Services Terms of Service and copyright ownership of titles, descriptions, and thumbnails remain governed by YouTube / Google policies and original rightsholders.
+  2. **Selection Bias**: The dataset contains only videos that appeared in daily YouTube India trending snapshots (up to ~200 videos/day), not a random sample of all YouTube uploads.
+  3. **Creator Anonymization**: To respect creator privacy and avoid targeting individuals in submitted materials, channel identifiers and channel names are mapped to anonymized IDs (`CR-001`, `CR-002`, ...) in all processed outputs. The source mapping is kept strictly internal in `backend/data/internal/` (git-ignored).
+  4. **No Real Rate Cards**: Sponsorship prices remain explicitly **SIMULATED**; this dataset contains no commercial pricing data.
+
+## 5. Historical Subscriber Baseline Feasibility (`tubecensus`)
+- We investigated `blast-cu/tubecensus` (`v1.0.2`, MIT code license; HuggingFace `ceggleston/tubecensus` `CC-BY-4.0`, `16.44 GiB` cache) to check Wayback Machine historical subscriber coverage across our `4,521` `UC...` channels prior to each backtest cutoff.
+- A 12-creator empirical Wayback probe (`2022-01` to `2024-02-05`) yielded `4/12` recent (`2023+`) CDX captures, repeated Archive.org timeouts/refusals, and **`0/12`** parseable historical subscriber counts (archived 2023 channel pages returned non-hydrated HTML lacking `ytInitialData`).
+- Consequently, `subscriber_baseline_available` remains `false`; our backtest uses the explicitly labelled **`Top Historical Reach (Proxy)`** instead of fabricating or scraping post-cutoff follower counts. See [TUBECENSUS_RESEARCH.md](TUBECENSUS_RESEARCH.md).

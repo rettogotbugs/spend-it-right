@@ -1,0 +1,23 @@
+{
+  "pricing_model_version": "sim_cpm_inr_v1.0.0",
+  "currency": "INR",
+  "is_simulated": true,
+  "base_fee_inr": 25000.0,
+  "assumed_cpm_inr": 35.0,
+  "min_fee_inr": 30000.0,
+  "max_fee_inr": 450000.0,
+  "rounding_step_inr": 1000.0,
+  "fallback_views_assumption": 250000.0,
+  "recent_weight": 0.65,
+  "long_term_weight": 0.35,
+  "package_multipliers": {
+    "integrated": 1.0,
+    "dedicated": 1.35,
+    "short_mention": 0.75
+  },
+  "evidence_confidence_adjustments": {
+    "min_posts_for_full_rate": 5,
+    "limited_history_discount": 0.90
+  },
+  "disclaimer": "EXPLICITLY SIMULATED DEMO ASSUMPTION. Derived deterministically from historical trending viewership; NOT real Indian creator market quotations."
+}

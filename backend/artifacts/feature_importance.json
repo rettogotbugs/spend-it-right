@@ -1,0 +1,102 @@
+[
+  {
+    "feature_name": "prev_5_mean_views",
+    "importance": 21.8621
+  },
+  {
+    "feature_name": "prev_5_std_views",
+    "importance": 9.8773
+  },
+  {
+    "feature_name": "days_since_last_prior_post",
+    "importance": 6.4141
+  },
+  {
+    "feature_name": "prev_all_median_views",
+    "importance": 6.275
+  },
+  {
+    "feature_name": "prior_posts_30d",
+    "importance": 4.7309
+  },
+  {
+    "feature_name": "hist_mean_pub_hour_utc",
+    "importance": 4.7204
+  },
+  {
+    "feature_name": "hist_comment_to_view_ratio",
+    "importance": 4.25
+  },
+  {
+    "feature_name": "hist_primary_category_id",
+    "importance": 4.0648
+  },
+  {
+    "feature_name": "prev_5_median_likes",
+    "importance": 3.961
+  },
+  {
+    "feature_name": "prev_5_median_views",
+    "importance": 3.9088
+  },
+  {
+    "feature_name": "prev_mean_title_len",
+    "importance": 2.8975
+  },
+  {
+    "feature_name": "prev_mean_tag_count",
+    "importance": 2.8668
+  },
+  {
+    "feature_name": "hist_mean_posting_interval_days",
+    "importance": 2.8265
+  },
+  {
+    "feature_name": "prev_5_cv_views",
+    "importance": 2.7563
+  },
+  {
+    "feature_name": "hist_like_to_view_ratio",
+    "importance": 2.7339
+  },
+  {
+    "feature_name": "hist_std_pub_hour_utc",
+    "importance": 2.6883
+  },
+  {
+    "feature_name": "prior_posts_90d",
+    "importance": 2.4458
+  },
+  {
+    "feature_name": "prev_5_median_comments",
+    "importance": 2.3717
+  },
+  {
+    "feature_name": "prev_has_description_rate",
+    "importance": 2.1414
+  },
+  {
+    "feature_name": "hist_mode_pub_dayofweek_utc",
+    "importance": 1.9007
+  },
+  {
+    "feature_name": "prior_snapshot_count",
+    "importance": 1.6699
+  },
+  {
+    "feature_name": "prior_post_count",
+    "importance": 1.3113
+  },
+  {
+    "feature_name": "hist_primary_category_share",
+    "importance": 0.7054
+  },
+  {
+    "feature_name": "has_prior_history",
+    "importance": 0.3609
+  },
+  {
+    "feature_name": "hist_unique_categories_count",
+    "importance": 0.2596
+  }
+]

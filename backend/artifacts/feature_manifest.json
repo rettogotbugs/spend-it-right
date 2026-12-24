@@ -1,0 +1,277 @@
+[
+  {
+    "feature_name": "prior_post_count",
+    "definition": "Count of creator's distinct prior videos observed strictly before forecast time",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "prior_snapshot_count",
+    "definition": "Count of creator's prior trending snapshots observed strictly before forecast time",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "has_prior_history",
+    "definition": "Binary indicator (1 if prior_post_count > 0 else 0)",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "prev_5_median_views",
+    "definition": "Median latest observed views across up to 5 most recent prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_5_mean_views",
+    "definition": "Mean latest observed views across up to 5 most recent prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_all_median_views",
+    "definition": "Median latest observed views across all prior observed posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_5_std_views",
+    "definition": "Sample standard deviation of views across up to 5 most recent prior posts (NaN if <2)",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 1227,
+      "train_missing_pct": 21.79,
+      "validation_missing_count": 72,
+      "test_missing_count": 72
+    }
+  },
+  {
+    "feature_name": "prev_5_cv_views",
+    "definition": "Coefficient of variation (std/mean) across up to 5 most recent prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 1227,
+      "train_missing_pct": 21.79,
+      "validation_missing_count": 72,
+      "test_missing_count": 72
+    }
+  },
+  {
+    "feature_name": "prev_5_median_likes",
+    "definition": "Median latest observed likes across up to 5 most recent prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_5_median_comments",
+    "definition": "Median latest observed comments across up to 5 most recent prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_like_to_view_ratio",
+    "definition": "Sum of prior likes divided by sum of prior views across prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_comment_to_view_ratio",
+    "definition": "Sum of prior comments divided by sum of prior views across prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "days_since_last_prior_post",
+    "definition": "Days elapsed from creator's latest prior observed post to forecast reference time",
+    "availability_time": "conditional_forecast_reference_time",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prior_posts_30d",
+    "definition": "Count of creator's prior observed posts published in the 30 days before forecast time",
+    "availability_time": "conditional_forecast_reference_time",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "prior_posts_90d",
+    "definition": "Count of creator's prior observed posts published in the 90 days before forecast time",
+    "availability_time": "conditional_forecast_reference_time",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "prev_mean_title_len",
+    "definition": "Mean title character length across creator's prior observed posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_mean_tag_count",
+    "definition": "Mean tag count across creator's prior observed posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "prev_has_description_rate",
+    "definition": "Share of creator's prior observed posts with non-empty description",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_primary_category_id",
+    "definition": "Creator's modal YouTube category ID across prior observed posts (-1 if cold-start)",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "hist_primary_category_share",
+    "definition": "Share of creator's prior observed posts in their modal historical category",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_unique_categories_count",
+    "definition": "Count of distinct YouTube categories observed across creator's prior posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 0,
+      "train_missing_pct": 0.0,
+      "validation_missing_count": 0,
+      "test_missing_count": 0
+    }
+  },
+  {
+    "feature_name": "hist_mean_pub_hour_utc",
+    "definition": "Mean UTC publication hour (0-23) across creator's prior observed posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_std_pub_hour_utc",
+    "definition": "Sample std of UTC publication hour across creator's prior observed posts (NaN if <2)",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 1227,
+      "train_missing_pct": 21.79,
+      "validation_missing_count": 72,
+      "test_missing_count": 72
+    }
+  },
+  {
+    "feature_name": "hist_mode_pub_dayofweek_utc",
+    "definition": "Modal UTC weekday (0=Mon..6=Sun) across creator's prior observed posts",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 828,
+      "train_missing_pct": 14.71,
+      "validation_missing_count": 42,
+      "test_missing_count": 51
+    }
+  },
+  {
+    "feature_name": "hist_mean_posting_interval_days",
+    "definition": "Mean days between consecutive prior observed posts (NaN if <2)",
+    "availability_time": "pre_publication_creator_history",
+    "missingness": {
+      "train_missing_count": 1227,
+      "train_missing_pct": 21.79,
+      "validation_missing_count": 72,
+      "test_missing_count": 72
+    }
+  }
+]

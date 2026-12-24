@@ -1,0 +1,17 @@
+{
+  "dataset": "rsrishav/youtube-trending-video-dataset (IN)",
+  "cohort_cutoff_utc": "2024-04-15T23:59:59Z",
+  "target_age_window_days": [
+    5.0,
+    9.0
+  ],
+  "target_ideal_age_days": 7.0,
+  "split_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "deduplication_rule": "sort by (video_id, observed_at, view_count, likes, comment_count) ascending and keep last",
+  "causal_snapshot_rule": "video_id != target_video_id and effective_observed_at <= target_published_at",
+  "anonymization_scheme": "CR-001..CR-N sorted lexicographically by source channelId"
+}

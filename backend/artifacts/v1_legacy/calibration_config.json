@@ -1,0 +1,13 @@
+{
+  "method": "conformalized_quantile_regression_log1p",
+  "nominal_coverage": 0.8,
+  "alpha": 0.2,
+  "finite_sample_level": 0.800995,
+  "q_hat_log": 0.24391766520214375,
+  "calibration_split": "validation",
+  "calibration_size": 1206,
+  "raw_val_coverage": 0.648425,
+  "calibrated_val_coverage": 0.801824,
+  "val_quantile_crossing_rate": 0.0,
+  "temporal_shift_caveat": "Distribution shift across time means finite-sample conformal guarantees are approximate; empirical coverage is measured separately on the chronological test split."
+}

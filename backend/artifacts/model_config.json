@@ -1,0 +1,41 @@
+{
+  "model_version": "catboost_strict_prepublication_v2",
+  "catboost_version": "1.2.10",
+  "target_name": "near-seven-day observed views",
+  "target_transform": "log1p",
+  "inverse_transform": "expm1_clipped_non_negative",
+  "quantiles": {
+    "lower": 0.1,
+    "median": 0.5,
+    "upper": 0.9
+  },
+  "hyperparameters": {
+    "iterations": 250,
+    "learning_rate": 0.04,
+    "depth": 6,
+    "l2_leaf_reg": 6.0,
+    "random_seed": 42,
+    "verbose": 0,
+    "allow_writing_files": false
+  },
+  "early_stopping_best_iterations_by_quantile": {
+    "p10": 250,
+    "p50": 407,
+    "p90": 199
+  },
+  "early_stopping_subset": "last 15% of chronological training split",
+  "cat_features": [
+    "hist_primary_category_id"
+  ],
+  "strict_prepublication_only": true,
+  "excluded_target_metadata": [
+    "title",
+    "tags",
+    "description",
+    "category_id",
+    "pub_hour_utc",
+    "pub_dayofweek_utc",
+    "pub_month_utc",
+    "text_svd_0..7"
+  ]
+}

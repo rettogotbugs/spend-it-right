@@ -1,0 +1,17 @@
+{
+  "train": {
+    "count": 5630,
+    "min_published_at": "2020-08-03T02:30:09+00:00",
+    "max_published_at": "2022-10-24T09:10:13+00:00"
+  },
+  "validation": {
+    "count": 1206,
+    "min_published_at": "2022-10-24T10:30:11+00:00",
+    "max_published_at": "2023-06-24T12:32:59+00:00"
+  },
+  "test": {
+    "count": 1207,
+    "min_published_at": "2023-06-24T14:32:50+00:00",
+    "max_published_at": "2024-04-09T13:18:08+00:00"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "available_files": [
+    "IN_category_id.json",
+    "IN_youtube_trending_data.csv"
+  ],
+  "raw_columns": [
+    "video_id",
+    "title",
+    "publishedAt",
+    "channelId",
+    "channelTitle",
+    "categoryId",
+    "trending_date",
+    "tags",
+    "view_count",
+    "likes",
+    "dislikes",
+    "comment_count",
+    "thumbnail_link",
+    "comments_disabled",
+    "ratings_disabled",
+    "description"
+  ],
+  "raw_rows_total": 255244,
+  "raw_observation_range_utc": {
+    "earliest": "2020-08-12T00:00:00+00:00",
+    "latest": "2026-12-24T00:00:00+00:00"
+  },
+  "raw_publication_range_utc": {
+    "earliest": "2020-07-23T11:30:37+00:00",
+    "latest": "2026-12-24T01:00:34+00:00"
+  },
+  "cohort_cutoff_utc": "2024-04-15T23:59:59Z",
+  "normalization_stats": {
+    "raw_rows_total": 255244,
+    "excluded_post_cutoff_rows": 3967,
+    "excluded_dec_2026_onward_rows": 3967,
+    "cohort_raw_rows": 251277,
+    "cohort_exact_duplicate_rows": 78,
+    "cohort_key_duplicates_removed": 3166,
+    "cohort_deduplicated_rows": 248111
+  },
+  "cohort_unique_video_ids": 78847,
+  "cohort_unique_creators": 4521,
+  "cohort_repeated_snapshot_videos": 64557,
+  "cohort_publication_range_utc": {
+    "earliest": "2020-07-23T11:30:37+00:00",
+    "latest": "2024-04-15T05:47:57+00:00"
+  },
+  "cohort_observation_range_utc": {
+    "earliest": "2020-08-12T00:00:00+00:00",
+    "latest": "2024-04-15T00:00:00+00:00"
+  },
+  "raw_missing_values_by_column": {
+    "video_id": 0,
+    "title": 0,
+    "publishedAt": 0,
+    "channelId": 0,
+    "channelTitle": 1,
+    "categoryId": 0,
+    "trending_date": 0,
+    "tags": 0,
+    "view_count": 0,
+    "likes": 0,
+    "dislikes": 0,
+    "comment_count": 0,
+    "thumbnail_link": 0,
+    "comments_disabled": 0,
+    "ratings_disabled": 0,
+    "description": 19548
+  },
+  "observations_per_video_distribution": {
+    "1": 14290,
+    "2": 17251,
+    "3": 17726,
+    "4": 13448,
+    "5": 8728,
+    "6": 4444,
+    "7": 1968,
+    "8": 723,
+    "9": 215,
+    "10": 44,
+    "11": 10
+  },
+  "publication_to_observation_age_days": {
+    "min": -0.4543,
+    "p05": 0.2352,
+    "p25": 0.7645,
+    "median": 1.7291,
+    "p75": 2.8764,
+    "p90": 4.4433,
+    "p95": 5.2727,
+    "max": 30.4166
+  },
+  "channels_with_at_least_k_observed_videos": {
+    "2": 3604,
+    "3": 3151,
+    "5": 2592,
+    "10": 1821
+  },
+  "target_eligibility": {
+    "total_candidate_videos": 78847,
+    "eligible_videos": 8043,
+    "excluded_videos": 70804,
+    "eligibility_rate_pct": 10.2,
+    "eligible_unique_creators": 1931,
+    "target_age_days_distribution": {
+      "min": 5.0051,
+      "p25": 5.4988,
+      "median": 5.7708,
+      "mean": 6.0348,
+      "p75": 6.5625,
+      "max": 8.8957
+    },
+    "eligible_videos_by_pub_year": {
+      "2020": 1064,
+      "2021": 2427,
+      "2022": 2492,
+      "2023": 1699,
+      "2024": 361
+    }
+  },
+  "chronological_split": {
+    "train_count": 5630,
+    "validation_count": 1206,
+    "test_count": 1207,
+    "train_cutoff_utc": "2022-10-24T09:10:13+00:00",
+    "validation_cutoff_utc": "2023-06-24T12:32:59+00:00",
+    "test_prior_history_rate_pct": 95.77
+  }
+}

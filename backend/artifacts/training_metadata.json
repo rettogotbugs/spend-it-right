@@ -1,0 +1,11 @@
+{
+  "trained_at_utc": "2026-12-24T14:04:15.781754+00:00",
+  "model_version": "catboost_strict_prepublication_v2",
+  "catboost_version": "1.2.10",
+  "train_samples": 5630,
+  "validation_samples": 1206,
+  "test_samples": 1207,
+  "feature_count": 25,
+  "shared_iterations": 250,
+  "random_seed": 42
+}
