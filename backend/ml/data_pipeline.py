@@ -14,7 +14,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ml.feature_engineering import build_historical_features, split_chronologically
+from ml.feature_engineering import (
+    _count_tags,
+    build_historical_features,
+    split_chronologically,
+)
 
 COHORT_CUTOFF_DATE_UTC = "2024-04-15T23:59:59Z"
 DEC_2026_RESUME_UTC = "2026-12-05T00:00:00Z"
@@ -611,6 +615,39 @@ def run_milestone2_pipeline(
     creator_catalog_df = build_creator_catalog(cohort_df, post_training_df)
     weekly_topic_df = build_weekly_topic_data(cohort_df)
 
+    # Compact point-in-time anonymized cohort history artifact for train/serving parity
+    history_snaps = pd.DataFrame(
+        {
+            "video_id": cohort_df["video_id"].astype(str),
+            "creator_id": cohort_df["creator_id"].astype(str),
+            "published_at": pd.to_datetime(cohort_df["published_at"], utc=True).dt.strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
+            "observed_at": pd.to_datetime(cohort_df["observed_at"], utc=True).dt.strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
+            "category_id": cohort_df["category_id"].astype("int64"),
+            "view_count": cohort_df["view_count"].astype("int64"),
+            "likes": cohort_df["likes"].astype("int64"),
+            "comment_count": cohort_df["comment_count"].astype("int64"),
+            "title_len": cohort_df["title"].fillna("").astype(str).str.len().astype("int32"),
+            "tag_count": cohort_df["tags"].map(_count_tags).astype("int16"),
+            "has_description": (
+                cohort_df["description"].notna()
+                & (cohort_df["description"].astype(str).str.strip() != "")
+            ).astype("int8"),
+        }
+    )
+    history_snaps.to_csv(
+        processed_dir / "creator_history_snapshots.csv.gz",
+        index=False,
+        compression="gzip",
+    )
+    cat_names_map = {str(k): v for k, v in sorted(category_map.items())}
+    (processed_dir / "category_names.json").write_text(
+        json.dumps(cat_names_map, indent=2), encoding="utf-8"
+    )
+
     split_info = {
         "train_count": len(split.train),
         "validation_count": len(split.validation),
@@ -649,6 +686,12 @@ def run_milestone2_pipeline(
                 "deduplication_rule": "sort by (video_id, observed_at, view_count, likes, comment_count) ascending and keep last",
                 "causal_snapshot_rule": "video_id != target_video_id and effective_observed_at <= target_published_at",
                 "anonymization_scheme": "CR-001..CR-N sorted lexicographically by source channelId",
+                "compact_history_artifact": {
+                    "filename": "creator_history_snapshots.csv.gz",
+                    "rows": len(history_snaps),
+                    "columns": list(history_snaps.columns),
+                    "provenance": "Deduplicated anonymized cohort <= 2024-04-15 UTC; zero raw titles/descriptions/tags/PII.",
+                },
             },
             indent=2,
         ),

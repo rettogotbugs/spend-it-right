@@ -94,3 +94,58 @@ def test_calibration_metrics_exact() -> None:
     y_high = np.array([120.0, 250.0, 310.0, 390.0])
     assert compute_empirical_coverage(y_true, y_low, y_high) == pytest.approx(0.5)
     assert compute_pinball_loss(y_true, y_true, 0.5) == pytest.approx(0.0)
+
+
+def test_allocator_ceiling_discretization_prevents_non_multiple_overshoot() -> None:
+    # Under round(), 50_400 / 1_000 -> 50 units each -> two creators fit in 100 units = 100_800 > 100_000!
+    c1 = score_creator_candidate(
+        "CR-901", "Education", 400_000, 600_000, 800_000, 550_000, 50_400.0, 1.0, 0.8, 0.9, 6
+    )
+    c2 = score_creator_candidate(
+        "CR-902", "Education", 390_000, 590_000, 790_000, 540_000, 50_400.0, 1.0, 0.8, 0.9, 6
+    )
+    result = allocate_budget(
+        [c1, c2],
+        budget_inr=100_000.0,
+        constraints=OptimizationConstraints(max_spend_share_per_creator=0.60, fee_unit_inr=1000),
+    )
+    assert result.total_allocated_inr <= 100_000.0
+    assert result.total_allocated_inr == 50_400.0
+    assert result.unallocated_inr == 49_600.0
+    assert len(result.selected) == 1
+
+
+def test_allocator_budget_boundary_and_post_allocation_integrity_guard() -> None:
+    from optimizer.allocator import (
+        RejectedCandidate,
+        _verify_and_enforce_budget_integrity,
+    )
+
+    # Exact budget boundary & cardinality-constrained fractional fees
+    c1 = score_creator_candidate(
+        "CR-911", "Education", 300_000, 500_000, 700_000, 480_000, 30_000.0, 1.0, 0.8, 0.9, 5
+    )
+    c2 = score_creator_candidate(
+        "CR-912", "Sports", 250_000, 420_000, 600_000, 400_000, 19_999.99, 1.0, 0.8, 0.9, 5
+    )
+    exact = allocate_budget(
+        [c1, c2],
+        budget_inr=50_000.0,
+        constraints=OptimizationConstraints(
+            max_spend_share_per_creator=0.70, max_creators=2, fee_unit_inr=1000
+        ),
+    )
+    assert exact.total_allocated_inr <= 50_000.0
+    assert exact.total_allocated_inr == pytest.approx(49_999.99)
+    assert exact.unallocated_inr == pytest.approx(0.01)
+
+    # Independent integrity guard catches forced overflow and trims lowest ROI candidate
+    kept, rej = _verify_and_enforce_budget_integrity(
+        selected=[c1, c2, c1],  # includes duplicate + sum > 40_000
+        rejected=[RejectedCandidate("CR-000", "Gaming", 10_000.0, 0.0, "excluded")],
+        budget_inr=40_000.0,
+        required_ids=frozenset(),
+    )
+    assert len({c.creator_id for c in kept}) == len(kept)
+    assert round(sum(c.estimated_fee_inr for c in kept), 2) <= 40_000.0
+    assert any(r.rejection_reason == "exceeds_budget_integrity_guard" for r in rej)

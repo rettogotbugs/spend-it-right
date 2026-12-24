@@ -256,3 +256,163 @@ def test_brief_parser_question_detection() -> None:
     )
     assert q_sel == ("CR-021", "select")
     assert q_rej == ("CR-009", "reject")
+
+
+def test_rejected_creator_lookup_beyond_rank_30_in_plan_and_revise() -> None:
+    if not (settings.model_artifacts_dir / "model_p50.cbm").exists():
+        pytest.skip("Trained models not available.")
+
+    from main import orchestrator
+    from schemas import CampaignPlanRequest
+
+    brief = (
+        "We're launching an affordable sunscreen for college students in India. "
+        "Our budget is ₹10 lakh. Prioritize educational creators."
+    )
+    plan_resp = orchestrator.plan_campaign(CampaignPlanRequest(brief=brief, budget_inr=1_000_000.0))
+    # Public API payload preserves top-30 truncation
+    assert len(plan_resp.rejected_creators) == 30
+    top30_ids = {r.creator_id for r in plan_resp.rejected_creators}
+    full_map = orchestrator._rejected_lookup_by_campaign[plan_resp.campaign_id]
+    assert len(full_map) > 30
+
+    deep_ids = [cid for cid in full_map if cid not in top30_ids]
+    assert len(deep_ids) > 10
+    deep_cid = deep_ids[-1]
+    deep_rec = full_map[deep_cid]
+
+    # 1. Initial plan lookup resolves rejected creator beyond rank 30
+    direct_expl = orchestrator.explain_creator_for_campaign(plan_resp, deep_cid)
+    assert deep_cid in direct_expl
+    assert "was rejected" in direct_expl
+    assert deep_rec.rejection_reason in direct_expl
+    assert "not in the active candidate pool" not in direct_expl
+
+    # 2. Initial brief containing question resolves via full lookup without schema bloat
+    init_q_resp = client.post(
+        "/api/campaign/plan",
+        json={"brief": f"{brief} Why did you reject {deep_cid}?", "budget_inr": 1_000_000.0},
+    )
+    assert init_q_resp.status_code == 200
+    init_q_data = init_q_resp.json()
+    assert len(init_q_data["rejected_creators"]) == 30
+    assert any(
+        deep_cid in note and "was rejected" in note and deep_rec.rejection_reason in note
+        for note in init_q_data["parsed_brief"]["notes"]
+    )
+
+    # 3. Campaign revision question resolves deep rejected creator beyond rank 30
+    rev = client.post(
+        "/api/campaign/revise",
+        json={
+            "original_brief": brief,
+            "revision_instruction": f"Why did you reject {deep_cid}?",
+            "current_budget_inr": 1_000_000.0,
+            "current_excluded_creator_ids": [],
+            "current_required_creator_ids": [],
+            "current_target_categories": ["Education"],
+        },
+    )
+    assert rev.status_code == 200
+    rev_data = rev.json()
+    assert len(rev_data["revised_plan"]["rejected_creators"]) == 30
+    qa = rev_data["diff"]["question_answer"]
+    assert qa is not None
+    assert deep_cid in qa
+    assert "was rejected" in qa
+    assert deep_rec.rejection_reason in qa
+    assert "not in the active candidate pool" not in qa
+
+
+def test_catalog_and_campaign_plan_share_consistent_integrated_fees_and_package_context() -> None:
+    if not (settings.model_artifacts_dir / "model_p50.cbm").exists():
+        pytest.skip("Trained models not available.")
+
+    # Clear catalog cache to measure fresh aligned output
+    from main import orchestrator
+
+    orchestrator.clear_creators_cache()
+    creators_resp = client.get("/api/creators?limit=150").json()
+    catalog_by_id = {c["creator_id"]: c for c in creators_resp["creators"]}
+
+    plan_integrated = client.post(
+        "/api/campaign/plan",
+        json={
+            "brief": "Sunscreen college launch in India with ₹10 lakh budget prioritizing Education.",
+            "budget_inr": 1_000_000.0,
+            "package_type": "integrated",
+        },
+    ).json()
+
+    overlap = [c for c in plan_integrated["selected_creators"] if c["creator_id"] in catalog_by_id]
+    assert len(overlap) >= 1
+    for sc in overlap:
+        cat = catalog_by_id[sc["creator_id"]]
+        assert cat["estimated_fee_inr"] == pytest.approx(sc["estimated_fee_inr"])
+        assert cat["currency"] == "INR"
+        assert cat["is_simulated"] is True
+
+    # Intentional campaign package context difference (dedicated = 1.35x integrated)
+    plan_dedicated = client.post(
+        "/api/campaign/plan",
+        json={
+            "brief": "Sunscreen college launch in India with ₹10 lakh budget prioritizing Education.",
+            "budget_inr": 1_000_000.0,
+            "package_type": "dedicated",
+        },
+    ).json()
+    ded_overlap = [c for c in plan_dedicated["selected_creators"] if c["creator_id"] in catalog_by_id]
+    assert len(ded_overlap) >= 1
+    for sc in ded_overlap:
+        cat = catalog_by_id[sc["creator_id"]]
+        assert sc["estimated_fee_inr"] >= cat["estimated_fee_inr"]
+
+
+def test_as_of_serving_features_preserve_missing_title_tag_history_as_nan() -> None:
+    import numpy as np
+
+    synth = pd.DataFrame(
+        [
+            {
+                "video_id": "v1",
+                "creator_id": "CR-NEW1",
+                "published_at": "2023-06-01T10:00:00+00:00",
+                "target_observed_at": "2023-06-07T00:00:00+00:00",
+                "target_views_7d": 500_000,
+                "category_id": 27,
+                "category_name": "Education",
+                "prior_snapshot_count": 0,
+                "hist_like_to_view_ratio": np.nan,
+                "hist_comment_to_view_ratio": np.nan,
+                "prev_5_median_likes": np.nan,
+                "prev_5_median_comments": np.nan,
+                "prev_mean_title_len": np.nan,
+                "prev_mean_tag_count": np.nan,
+                "prev_has_description_rate": np.nan,
+            },
+            {
+                "video_id": "v2",
+                "creator_id": "CR-NEW1",
+                "published_at": "2023-07-01T10:00:00+00:00",
+                "target_observed_at": "2023-07-07T00:00:00+00:00",
+                "target_views_7d": 650_000,
+                "category_id": 27,
+                "category_name": "Education",
+                "prior_snapshot_count": 1,
+                "hist_like_to_view_ratio": np.nan,
+                "hist_comment_to_view_ratio": np.nan,
+                "prev_5_median_likes": np.nan,
+                "prev_5_median_comments": np.nan,
+                "prev_mean_title_len": np.nan,
+                "prev_mean_tag_count": np.nan,
+                "prev_has_description_rate": np.nan,
+            },
+        ]
+    )
+    rows = build_as_of_creator_features(
+        synth, as_of_ts=pd.Timestamp("2023-08-01T00:00:00Z"), lookback_days=180, min_prior_posts=2
+    )
+    assert len(rows) == 1
+    assert pd.isna(rows[0]["prev_mean_title_len"])
+    assert pd.isna(rows[0]["prev_mean_tag_count"])
+    assert pd.isna(rows[0]["prev_has_description_rate"])

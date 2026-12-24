@@ -14,60 +14,353 @@
       },
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 33,
-          "total_observed_posts": 8,
-          "total_unobserved_slots": 25,
-          "unique_selected_creators": 13,
-          "unique_observed_creators": 4,
-          "unique_observed_videos": 8,
+          "total_selected_slots": 107,
+          "total_observed_posts": 14,
+          "total_unobserved_slots": 93,
+          "unique_selected_creators": 52,
+          "unique_observed_creators": 11,
+          "unique_observed_videos": 14,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.2424,
-          "total_simulated_spend_inr": 5963000.0,
-          "total_unallocated_inr": 37000.0,
-          "total_realized_gross_views": 518816684.0,
-          "realized_views_per_1000_inr": 87006.0
+          "portfolio_observation_coverage": 0.1308,
+          "total_simulated_spend_inr": 5999000.0,
+          "total_unallocated_inr": 1000.0,
+          "total_realized_gross_views": 187664478.0,
+          "realized_views_per_1000_inr": 31282.6
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
           "total_selected_slots": 18,
-          "total_observed_posts": 10,
-          "total_unobserved_slots": 8,
-          "unique_selected_creators": 6,
-          "unique_observed_creators": 5,
-          "unique_observed_videos": 10,
+          "total_observed_posts": 5,
+          "total_unobserved_slots": 13,
+          "unique_selected_creators": 7,
+          "unique_observed_creators": 2,
+          "unique_observed_videos": 5,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.5556,
-          "total_simulated_spend_inr": 5940000.0,
-          "total_unallocated_inr": 60000.0,
-          "total_realized_gross_views": 413577076.0,
-          "realized_views_per_1000_inr": 69625.8
+          "portfolio_observation_coverage": 0.2778,
+          "total_simulated_spend_inr": 5970000.0,
+          "total_unallocated_inr": 30000.0,
+          "total_realized_gross_views": 364353875.0,
+          "realized_views_per_1000_inr": 61030.8
         },
-        "views_per_1000_inr_delta_pct": 24.96
+        "views_per_1000_inr_delta_pct": -48.74
       },
       "cutoffs": [
         {
           "cutoff_utc": "2023-06-25T00:00:00+00:00",
           "evaluation_window_end_utc": "2023-08-09T00:00:00+00:00",
-          "candidate_pool_size": 256,
+          "candidate_pool_size": 1630,
           "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 983000.0,
-            "unallocated_inr": 17000.0,
-            "predicted_gross_median_views": 72452845.8,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 88683686.0,
-            "realized_views_per_1000_inr": 90217.4,
+            "selected_creators": 20,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 133367783.3,
+            "observed_post_count": 3,
+            "unobserved_creator_count": 17,
+            "observation_coverage": 0.15,
+            "realized_gross_views": 39598749.0,
+            "realized_views_per_1000_inr": 39598.7,
             "observed_creator_ids": [
-              "CR-2412",
-              "CR-3992"
+              "CR-955",
+              "CR-1627",
+              "CR-2682"
             ],
             "unobserved_creator_ids": [
-              "CR-402",
-              "CR-1971",
-              "CR-3342",
-              "CR-3399"
+              "CR-353",
+              "CR-4462",
+              "CR-3869",
+              "CR-3604",
+              "CR-720",
+              "CR-464",
+              "CR-2092",
+              "CR-1037",
+              "CR-1869",
+              "CR-022",
+              "CR-176",
+              "CR-3791",
+              "CR-2722",
+              "CR-4393",
+              "CR-1110",
+              "CR-1248",
+              "CR-4459"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 988000.0,
+            "unallocated_inr": 12000.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-1079",
+              "CR-657",
+              "CR-1683"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 39598.7
+        },
+        {
+          "cutoff_utc": "2023-08-09T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
+          "candidate_pool_size": 1618,
+          "optimized": {
+            "selected_creators": 18,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 140944424.4,
+            "observed_post_count": 4,
+            "unobserved_creator_count": 14,
+            "observation_coverage": 0.2222,
+            "realized_gross_views": 63216440.0,
+            "realized_views_per_1000_inr": 63216.4,
+            "observed_creator_ids": [
+              "CR-2414",
+              "CR-3604",
+              "CR-2051",
+              "CR-2855"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3869",
+              "CR-353",
+              "CR-3965",
+              "CR-4109",
+              "CR-614",
+              "CR-2231",
+              "CR-1037",
+              "CR-022",
+              "CR-2844",
+              "CR-4393",
+              "CR-176",
+              "CR-2722",
+              "CR-1110",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-1079",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 63216.4
+        },
+        {
+          "cutoff_utc": "2023-09-23T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
+          "candidate_pool_size": 1624,
+          "optimized": {
+            "selected_creators": 19,
+            "allocated_inr": 999000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 132918580.5,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 18,
+            "observation_coverage": 0.0526,
+            "realized_gross_views": 49332863.0,
+            "realized_views_per_1000_inr": 49382.2,
+            "observed_creator_ids": [
+              "CR-955"
+            ],
+            "unobserved_creator_ids": [
+              "CR-4439",
+              "CR-4462",
+              "CR-353",
+              "CR-614",
+              "CR-2428",
+              "CR-2855",
+              "CR-2680",
+              "CR-1037",
+              "CR-022",
+              "CR-2085",
+              "CR-2767",
+              "CR-2844",
+              "CR-1225",
+              "CR-176",
+              "CR-2728",
+              "CR-4393",
+              "CR-1248",
+              "CR-1110"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-2412",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 49382.2
+        },
+        {
+          "cutoff_utc": "2023-11-07T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
+          "candidate_pool_size": 1637,
+          "optimized": {
+            "selected_creators": 15,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 134332108.8,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 14,
+            "observation_coverage": 0.0667,
+            "realized_gross_views": 560638.0,
+            "realized_views_per_1000_inr": 560.6,
+            "observed_creator_ids": [
+              "CR-2940"
+            ],
+            "unobserved_creator_ids": [
+              "CR-323",
+              "CR-363",
+              "CR-353",
+              "CR-3563",
+              "CR-614",
+              "CR-2134",
+              "CR-2680",
+              "CR-955",
+              "CR-2844",
+              "CR-2766",
+              "CR-1037",
+              "CR-1225",
+              "CR-176",
+              "CR-2682"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 996000.0,
+            "unallocated_inr": 4000.0,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.6667,
+            "realized_gross_views": 132448687.0,
+            "realized_views_per_1000_inr": 132980.6,
+            "observed_creator_ids": [
+              "CR-3993",
+              "CR-2412"
+            ],
+            "unobserved_creator_ids": [
+              "CR-4439"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -132420.0
+        },
+        {
+          "cutoff_utc": "2023-12-22T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
+          "candidate_pool_size": 1628,
+          "optimized": {
+            "selected_creators": 14,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 132115488.7,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 13,
+            "observation_coverage": 0.0714,
+            "realized_gross_views": 7381514.0,
+            "realized_views_per_1000_inr": 7381.5,
+            "observed_creator_ids": [
+              "CR-955"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3828",
+              "CR-3331",
+              "CR-614",
+              "CR-2855",
+              "CR-2134",
+              "CR-2680",
+              "CR-2669",
+              "CR-1037",
+              "CR-2844",
+              "CR-2767",
+              "CR-2766",
+              "CR-2940",
+              "CR-725"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 993000.0,
+            "unallocated_inr": 7000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 85458562.0,
+            "realized_views_per_1000_inr": 86061.0,
+            "observed_creator_ids": [
+              "CR-2412"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3993",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -78679.5
+        },
+        {
+          "cutoff_utc": "2024-02-05T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
+          "candidate_pool_size": 1638,
+          "optimized": {
+            "selected_creators": 21,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 132746308.3,
+            "observed_post_count": 4,
+            "unobserved_creator_count": 17,
+            "observation_coverage": 0.1905,
+            "realized_gross_views": 27574274.0,
+            "realized_views_per_1000_inr": 27574.3,
+            "observed_creator_ids": [
+              "CR-1309",
+              "CR-2051",
+              "CR-3814",
+              "CR-2707"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3563",
+              "CR-3965",
+              "CR-2669",
+              "CR-2680",
+              "CR-955",
+              "CR-614",
+              "CR-2134",
+              "CR-2922",
+              "CR-3791",
+              "CR-2766",
+              "CR-2940",
+              "CR-1917",
+              "CR-2999",
+              "CR-1110",
+              "CR-2728",
+              "CR-725",
+              "CR-760"
             ]
           },
           "baseline_proxy": {
@@ -78,239 +371,17 @@
             "observed_post_count": 2,
             "unobserved_creator_count": 1,
             "observation_coverage": 0.6667,
-            "realized_gross_views": 53614966.0,
-            "realized_views_per_1000_inr": 53992.9,
-            "observed_creator_ids": [
-              "CR-3828",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 36224.5
-        },
-        {
-          "cutoff_utc": "2023-08-09T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
-          "candidate_pool_size": 257,
-          "optimized": {
-            "selected_creators": 7,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 73085470.6,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.2857,
-            "realized_gross_views": 109892005.0,
-            "realized_views_per_1000_inr": 109892.0,
+            "realized_gross_views": 146446626.0,
+            "realized_views_per_1000_inr": 147479.0,
             "observed_creator_ids": [
               "CR-2412",
-              "CR-3342"
+              "CR-3993"
             ],
             "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-843",
-              "CR-3992",
-              "CR-935",
-              "CR-3399"
+              "CR-3718"
             ]
           },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 40019002.0,
-            "realized_views_per_1000_inr": 40099.2,
-            "observed_creator_ids": [
-              "CR-3828"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824",
-              "CR-1996"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 69792.8
-        },
-        {
-          "cutoff_utc": "2023-09-23T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
-          "candidate_pool_size": 256,
-          "optimized": {
-            "selected_creators": 3,
-            "allocated_inr": 989000.0,
-            "unallocated_inr": 11000.0,
-            "predicted_gross_median_views": 74818766.8,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 28741975.0,
-            "realized_views_per_1000_inr": 29061.7,
-            "observed_creator_ids": [
-              "CR-323"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 977000.0,
-            "unallocated_inr": 23000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 26896104.0,
-            "realized_views_per_1000_inr": 27529.3,
-            "observed_creator_ids": [
-              "CR-1824",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 1532.4
-        },
-        {
-          "cutoff_utc": "2023-11-07T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
-          "candidate_pool_size": 265,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 68036346.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 96242776.0,
-            "realized_views_per_1000_inr": 96242.8,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992",
-              "CR-935"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 976000.0,
-            "unallocated_inr": 24000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 97188806.0,
-            "realized_views_per_1000_inr": 99578.7,
-            "observed_creator_ids": [
-              "CR-2412",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -3335.9
-        },
-        {
-          "cutoff_utc": "2023-12-22T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
-          "candidate_pool_size": 253,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 68081068.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 85458562.0,
-            "realized_views_per_1000_inr": 85458.6,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992",
-              "CR-935"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 85458562.0,
-            "realized_views_per_1000_inr": 85629.8,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824",
-              "CR-2977"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -171.2
-        },
-        {
-          "cutoff_utc": "2024-02-05T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
-          "candidate_pool_size": 233,
-          "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 991000.0,
-            "unallocated_inr": 9000.0,
-            "predicted_gross_median_views": 66379295.4,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.2,
-            "realized_gross_views": 109797680.0,
-            "realized_views_per_1000_inr": 110794.8,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1375",
-              "CR-1971",
-              "CR-2894",
-              "CR-3553"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 110399636.0,
-            "realized_views_per_1000_inr": 110620.9,
-            "observed_creator_ids": [
-              "CR-2412",
-              "CR-2977"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 173.9
+          "paired_delta_views_per_1000_inr": -119904.7
         }
       ],
       "limitations": [
@@ -334,190 +405,66 @@
       },
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 31,
-          "total_observed_posts": 5,
-          "total_unobserved_slots": 26,
-          "unique_selected_creators": 13,
+          "total_selected_slots": 76,
+          "total_observed_posts": 7,
+          "total_unobserved_slots": 69,
+          "unique_selected_creators": 39,
           "unique_observed_creators": 5,
-          "unique_observed_videos": 5,
+          "unique_observed_videos": 7,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1613,
-          "total_simulated_spend_inr": 3565000.0,
-          "total_unallocated_inr": 35000.0,
-          "total_realized_gross_views": 22867680.0,
-          "realized_views_per_1000_inr": 6414.5
+          "portfolio_observation_coverage": 0.0921,
+          "total_simulated_spend_inr": 3597000.0,
+          "total_unallocated_inr": 3000.0,
+          "total_realized_gross_views": 87692149.0,
+          "realized_views_per_1000_inr": 24379.2
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
           "total_selected_slots": 16,
-          "total_observed_posts": 3,
-          "total_unobserved_slots": 13,
-          "unique_selected_creators": 10,
-          "unique_observed_creators": 3,
-          "unique_observed_videos": 3,
+          "total_observed_posts": 5,
+          "total_unobserved_slots": 11,
+          "unique_selected_creators": 11,
+          "unique_observed_creators": 4,
+          "unique_observed_videos": 5,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1875,
-          "total_simulated_spend_inr": 3545000.0,
-          "total_unallocated_inr": 55000.0,
-          "total_realized_gross_views": 13530482.0,
-          "realized_views_per_1000_inr": 3816.8
+          "portfolio_observation_coverage": 0.3125,
+          "total_simulated_spend_inr": 3537000.0,
+          "total_unallocated_inr": 63000.0,
+          "total_realized_gross_views": 171938715.0,
+          "realized_views_per_1000_inr": 48611.5
         },
-        "views_per_1000_inr_delta_pct": 68.06
+        "views_per_1000_inr_delta_pct": -49.85
       },
       "cutoffs": [
         {
           "cutoff_utc": "2023-06-25T00:00:00+00:00",
           "evaluation_window_end_utc": "2023-08-09T00:00:00+00:00",
-          "candidate_pool_size": 256,
+          "candidate_pool_size": 1630,
           "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 596000.0,
-            "unallocated_inr": 4000.0,
-            "predicted_gross_median_views": 42062917.6,
+            "selected_creators": 12,
+            "allocated_inr": 598000.0,
+            "unallocated_inr": 2000.0,
+            "predicted_gross_median_views": 86690390.2,
             "observed_post_count": 1,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.2,
-            "realized_gross_views": 1740343.0,
-            "realized_views_per_1000_inr": 2920.0,
+            "unobserved_creator_count": 11,
+            "observation_coverage": 0.0833,
+            "realized_gross_views": 30951113.0,
+            "realized_views_per_1000_inr": 51757.7,
             "observed_creator_ids": [
-              "CR-3992"
+              "CR-955"
             ],
             "unobserved_creator_ids": [
-              "CR-402",
-              "CR-1971",
-              "CR-3342",
-              "CR-843"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 2,
-            "allocated_inr": 589000.0,
-            "unallocated_inr": 11000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.5,
-            "realized_gross_views": 11362346.0,
-            "realized_views_per_1000_inr": 19290.9,
-            "observed_creator_ids": [
-              "CR-1714"
-            ],
-            "unobserved_creator_ids": [
-              "CR-4229"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -16370.9
-        },
-        {
-          "cutoff_utc": "2023-08-09T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
-          "candidate_pool_size": 257,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 596000.0,
-            "unallocated_inr": 4000.0,
-            "predicted_gross_median_views": 43035620.3,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 4416220.0,
-            "realized_views_per_1000_inr": 7409.8,
-            "observed_creator_ids": [
-              "CR-3342"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-843",
-              "CR-3992",
-              "CR-3399"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 2,
-            "allocated_inr": 582000.0,
-            "unallocated_inr": 18000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.5,
-            "realized_gross_views": 1546056.0,
-            "realized_views_per_1000_inr": 2656.5,
-            "observed_creator_ids": [
-              "CR-219"
-            ],
-            "unobserved_creator_ids": [
-              "CR-4229"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 4753.3
-        },
-        {
-          "cutoff_utc": "2023-09-23T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
-          "candidate_pool_size": 256,
-          "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 596000.0,
-            "unallocated_inr": 4000.0,
-            "predicted_gross_median_views": 40844229.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.4,
-            "realized_gross_views": 11099941.0,
-            "realized_views_per_1000_inr": 18624.1,
-            "observed_creator_ids": [
-              "CR-1971",
-              "CR-2646"
-            ],
-            "unobserved_creator_ids": [
-              "CR-4293",
-              "CR-4400",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 600000.0,
-            "unallocated_inr": 0.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 622080.0,
-            "realized_views_per_1000_inr": 1036.8,
-            "observed_creator_ids": [
-              "CR-1749"
-            ],
-            "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 17587.3
-        },
-        {
-          "cutoff_utc": "2023-11-07T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
-          "candidate_pool_size": 265,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 595000.0,
-            "unallocated_inr": 5000.0,
-            "predicted_gross_median_views": 40348384.9,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 6,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992",
-              "CR-935",
-              "CR-3399"
+              "CR-353",
+              "CR-3869",
+              "CR-3604",
+              "CR-720",
+              "CR-1037",
+              "CR-1869",
+              "CR-022",
+              "CR-176",
+              "CR-2722",
+              "CR-4393",
+              "CR-1110"
             ]
           },
           "baseline_proxy": {
@@ -525,103 +472,275 @@
             "selected_creators": 3,
             "allocated_inr": 598000.0,
             "unallocated_inr": 2000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 42989364.0,
+            "realized_views_per_1000_inr": 71888.6,
+            "observed_creator_ids": [
+              "CR-1171"
+            ],
+            "unobserved_creator_ids": [
+              "CR-1192",
+              "CR-3651"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -20130.9
+        },
+        {
+          "cutoff_utc": "2023-08-09T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
+          "candidate_pool_size": 1618,
+          "optimized": {
+            "selected_creators": 13,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 90496217.8,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 11,
+            "observation_coverage": 0.1538,
+            "realized_gross_views": 25397548.0,
+            "realized_views_per_1000_inr": 42329.2,
+            "observed_creator_ids": [
+              "CR-3604",
+              "CR-2051"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3869",
+              "CR-3965",
+              "CR-614",
+              "CR-2231",
+              "CR-1037",
+              "CR-2844",
+              "CR-2767",
+              "CR-4393",
+              "CR-464",
+              "CR-176",
+              "CR-1110"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 2,
+            "allocated_inr": 586000.0,
+            "unallocated_inr": 14000.0,
             "observed_post_count": 0,
-            "unobserved_creator_count": 3,
+            "unobserved_creator_count": 2,
             "observation_coverage": 0.0,
             "realized_gross_views": 0.0,
             "realized_views_per_1000_inr": 0.0,
             "observed_creator_ids": [],
             "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831",
-              "CR-3399"
+              "CR-1192",
+              "CR-2782"
             ]
           },
-          "paired_delta_views_per_1000_inr": 0.0
+          "paired_delta_views_per_1000_inr": 42329.2
+        },
+        {
+          "cutoff_utc": "2023-09-23T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
+          "candidate_pool_size": 1624,
+          "optimized": {
+            "selected_creators": 12,
+            "allocated_inr": 599000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 86997916.8,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 12,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-4439",
+              "CR-353",
+              "CR-614",
+              "CR-2428",
+              "CR-2855",
+              "CR-1037",
+              "CR-2844",
+              "CR-176",
+              "CR-2728",
+              "CR-4393",
+              "CR-1248",
+              "CR-1110"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 2,
+            "allocated_inr": 580000.0,
+            "unallocated_inr": 20000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.5,
+            "realized_gross_views": 34882666.0,
+            "realized_views_per_1000_inr": 60142.5,
+            "observed_creator_ids": [
+              "CR-3828"
+            ],
+            "unobserved_creator_ids": [
+              "CR-1192"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -60142.5
+        },
+        {
+          "cutoff_utc": "2023-11-07T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
+          "candidate_pool_size": 1637,
+          "optimized": {
+            "selected_creators": 13,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 86262148.8,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 12,
+            "observation_coverage": 0.0769,
+            "realized_gross_views": 560638.0,
+            "realized_views_per_1000_inr": 934.4,
+            "observed_creator_ids": [
+              "CR-2940"
+            ],
+            "unobserved_creator_ids": [
+              "CR-363",
+              "CR-353",
+              "CR-614",
+              "CR-2134",
+              "CR-2680",
+              "CR-955",
+              "CR-2844",
+              "CR-2766",
+              "CR-1037",
+              "CR-176",
+              "CR-2682",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 599000.0,
+            "unallocated_inr": 1000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 22294738.0,
+            "realized_views_per_1000_inr": 37219.9,
+            "observed_creator_ids": [
+              "CR-3324"
+            ],
+            "unobserved_creator_ids": [
+              "CR-021",
+              "CR-938"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -36285.5
         },
         {
           "cutoff_utc": "2023-12-22T00:00:00+00:00",
           "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
-          "candidate_pool_size": 253,
+          "candidate_pool_size": 1628,
           "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 592000.0,
-            "unallocated_inr": 8000.0,
-            "predicted_gross_median_views": 39929399.7,
+            "selected_creators": 13,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 88497128.6,
             "observed_post_count": 1,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.2,
-            "realized_gross_views": 5611176.0,
-            "realized_views_per_1000_inr": 9478.3,
+            "unobserved_creator_count": 12,
+            "observation_coverage": 0.0769,
+            "realized_gross_views": 7381514.0,
+            "realized_views_per_1000_inr": 12302.5,
             "observed_creator_ids": [
-              "CR-4400"
+              "CR-955"
             ],
             "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992"
+              "CR-3331",
+              "CR-614",
+              "CR-2855",
+              "CR-2134",
+              "CR-2680",
+              "CR-2669",
+              "CR-1037",
+              "CR-2844",
+              "CR-2766",
+              "CR-2940",
+              "CR-760",
+              "CR-725"
             ]
           },
           "baseline_proxy": {
             "strategy_name": "Top Historical Reach (Proxy)",
             "selected_creators": 3,
-            "allocated_inr": 582000.0,
-            "unallocated_inr": 18000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
+            "allocated_inr": 595000.0,
+            "unallocated_inr": 5000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 33743498.0,
+            "realized_views_per_1000_inr": 56711.8,
+            "observed_creator_ids": [
+              "CR-021"
+            ],
             "unobserved_creator_ids": [
-              "CR-1831",
-              "CR-2679",
-              "CR-472"
+              "CR-1824",
+              "CR-3401"
             ]
           },
-          "paired_delta_views_per_1000_inr": 9478.3
+          "paired_delta_views_per_1000_inr": -44409.3
         },
         {
           "cutoff_utc": "2024-02-05T00:00:00+00:00",
           "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
-          "candidate_pool_size": 233,
+          "candidate_pool_size": 1638,
           "optimized": {
-            "selected_creators": 4,
-            "allocated_inr": 590000.0,
-            "unallocated_inr": 10000.0,
-            "predicted_gross_median_views": 38849274.4,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
+            "selected_creators": 13,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 86897003.5,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 11,
+            "observation_coverage": 0.1538,
+            "realized_gross_views": 23401336.0,
+            "realized_views_per_1000_inr": 39002.2,
+            "observed_creator_ids": [
+              "CR-1309",
+              "CR-2051"
+            ],
             "unobserved_creator_ids": [
-              "CR-1375",
-              "CR-1962",
-              "CR-1971",
-              "CR-2894"
+              "CR-3965",
+              "CR-2669",
+              "CR-2680",
+              "CR-614",
+              "CR-2922",
+              "CR-3791",
+              "CR-2766",
+              "CR-2940",
+              "CR-1917",
+              "CR-2999",
+              "CR-725"
             ]
           },
           "baseline_proxy": {
             "strategy_name": "Top Historical Reach (Proxy)",
             "selected_creators": 3,
-            "allocated_inr": 594000.0,
-            "unallocated_inr": 6000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
+            "allocated_inr": 579000.0,
+            "unallocated_inr": 21000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 38028449.0,
+            "realized_views_per_1000_inr": 65679.5,
+            "observed_creator_ids": [
+              "CR-1171"
+            ],
             "unobserved_creator_ids": [
-              "CR-2679",
-              "CR-358",
-              "CR-2142"
+              "CR-1824",
+              "CR-611"
             ]
           },
-          "paired_delta_views_per_1000_inr": 0.0
+          "paired_delta_views_per_1000_inr": -26677.3
         }
       ],
       "limitations": [
@@ -647,60 +766,409 @@
       },
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 43,
-          "total_observed_posts": 10,
-          "total_unobserved_slots": 33,
-          "unique_selected_creators": 15,
-          "unique_observed_creators": 4,
-          "unique_observed_videos": 9,
-          "repeated_observed_videos": 1,
-          "portfolio_observation_coverage": 0.2326,
-          "total_simulated_spend_inr": 7957000.0,
-          "total_unallocated_inr": 43000.0,
-          "total_realized_gross_views": 634548032.0,
-          "realized_views_per_1000_inr": 79747.1
+          "total_selected_slots": 143,
+          "total_observed_posts": 21,
+          "total_unobserved_slots": 122,
+          "unique_selected_creators": 55,
+          "unique_observed_creators": 13,
+          "unique_observed_videos": 19,
+          "repeated_observed_videos": 2,
+          "portfolio_observation_coverage": 0.1469,
+          "total_simulated_spend_inr": 7995000.0,
+          "total_unallocated_inr": 5000.0,
+          "total_realized_gross_views": 357739962.0,
+          "realized_views_per_1000_inr": 44745.5
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
           "total_selected_slots": 24,
-          "total_observed_posts": 14,
-          "total_unobserved_slots": 10,
-          "unique_selected_creators": 6,
-          "unique_observed_creators": 5,
-          "unique_observed_videos": 11,
+          "total_observed_posts": 8,
+          "total_unobserved_slots": 16,
+          "unique_selected_creators": 7,
+          "unique_observed_creators": 2,
+          "unique_observed_videos": 5,
           "repeated_observed_videos": 3,
-          "portfolio_observation_coverage": 0.5833,
-          "total_simulated_spend_inr": 7893000.0,
-          "total_unallocated_inr": 107000.0,
-          "total_realized_gross_views": 537355727.0,
-          "realized_views_per_1000_inr": 68080.0
+          "portfolio_observation_coverage": 0.3333,
+          "total_simulated_spend_inr": 7981000.0,
+          "total_unallocated_inr": 19000.0,
+          "total_realized_gross_views": 533451508.0,
+          "realized_views_per_1000_inr": 66840.2
         },
-        "views_per_1000_inr_delta_pct": 17.14
+        "views_per_1000_inr_delta_pct": -33.06
       },
       "cutoffs": [
         {
           "cutoff_utc": "2023-07-01T00:00:00+00:00",
           "evaluation_window_end_utc": "2023-08-15T00:00:00+00:00",
-          "candidate_pool_size": 254,
+          "candidate_pool_size": 1623,
           "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 983000.0,
-            "unallocated_inr": 17000.0,
-            "predicted_gross_median_views": 72925728.3,
+            "selected_creators": 20,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 131933655.3,
             "observed_post_count": 2,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 88683686.0,
-            "realized_views_per_1000_inr": 90217.4,
+            "unobserved_creator_count": 18,
+            "observation_coverage": 0.1,
+            "realized_gross_views": 39095095.0,
+            "realized_views_per_1000_inr": 39095.1,
             "observed_creator_ids": [
-              "CR-2412",
-              "CR-3992"
+              "CR-3604",
+              "CR-955"
             ],
             "unobserved_creator_ids": [
-              "CR-402",
-              "CR-1971",
+              "CR-3869",
+              "CR-353",
+              "CR-1623",
+              "CR-464",
+              "CR-720",
+              "CR-022",
+              "CR-2428",
+              "CR-2092",
+              "CR-1037",
+              "CR-176",
+              "CR-1869",
+              "CR-2767",
+              "CR-2085",
+              "CR-4393",
+              "CR-2722",
+              "CR-1110",
+              "CR-3885",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-1079",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 39095.1
+        },
+        {
+          "cutoff_utc": "2023-08-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-09-15T00:00:00+00:00",
+          "candidate_pool_size": 1618,
+          "optimized": {
+            "selected_creators": 19,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 131280569.3,
+            "observed_post_count": 5,
+            "unobserved_creator_count": 14,
+            "observation_coverage": 0.2632,
+            "realized_gross_views": 96635615.0,
+            "realized_views_per_1000_inr": 96635.6,
+            "observed_creator_ids": [
+              "CR-546",
+              "CR-3604",
+              "CR-955",
+              "CR-2855",
+              "CR-3965"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3869",
+              "CR-353",
+              "CR-2922",
+              "CR-614",
+              "CR-1037",
+              "CR-022",
+              "CR-464",
+              "CR-2767",
+              "CR-4393",
+              "CR-176",
+              "CR-2722",
+              "CR-3885",
+              "CR-1110",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-1079",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 96635.6
+        },
+        {
+          "cutoff_utc": "2023-09-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-10-16T00:00:00+00:00",
+          "candidate_pool_size": 1626,
+          "optimized": {
+            "selected_creators": 13,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 129344954.4,
+            "observed_post_count": 3,
+            "unobserved_creator_count": 10,
+            "observation_coverage": 0.2308,
+            "realized_gross_views": 58734453.0,
+            "realized_views_per_1000_inr": 58734.5,
+            "observed_creator_ids": [
+              "CR-323",
+              "CR-955",
+              "CR-2051"
+            ],
+            "unobserved_creator_ids": [
+              "CR-353",
+              "CR-2428",
+              "CR-614",
+              "CR-1037",
+              "CR-2767",
+              "CR-022",
+              "CR-2844",
+              "CR-176",
+              "CR-1110",
+              "CR-3885"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-2412",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 58734.5
+        },
+        {
+          "cutoff_utc": "2023-10-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-11-15T00:00:00+00:00",
+          "candidate_pool_size": 1629,
+          "optimized": {
+            "selected_creators": 16,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 131857411.6,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 15,
+            "observation_coverage": 0.0625,
+            "realized_gross_views": 27571668.0,
+            "realized_views_per_1000_inr": 27571.7,
+            "observed_creator_ids": [
+              "CR-323"
+            ],
+            "unobserved_creator_ids": [
+              "CR-353",
+              "CR-4462",
+              "CR-3965",
+              "CR-2855",
+              "CR-614",
+              "CR-2680",
+              "CR-2231",
+              "CR-022",
+              "CR-1037",
+              "CR-2844",
+              "CR-1225",
+              "CR-2767",
+              "CR-176",
+              "CR-2728",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 1000000.0,
+            "unallocated_inr": 0.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 3,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-2412",
+              "CR-657",
+              "CR-3718"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 27571.7
+        },
+        {
+          "cutoff_utc": "2023-11-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-12-16T00:00:00+00:00",
+          "candidate_pool_size": 1634,
+          "optimized": {
+            "selected_creators": 19,
+            "allocated_inr": 999000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 130434557.7,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 17,
+            "observation_coverage": 0.1053,
+            "realized_gross_views": 6816936.0,
+            "realized_views_per_1000_inr": 6823.8,
+            "observed_creator_ids": [
+              "CR-955",
+              "CR-2940"
+            ],
+            "unobserved_creator_ids": [
+              "CR-1121",
+              "CR-353",
+              "CR-4462",
+              "CR-614",
+              "CR-2134",
+              "CR-2680",
+              "CR-1037",
+              "CR-3814",
+              "CR-2767",
+              "CR-4089",
+              "CR-2844",
+              "CR-464",
+              "CR-1225",
+              "CR-176",
+              "CR-3791",
+              "CR-2682",
+              "CR-1248"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 996000.0,
+            "unallocated_inr": 4000.0,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.6667,
+            "realized_gross_views": 132448687.0,
+            "realized_views_per_1000_inr": 132980.6,
+            "observed_creator_ids": [
+              "CR-3993",
+              "CR-2412"
+            ],
+            "unobserved_creator_ids": [
+              "CR-4439"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -126156.8
+        },
+        {
+          "cutoff_utc": "2023-12-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-01-15T00:00:00+00:00",
+          "candidate_pool_size": 1625,
+          "optimized": {
+            "selected_creators": 21,
+            "allocated_inr": 999000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 129547951.7,
+            "observed_post_count": 3,
+            "unobserved_creator_count": 18,
+            "observation_coverage": 0.1429,
+            "realized_gross_views": 57896005.0,
+            "realized_views_per_1000_inr": 57954.0,
+            "observed_creator_ids": [
+              "CR-219",
+              "CR-3563",
+              "CR-955"
+            ],
+            "unobserved_creator_ids": [
+              "CR-353",
+              "CR-614",
+              "CR-2134",
+              "CR-2669",
+              "CR-2855",
+              "CR-2051",
+              "CR-2680",
+              "CR-1037",
+              "CR-2844",
+              "CR-2767",
+              "CR-3791",
+              "CR-2766",
+              "CR-2940",
               "CR-3342",
-              "CR-3399"
+              "CR-2682",
+              "CR-2999",
+              "CR-3869",
+              "CR-725"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 999000.0,
+            "unallocated_inr": 1000.0,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.6667,
+            "realized_gross_views": 132448687.0,
+            "realized_views_per_1000_inr": 132581.3,
+            "observed_creator_ids": [
+              "CR-3993",
+              "CR-2412"
+            ],
+            "unobserved_creator_ids": [
+              "CR-2769"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -74627.3
+        },
+        {
+          "cutoff_utc": "2024-01-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-02-15T00:00:00+00:00",
+          "candidate_pool_size": 1628,
+          "optimized": {
+            "selected_creators": 17,
+            "allocated_inr": 998000.0,
+            "unallocated_inr": 2000.0,
+            "predicted_gross_median_views": 132280030.9,
+            "observed_post_count": 3,
+            "unobserved_creator_count": 14,
+            "observation_coverage": 0.1765,
+            "realized_gross_views": 25451681.0,
+            "realized_views_per_1000_inr": 25502.7,
+            "observed_creator_ids": [
+              "CR-494",
+              "CR-3077",
+              "CR-955"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3828",
+              "CR-614",
+              "CR-2680",
+              "CR-2855",
+              "CR-2134",
+              "CR-2051",
+              "CR-2669",
+              "CR-1037",
+              "CR-2844",
+              "CR-3791",
+              "CR-2766",
+              "CR-2940",
+              "CR-2999",
+              "CR-725"
             ]
           },
           "baseline_proxy": {
@@ -711,327 +1179,74 @@
             "observed_post_count": 2,
             "unobserved_creator_count": 1,
             "observation_coverage": 0.6667,
-            "realized_gross_views": 53614966.0,
-            "realized_views_per_1000_inr": 53992.9,
-            "observed_creator_ids": [
-              "CR-3828",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 36224.5
-        },
-        {
-          "cutoff_utc": "2023-08-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-09-15T00:00:00+00:00",
-          "candidate_pool_size": 261,
-          "optimized": {
-            "selected_creators": 7,
-            "allocated_inr": 999000.0,
-            "unallocated_inr": 1000.0,
-            "predicted_gross_median_views": 72845268.3,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.2857,
-            "realized_gross_views": 111031435.0,
-            "realized_views_per_1000_inr": 111142.6,
+            "realized_gross_views": 122107508.0,
+            "realized_views_per_1000_inr": 122968.3,
             "observed_creator_ids": [
               "CR-2412",
-              "CR-2646"
+              "CR-3993"
             ],
             "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-3342",
-              "CR-3992",
-              "CR-3399",
-              "CR-3852"
+              "CR-3718"
             ]
           },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 40019002.0,
-            "realized_views_per_1000_inr": 40099.2,
-            "observed_creator_ids": [
-              "CR-3828"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824",
-              "CR-1996"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 71043.4
-        },
-        {
-          "cutoff_utc": "2023-09-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-10-16T00:00:00+00:00",
-          "candidate_pool_size": 256,
-          "optimized": {
-            "selected_creators": 3,
-            "allocated_inr": 989000.0,
-            "unallocated_inr": 11000.0,
-            "predicted_gross_median_views": 74780003.6,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 19519449.0,
-            "realized_views_per_1000_inr": 19736.6,
-            "observed_creator_ids": [
-              "CR-323"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 977000.0,
-            "unallocated_inr": 23000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 26933919.0,
-            "realized_views_per_1000_inr": 27568.0,
-            "observed_creator_ids": [
-              "CR-1824",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -7831.4
-        },
-        {
-          "cutoff_utc": "2023-10-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-11-15T00:00:00+00:00",
-          "candidate_pool_size": 260,
-          "optimized": {
-            "selected_creators": 3,
-            "allocated_inr": 989000.0,
-            "unallocated_inr": 11000.0,
-            "predicted_gross_median_views": 72576159.8,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 27571668.0,
-            "realized_views_per_1000_inr": 27878.3,
-            "observed_creator_ids": [
-              "CR-323"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 977000.0,
-            "unallocated_inr": 23000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 26896104.0,
-            "realized_views_per_1000_inr": 27529.3,
-            "observed_creator_ids": [
-              "CR-1824",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-2412"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 349.0
-        },
-        {
-          "cutoff_utc": "2023-11-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-12-16T00:00:00+00:00",
-          "candidate_pool_size": 265,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 68735061.7,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 96242776.0,
-            "realized_views_per_1000_inr": 96242.8,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-2894",
-              "CR-4293",
-              "CR-3992",
-              "CR-935"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 976000.0,
-            "unallocated_inr": 24000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 96242776.0,
-            "realized_views_per_1000_inr": 98609.4,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824",
-              "CR-472"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -2366.6
-        },
-        {
-          "cutoff_utc": "2023-12-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-01-15T00:00:00+00:00",
-          "candidate_pool_size": 261,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 68030685.9,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 96242776.0,
-            "realized_views_per_1000_inr": 96242.8,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992",
-              "CR-935"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 976000.0,
-            "unallocated_inr": 24000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 97188806.0,
-            "realized_views_per_1000_inr": 99578.7,
-            "observed_creator_ids": [
-              "CR-2412",
-              "CR-472"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -3335.9
-        },
-        {
-          "cutoff_utc": "2024-01-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-02-15T00:00:00+00:00",
-          "candidate_pool_size": 253,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 1000000.0,
-            "unallocated_inr": 0.0,
-            "predicted_gross_median_views": 67502848.7,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 85458562.0,
-            "realized_views_per_1000_inr": 85458.6,
-            "observed_creator_ids": [
-              "CR-2412"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3992",
-              "CR-935"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
-            "observed_post_count": 2,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.6667,
-            "realized_gross_views": 86060518.0,
-            "realized_views_per_1000_inr": 86233.0,
-            "observed_creator_ids": [
-              "CR-2412",
-              "CR-2977"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1824"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -774.4
+          "paired_delta_views_per_1000_inr": -97465.6
         },
         {
           "cutoff_utc": "2024-02-01T00:00:00+00:00",
           "evaluation_window_end_utc": "2024-03-17T00:00:00+00:00",
-          "candidate_pool_size": 239,
+          "candidate_pool_size": 1633,
           "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 997000.0,
-            "unallocated_inr": 3000.0,
-            "predicted_gross_median_views": 65956777.4,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 109797680.0,
-            "realized_views_per_1000_inr": 110128.1,
+            "selected_creators": 18,
+            "allocated_inr": 999000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 129924010.2,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 16,
+            "observation_coverage": 0.1111,
+            "realized_gross_views": 45538509.0,
+            "realized_views_per_1000_inr": 45584.1,
             "observed_creator_ids": [
-              "CR-2412"
+              "CR-1128",
+              "CR-2051"
             ],
             "unobserved_creator_ids": [
-              "CR-1962",
-              "CR-1971",
-              "CR-3992",
-              "CR-3553",
-              "CR-669"
+              "CR-3563",
+              "CR-3965",
+              "CR-2669",
+              "CR-2680",
+              "CR-614",
+              "CR-2134",
+              "CR-955",
+              "CR-2922",
+              "CR-2844",
+              "CR-2766",
+              "CR-2940",
+              "CR-3476",
+              "CR-1917",
+              "CR-2999",
+              "CR-1154",
+              "CR-760"
             ]
           },
           "baseline_proxy": {
             "strategy_name": "Top Historical Reach (Proxy)",
             "selected_creators": 3,
-            "allocated_inr": 998000.0,
-            "unallocated_inr": 2000.0,
+            "allocated_inr": 993000.0,
+            "unallocated_inr": 7000.0,
             "observed_post_count": 2,
             "unobserved_creator_count": 1,
             "observation_coverage": 0.6667,
-            "realized_gross_views": 110399636.0,
-            "realized_views_per_1000_inr": 110620.9,
+            "realized_gross_views": 146446626.0,
+            "realized_views_per_1000_inr": 147479.0,
             "observed_creator_ids": [
               "CR-2412",
-              "CR-2977"
+              "CR-3993"
             ],
             "unobserved_creator_ids": [
-              "CR-1824"
+              "CR-3718"
             ]
           },
-          "paired_delta_views_per_1000_inr": -492.8
+          "paired_delta_views_per_1000_inr": -101894.9
         }
       ],
       "limitations": [
@@ -1055,145 +1270,66 @@
       },
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 42,
-          "total_observed_posts": 2,
-          "total_unobserved_slots": 40,
-          "unique_selected_creators": 14,
-          "unique_observed_creators": 2,
-          "unique_observed_videos": 2,
-          "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.0476,
-          "total_simulated_spend_inr": 4748000.0,
-          "total_unallocated_inr": 52000.0,
-          "total_realized_gross_views": 6156563.0,
-          "realized_views_per_1000_inr": 1296.7
+          "total_selected_slots": 94,
+          "total_observed_posts": 8,
+          "total_unobserved_slots": 86,
+          "unique_selected_creators": 38,
+          "unique_observed_creators": 7,
+          "unique_observed_videos": 7,
+          "repeated_observed_videos": 1,
+          "portfolio_observation_coverage": 0.0851,
+          "total_simulated_spend_inr": 4782000.0,
+          "total_unallocated_inr": 18000.0,
+          "total_realized_gross_views": 134766574.0,
+          "realized_views_per_1000_inr": 28182.1
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
-          "total_selected_slots": 22,
-          "total_observed_posts": 3,
-          "total_unobserved_slots": 19,
-          "unique_selected_creators": 10,
-          "unique_observed_creators": 3,
-          "unique_observed_videos": 3,
-          "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1364,
-          "total_simulated_spend_inr": 4750000.0,
-          "total_unallocated_inr": 50000.0,
-          "total_realized_gross_views": 13638988.0,
-          "realized_views_per_1000_inr": 2871.4
+          "total_selected_slots": 21,
+          "total_observed_posts": 7,
+          "total_unobserved_slots": 14,
+          "unique_selected_creators": 14,
+          "unique_observed_creators": 4,
+          "unique_observed_videos": 6,
+          "repeated_observed_videos": 1,
+          "portfolio_observation_coverage": 0.3333,
+          "total_simulated_spend_inr": 4746000.0,
+          "total_unallocated_inr": 54000.0,
+          "total_realized_gross_views": 155050947.0,
+          "realized_views_per_1000_inr": 32669.8
         },
-        "views_per_1000_inr_delta_pct": -54.84
+        "views_per_1000_inr_delta_pct": -13.74
       },
       "cutoffs": [
         {
           "cutoff_utc": "2023-07-01T00:00:00+00:00",
           "evaluation_window_end_utc": "2023-08-15T00:00:00+00:00",
-          "candidate_pool_size": 254,
+          "candidate_pool_size": 1623,
           "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 596000.0,
-            "unallocated_inr": 4000.0,
-            "predicted_gross_median_views": 42046527.0,
+            "selected_creators": 12,
+            "allocated_inr": 599000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 84731396.6,
             "observed_post_count": 1,
-            "unobserved_creator_count": 4,
-            "observation_coverage": 0.2,
-            "realized_gross_views": 1740343.0,
-            "realized_views_per_1000_inr": 2920.0,
+            "unobserved_creator_count": 11,
+            "observation_coverage": 0.0833,
+            "realized_gross_views": 8143982.0,
+            "realized_views_per_1000_inr": 13596.0,
             "observed_creator_ids": [
-              "CR-3992"
+              "CR-3604"
             ],
             "unobserved_creator_ids": [
-              "CR-402",
-              "CR-1971",
-              "CR-3342",
-              "CR-843"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 2,
-            "allocated_inr": 589000.0,
-            "unallocated_inr": 11000.0,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 1,
-            "observation_coverage": 0.5,
-            "realized_gross_views": 11362346.0,
-            "realized_views_per_1000_inr": 19290.9,
-            "observed_creator_ids": [
-              "CR-1714"
-            ],
-            "unobserved_creator_ids": [
-              "CR-4229"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -16370.9
-        },
-        {
-          "cutoff_utc": "2023-08-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-09-15T00:00:00+00:00",
-          "candidate_pool_size": 261,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 597000.0,
-            "unallocated_inr": 3000.0,
-            "predicted_gross_median_views": 43199181.7,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 6,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-3342",
-              "CR-4293",
-              "CR-3992",
-              "CR-843",
-              "CR-3399"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 2,
-            "allocated_inr": 592000.0,
-            "unallocated_inr": 8000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1714"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 0.0
-        },
-        {
-          "cutoff_utc": "2023-09-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-10-16T00:00:00+00:00",
-          "candidate_pool_size": 256,
-          "optimized": {
-            "selected_creators": 6,
-            "allocated_inr": 596000.0,
-            "unallocated_inr": 4000.0,
-            "predicted_gross_median_views": 43059193.5,
-            "observed_post_count": 1,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.1667,
-            "realized_gross_views": 4416220.0,
-            "realized_views_per_1000_inr": 7409.8,
-            "observed_creator_ids": [
-              "CR-3342"
-            ],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-3992",
-              "CR-843",
-              "CR-3399"
+              "CR-3869",
+              "CR-353",
+              "CR-1623",
+              "CR-720",
+              "CR-2428",
+              "CR-1037",
+              "CR-176",
+              "CR-1869",
+              "CR-4393",
+              "CR-1110",
+              "CR-1248"
             ]
           },
           "baseline_proxy": {
@@ -1201,41 +1337,102 @@
             "selected_creators": 3,
             "allocated_inr": 598000.0,
             "unallocated_inr": 2000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 21201516.0,
+            "realized_views_per_1000_inr": 35454.0,
+            "observed_creator_ids": [
+              "CR-1171"
+            ],
             "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831",
-              "CR-3399"
+              "CR-1192",
+              "CR-3651"
             ]
           },
-          "paired_delta_views_per_1000_inr": 7409.8
+          "paired_delta_views_per_1000_inr": -21858.0
         },
         {
-          "cutoff_utc": "2023-10-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2023-11-15T00:00:00+00:00",
-          "candidate_pool_size": 260,
+          "cutoff_utc": "2023-08-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-09-15T00:00:00+00:00",
+          "candidate_pool_size": 1618,
           "optimized": {
-            "selected_creators": 5,
+            "selected_creators": 12,
+            "allocated_inr": 597000.0,
+            "unallocated_inr": 3000.0,
+            "predicted_gross_median_views": 83179022.0,
+            "observed_post_count": 3,
+            "unobserved_creator_count": 9,
+            "observation_coverage": 0.25,
+            "realized_gross_views": 73855206.0,
+            "realized_views_per_1000_inr": 123710.6,
+            "observed_creator_ids": [
+              "CR-3604",
+              "CR-2855",
+              "CR-3965"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3869",
+              "CR-353",
+              "CR-614",
+              "CR-1037",
+              "CR-022",
+              "CR-464",
+              "CR-4393",
+              "CR-176",
+              "CR-1110"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 2,
             "allocated_inr": 598000.0,
             "unallocated_inr": 2000.0,
-            "predicted_gross_median_views": 38667005.5,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
+            "observed_post_count": 1,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.5,
+            "realized_gross_views": 5822818.0,
+            "realized_views_per_1000_inr": 9737.2,
+            "observed_creator_ids": [
+              "CR-4445"
+            ],
             "unobserved_creator_ids": [
-              "CR-2743",
-              "CR-4293",
-              "CR-4400",
-              "CR-3992",
-              "CR-3399"
+              "CR-1192"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 113973.4
+        },
+        {
+          "cutoff_utc": "2023-09-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-10-16T00:00:00+00:00",
+          "candidate_pool_size": 1626,
+          "optimized": {
+            "selected_creators": 14,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
+            "predicted_gross_median_views": 85103931.7,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 13,
+            "observation_coverage": 0.0714,
+            "realized_gross_views": 17253566.0,
+            "realized_views_per_1000_inr": 28755.9,
+            "observed_creator_ids": [
+              "CR-2051"
+            ],
+            "unobserved_creator_ids": [
+              "CR-353",
+              "CR-2428",
+              "CR-614",
+              "CR-1037",
+              "CR-2767",
+              "CR-2844",
+              "CR-176",
+              "CR-2722",
+              "CR-1110",
+              "CR-2682",
+              "CR-3885",
+              "CR-4393",
+              "CR-1248"
             ]
           },
           "baseline_proxy": {
@@ -1246,166 +1443,94 @@
             "observed_post_count": 1,
             "unobserved_creator_count": 2,
             "observation_coverage": 0.3333,
-            "realized_gross_views": 622080.0,
-            "realized_views_per_1000_inr": 1036.8,
+            "realized_gross_views": 12560090.0,
+            "realized_views_per_1000_inr": 20933.5,
             "observed_creator_ids": [
-              "CR-1749"
+              "CR-4445"
             ],
             "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831"
+              "CR-1192",
+              "CR-3287"
             ]
           },
-          "paired_delta_views_per_1000_inr": -1036.8
+          "paired_delta_views_per_1000_inr": 7822.4
+        },
+        {
+          "cutoff_utc": "2023-10-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2023-11-15T00:00:00+00:00",
+          "candidate_pool_size": 1629,
+          "optimized": {
+            "selected_creators": 8,
+            "allocated_inr": 598000.0,
+            "unallocated_inr": 2000.0,
+            "predicted_gross_median_views": 83658972.1,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 7,
+            "observation_coverage": 0.125,
+            "realized_gross_views": 27571668.0,
+            "realized_views_per_1000_inr": 46106.5,
+            "observed_creator_ids": [
+              "CR-323"
+            ],
+            "unobserved_creator_ids": [
+              "CR-4462",
+              "CR-2855",
+              "CR-614",
+              "CR-2231",
+              "CR-1037",
+              "CR-2844",
+              "CR-176"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 2,
+            "allocated_inr": 585000.0,
+            "unallocated_inr": 15000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.5,
+            "realized_gross_views": 27571668.0,
+            "realized_views_per_1000_inr": 47131.1,
+            "observed_creator_ids": [
+              "CR-323"
+            ],
+            "unobserved_creator_ids": [
+              "CR-1192"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -1024.6
         },
         {
           "cutoff_utc": "2023-11-01T00:00:00+00:00",
           "evaluation_window_end_utc": "2023-12-16T00:00:00+00:00",
-          "candidate_pool_size": 265,
+          "candidate_pool_size": 1634,
           "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 592000.0,
-            "unallocated_inr": 8000.0,
-            "predicted_gross_median_views": 40837586.1,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-2894",
-              "CR-4293",
-              "CR-4400",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
+            "selected_creators": 13,
             "allocated_inr": 598000.0,
             "unallocated_inr": 2000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831",
-              "CR-3399"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 0.0
-        },
-        {
-          "cutoff_utc": "2023-12-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-01-15T00:00:00+00:00",
-          "candidate_pool_size": 261,
-          "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 592000.0,
-            "unallocated_inr": 8000.0,
-            "predicted_gross_median_views": 40208161.5,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-2432",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 597000.0,
-            "unallocated_inr": 3000.0,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 3,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-4229",
-              "CR-1831",
-              "CR-3228"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": 0.0
-        },
-        {
-          "cutoff_utc": "2024-01-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-02-15T00:00:00+00:00",
-          "candidate_pool_size": 253,
-          "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 578000.0,
-            "unallocated_inr": 22000.0,
-            "predicted_gross_median_views": 40218493.1,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1971",
-              "CR-4293",
-              "CR-2894",
-              "CR-3553",
-              "CR-3992"
-            ]
-          },
-          "baseline_proxy": {
-            "strategy_name": "Top Historical Reach (Proxy)",
-            "selected_creators": 3,
-            "allocated_inr": 582000.0,
-            "unallocated_inr": 18000.0,
+            "predicted_gross_median_views": 85376011.1,
             "observed_post_count": 1,
-            "unobserved_creator_count": 2,
-            "observation_coverage": 0.3333,
-            "realized_gross_views": 1654562.0,
-            "realized_views_per_1000_inr": 2842.9,
+            "unobserved_creator_count": 12,
+            "observation_coverage": 0.0769,
+            "realized_gross_views": 560638.0,
+            "realized_views_per_1000_inr": 937.5,
             "observed_creator_ids": [
-              "CR-472"
+              "CR-2940"
             ],
             "unobserved_creator_ids": [
-              "CR-1831",
-              "CR-2679"
-            ]
-          },
-          "paired_delta_views_per_1000_inr": -2842.9
-        },
-        {
-          "cutoff_utc": "2024-02-01T00:00:00+00:00",
-          "evaluation_window_end_utc": "2024-03-17T00:00:00+00:00",
-          "candidate_pool_size": 239,
-          "optimized": {
-            "selected_creators": 5,
-            "allocated_inr": 599000.0,
-            "unallocated_inr": 1000.0,
-            "predicted_gross_median_views": 40303422.3,
-            "observed_post_count": 0,
-            "unobserved_creator_count": 5,
-            "observation_coverage": 0.0,
-            "realized_gross_views": 0.0,
-            "realized_views_per_1000_inr": 0.0,
-            "observed_creator_ids": [],
-            "unobserved_creator_ids": [
-              "CR-1375",
-              "CR-1971",
-              "CR-4400",
-              "CR-3992",
-              "CR-669"
+              "CR-353",
+              "CR-4462",
+              "CR-614",
+              "CR-2134",
+              "CR-2680",
+              "CR-1037",
+              "CR-2767",
+              "CR-2844",
+              "CR-464",
+              "CR-176",
+              "CR-2682",
+              "CR-1248"
             ]
           },
           "baseline_proxy": {
@@ -1413,6 +1538,103 @@
             "selected_creators": 3,
             "allocated_inr": 594000.0,
             "unallocated_inr": 6000.0,
+            "observed_post_count": 2,
+            "unobserved_creator_count": 1,
+            "observation_coverage": 0.6667,
+            "realized_gross_views": 49866406.0,
+            "realized_views_per_1000_inr": 83950.2,
+            "observed_creator_ids": [
+              "CR-323",
+              "CR-3324"
+            ],
+            "unobserved_creator_ids": [
+              "CR-3391"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -83012.7
+        },
+        {
+          "cutoff_utc": "2023-12-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-01-15T00:00:00+00:00",
+          "candidate_pool_size": 1625,
+          "optimized": {
+            "selected_creators": 13,
+            "allocated_inr": 594000.0,
+            "unallocated_inr": 6000.0,
+            "predicted_gross_median_views": 85257191.1,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 12,
+            "observation_coverage": 0.0769,
+            "realized_gross_views": 7381514.0,
+            "realized_views_per_1000_inr": 12426.8,
+            "observed_creator_ids": [
+              "CR-955"
+            ],
+            "unobserved_creator_ids": [
+              "CR-353",
+              "CR-614",
+              "CR-2134",
+              "CR-2669",
+              "CR-2855",
+              "CR-2680",
+              "CR-1037",
+              "CR-2844",
+              "CR-2767",
+              "CR-3791",
+              "CR-2766",
+              "CR-2940"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 2,
+            "allocated_inr": 584000.0,
+            "unallocated_inr": 16000.0,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-021",
+              "CR-2782"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": 12426.8
+        },
+        {
+          "cutoff_utc": "2024-01-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-02-15T00:00:00+00:00",
+          "candidate_pool_size": 1628,
+          "optimized": {
+            "selected_creators": 9,
+            "allocated_inr": 599000.0,
+            "unallocated_inr": 1000.0,
+            "predicted_gross_median_views": 82149143.6,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 9,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-3828",
+              "CR-614",
+              "CR-2680",
+              "CR-2855",
+              "CR-1037",
+              "CR-2844",
+              "CR-2766",
+              "CR-2940",
+              "CR-2999"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 600000.0,
+            "unallocated_inr": 0.0,
             "observed_post_count": 0,
             "unobserved_creator_count": 3,
             "observation_coverage": 0.0,
@@ -1420,12 +1642,63 @@
             "realized_views_per_1000_inr": 0.0,
             "observed_creator_ids": [],
             "unobserved_creator_ids": [
-              "CR-2679",
-              "CR-358",
-              "CR-2142"
+              "CR-3828",
+              "CR-1824",
+              "CR-2571"
             ]
           },
           "paired_delta_views_per_1000_inr": 0.0
+        },
+        {
+          "cutoff_utc": "2024-02-01T00:00:00+00:00",
+          "evaluation_window_end_utc": "2024-03-17T00:00:00+00:00",
+          "candidate_pool_size": 1633,
+          "optimized": {
+            "selected_creators": 13,
+            "allocated_inr": 597000.0,
+            "unallocated_inr": 3000.0,
+            "predicted_gross_median_views": 87932995.2,
+            "observed_post_count": 0,
+            "unobserved_creator_count": 13,
+            "observation_coverage": 0.0,
+            "realized_gross_views": 0.0,
+            "realized_views_per_1000_inr": 0.0,
+            "observed_creator_ids": [],
+            "unobserved_creator_ids": [
+              "CR-3563",
+              "CR-3965",
+              "CR-2669",
+              "CR-2680",
+              "CR-614",
+              "CR-2134",
+              "CR-955",
+              "CR-2922",
+              "CR-2844",
+              "CR-2766",
+              "CR-2940",
+              "CR-1917",
+              "CR-2999"
+            ]
+          },
+          "baseline_proxy": {
+            "strategy_name": "Top Historical Reach (Proxy)",
+            "selected_creators": 3,
+            "allocated_inr": 587000.0,
+            "unallocated_inr": 13000.0,
+            "observed_post_count": 1,
+            "unobserved_creator_count": 2,
+            "observation_coverage": 0.3333,
+            "realized_gross_views": 38028449.0,
+            "realized_views_per_1000_inr": 64784.4,
+            "observed_creator_ids": [
+              "CR-1171"
+            ],
+            "unobserved_creator_ids": [
+              "CR-1824",
+              "CR-4439"
+            ]
+          },
+          "paired_delta_views_per_1000_inr": -64784.4
         }
       ],
       "limitations": [
@@ -1442,35 +1715,35 @@
       "budget_inr": 1000000.0,
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 36,
-          "total_observed_posts": 4,
-          "total_unobserved_slots": 32,
-          "unique_selected_creators": 15,
-          "unique_observed_creators": 4,
-          "unique_observed_videos": 4,
+          "total_selected_slots": 106,
+          "total_observed_posts": 8,
+          "total_unobserved_slots": 98,
+          "unique_selected_creators": 51,
+          "unique_observed_creators": 7,
+          "unique_observed_videos": 8,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1111,
-          "total_simulated_spend_inr": 5981000.0,
-          "total_unallocated_inr": 19000.0,
-          "total_realized_gross_views": 17256504.0,
-          "realized_views_per_1000_inr": 2885.2
+          "portfolio_observation_coverage": 0.0755,
+          "total_simulated_spend_inr": 5996000.0,
+          "total_unallocated_inr": 4000.0,
+          "total_realized_gross_views": 87041033.0,
+          "realized_views_per_1000_inr": 14516.5
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
-          "total_selected_slots": 16,
-          "total_observed_posts": 3,
+          "total_selected_slots": 18,
+          "total_observed_posts": 5,
           "total_unobserved_slots": 13,
-          "unique_selected_creators": 9,
-          "unique_observed_creators": 3,
-          "unique_observed_videos": 3,
+          "unique_selected_creators": 14,
+          "unique_observed_creators": 4,
+          "unique_observed_videos": 5,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1875,
-          "total_simulated_spend_inr": 5916000.0,
-          "total_unallocated_inr": 84000.0,
-          "total_realized_gross_views": 18263105.0,
-          "realized_views_per_1000_inr": 3087.1
+          "portfolio_observation_coverage": 0.2778,
+          "total_simulated_spend_inr": 5983000.0,
+          "total_unallocated_inr": 17000.0,
+          "total_realized_gross_views": 154719292.0,
+          "realized_views_per_1000_inr": 25859.8
         },
-        "views_per_1000_inr_delta_pct": -6.54
+        "views_per_1000_inr_delta_pct": -43.86
       }
     },
     {
@@ -1478,35 +1751,35 @@
       "budget_inr": 600000.0,
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 23,
-          "total_observed_posts": 4,
-          "total_unobserved_slots": 19,
-          "unique_selected_creators": 9,
+          "total_selected_slots": 73,
+          "total_observed_posts": 5,
+          "total_unobserved_slots": 68,
+          "unique_selected_creators": 39,
           "unique_observed_creators": 4,
-          "unique_observed_videos": 4,
+          "unique_observed_videos": 5,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1739,
-          "total_simulated_spend_inr": 3551000.0,
-          "total_unallocated_inr": 49000.0,
-          "total_realized_gross_views": 15635834.0,
-          "realized_views_per_1000_inr": 4403.2
+          "portfolio_observation_coverage": 0.0685,
+          "total_simulated_spend_inr": 3596000.0,
+          "total_unallocated_inr": 4000.0,
+          "total_realized_gross_views": 51166995.0,
+          "realized_views_per_1000_inr": 14228.9
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
-          "total_selected_slots": 14,
-          "total_observed_posts": 5,
-          "total_unobserved_slots": 9,
-          "unique_selected_creators": 6,
+          "total_selected_slots": 18,
+          "total_observed_posts": 3,
+          "total_unobserved_slots": 15,
+          "unique_selected_creators": 13,
           "unique_observed_creators": 3,
-          "unique_observed_videos": 5,
+          "unique_observed_videos": 3,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.3571,
-          "total_simulated_spend_inr": 3405000.0,
-          "total_unallocated_inr": 195000.0,
-          "total_realized_gross_views": 12902233.0,
-          "realized_views_per_1000_inr": 3789.2
+          "portfolio_observation_coverage": 0.1667,
+          "total_simulated_spend_inr": 3583000.0,
+          "total_unallocated_inr": 17000.0,
+          "total_realized_gross_views": 17594747.0,
+          "realized_views_per_1000_inr": 4910.6
         },
-        "views_per_1000_inr_delta_pct": 16.2
+        "views_per_1000_inr_delta_pct": 189.76
       }
     },
     {
@@ -1514,35 +1787,35 @@
       "budget_inr": 1000000.0,
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 52,
-          "total_observed_posts": 15,
-          "total_unobserved_slots": 37,
-          "unique_selected_creators": 23,
-          "unique_observed_creators": 10,
-          "unique_observed_videos": 15,
+          "total_selected_slots": 141,
+          "total_observed_posts": 24,
+          "total_unobserved_slots": 117,
+          "unique_selected_creators": 65,
+          "unique_observed_creators": 18,
+          "unique_observed_videos": 24,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.2885,
-          "total_simulated_spend_inr": 5994000.0,
-          "total_unallocated_inr": 6000.0,
-          "total_realized_gross_views": 567288687.0,
-          "realized_views_per_1000_inr": 94642.8
+          "portfolio_observation_coverage": 0.1702,
+          "total_simulated_spend_inr": 5996000.0,
+          "total_unallocated_inr": 4000.0,
+          "total_realized_gross_views": 319148861.0,
+          "realized_views_per_1000_inr": 53227.0
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
-          "total_selected_slots": 22,
-          "total_observed_posts": 8,
-          "total_unobserved_slots": 14,
-          "unique_selected_creators": 10,
-          "unique_observed_creators": 5,
-          "unique_observed_videos": 8,
+          "total_selected_slots": 18,
+          "total_observed_posts": 7,
+          "total_unobserved_slots": 11,
+          "unique_selected_creators": 7,
+          "unique_observed_creators": 4,
+          "unique_observed_videos": 7,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.3636,
-          "total_simulated_spend_inr": 5947000.0,
-          "total_unallocated_inr": 53000.0,
-          "total_realized_gross_views": 453878701.0,
-          "realized_views_per_1000_inr": 76320.6
+          "portfolio_observation_coverage": 0.3889,
+          "total_simulated_spend_inr": 5892000.0,
+          "total_unallocated_inr": 108000.0,
+          "total_realized_gross_views": 398625762.0,
+          "realized_views_per_1000_inr": 67655.4
         },
-        "views_per_1000_inr_delta_pct": 24.01
+        "views_per_1000_inr_delta_pct": -21.33
       }
     },
     {
@@ -1550,36 +1823,400 @@
       "budget_inr": 600000.0,
       "aggregate_summary": {
         "optimized": {
-          "total_selected_slots": 44,
-          "total_observed_posts": 7,
-          "total_unobserved_slots": 37,
-          "unique_selected_creators": 19,
-          "unique_observed_creators": 5,
-          "unique_observed_videos": 7,
+          "total_selected_slots": 88,
+          "total_observed_posts": 12,
+          "total_unobserved_slots": 76,
+          "unique_selected_creators": 42,
+          "unique_observed_creators": 9,
+          "unique_observed_videos": 12,
           "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.1591,
-          "total_simulated_spend_inr": 3586000.0,
-          "total_unallocated_inr": 14000.0,
-          "total_realized_gross_views": 28683641.0,
-          "realized_views_per_1000_inr": 7998.8
+          "portfolio_observation_coverage": 0.1364,
+          "total_simulated_spend_inr": 3591000.0,
+          "total_unallocated_inr": 9000.0,
+          "total_realized_gross_views": 228444948.0,
+          "realized_views_per_1000_inr": 63616.0
         },
         "baseline_proxy": {
           "strategy_name": "Top Historical Reach (Proxy)",
           "total_selected_slots": 18,
+          "total_observed_posts": 7,
+          "total_unobserved_slots": 11,
+          "unique_selected_creators": 12,
+          "unique_observed_creators": 4,
+          "unique_observed_videos": 7,
+          "repeated_observed_videos": 0,
+          "portfolio_observation_coverage": 0.3889,
+          "total_simulated_spend_inr": 3534000.0,
+          "total_unallocated_inr": 66000.0,
+          "total_realized_gross_views": 135707531.0,
+          "realized_views_per_1000_inr": 38400.5
+        },
+        "views_per_1000_inr_delta_pct": 65.66
+      }
+    }
+  ],
+  "reversal_decomposition": [
+    {
+      "budget_inr": 1000000.0,
+      "stages": {
+        "stage1_old_5to9d_pool": {
+          "avg_candidate_pool_size": 253.3,
+          "total_selected_slots": 33,
+          "avg_fee_inr": 180697.0,
+          "total_observed_posts": 8,
+          "observation_coverage": 0.2424,
+          "total_simulated_spend_inr": 5963000.0,
+          "total_realized_gross_views": 518816684.0,
+          "realized_views_per_1000_inr": 87006.0
+        },
+        "stage2_shared_ids_canonical_features": {
+          "avg_candidate_pool_size": 253.3,
+          "total_selected_slots": 75,
+          "avg_fee_inr": 79840.0,
+          "total_observed_posts": 19,
+          "observation_coverage": 0.2533,
+          "total_simulated_spend_inr": 5988000.0,
+          "total_realized_gross_views": 285281834.0,
+          "realized_views_per_1000_inr": 47642.3
+        },
+        "stage3_full_canonical_cohort": {
+          "avg_candidate_pool_size": 1629.2,
+          "total_selected_slots": 107,
+          "avg_fee_inr": 56065.0,
+          "total_observed_posts": 14,
+          "observation_coverage": 0.1308,
+          "total_simulated_spend_inr": 5999000.0,
+          "total_realized_gross_views": 187664478.0,
+          "realized_views_per_1000_inr": 31282.6
+        },
+        "baseline_proxy_full_cohort": {
+          "avg_candidate_pool_size": 1629.2,
+          "total_selected_slots": 18,
+          "avg_fee_inr": 331667.0,
+          "total_observed_posts": 5,
+          "observation_coverage": 0.2778,
+          "total_simulated_spend_inr": 5970000.0,
+          "total_realized_gross_views": 364353875.0,
+          "realized_views_per_1000_inr": 61030.8
+        }
+      }
+    },
+    {
+      "budget_inr": 600000.0,
+      "stages": {
+        "stage1_old_5to9d_pool": {
+          "avg_candidate_pool_size": 253.3,
+          "total_selected_slots": 31,
+          "avg_fee_inr": 115000.0,
+          "total_observed_posts": 5,
+          "observation_coverage": 0.1613,
+          "total_simulated_spend_inr": 3565000.0,
+          "total_realized_gross_views": 22867680.0,
+          "realized_views_per_1000_inr": 6414.5
+        },
+        "stage2_shared_ids_canonical_features": {
+          "avg_candidate_pool_size": 253.3,
+          "total_selected_slots": 59,
+          "avg_fee_inr": 60898.0,
+          "total_observed_posts": 13,
+          "observation_coverage": 0.2203,
+          "total_simulated_spend_inr": 3593000.0,
+          "total_realized_gross_views": 128602416.0,
+          "realized_views_per_1000_inr": 35792.5
+        },
+        "stage3_full_canonical_cohort": {
+          "avg_candidate_pool_size": 1629.2,
+          "total_selected_slots": 76,
+          "avg_fee_inr": 47329.0,
+          "total_observed_posts": 7,
+          "observation_coverage": 0.0921,
+          "total_simulated_spend_inr": 3597000.0,
+          "total_realized_gross_views": 87692149.0,
+          "realized_views_per_1000_inr": 24379.2
+        },
+        "baseline_proxy_full_cohort": {
+          "avg_candidate_pool_size": 1629.2,
+          "total_selected_slots": 16,
+          "avg_fee_inr": 221062.0,
+          "total_observed_posts": 5,
+          "observation_coverage": 0.3125,
+          "total_simulated_spend_inr": 3537000.0,
+          "total_realized_gross_views": 171938715.0,
+          "realized_views_per_1000_inr": 48611.5
+        }
+      }
+    }
+  ],
+  "controlled_experiments": [
+    {
+      "budget_inr": 1000000.0,
+      "num_cutoffs": 6,
+      "eval_window_days": 45,
+      "variants": [
+        {
+          "variant_id": "prod_knapsack_roi",
+          "label": "Production Knapsack (balanced ROI proxy)",
+          "total_selected_slots": 107,
+          "total_observed_posts": 14,
+          "total_unobserved_slots": 93,
+          "unique_observed_videos": 14,
+          "observation_coverage": 0.1308,
+          "total_simulated_spend_inr": 5999000.0,
+          "observed_only_spend_inr": 858000.0,
+          "total_realized_gross_views": 187664478.0,
+          "predicted_gross_views_per_1000_inr": 134426.5,
+          "realized_views_per_1000_inr": 31282.6,
+          "conditional_views_per_1000_inr_observed_only": 218723.2,
+          "mean_cutoff_hhi": 0.0955
+        },
+        {
+          "variant_id": "top_historical_reach_proxy",
+          "label": "Top Historical Reach (Proxy: Greedy Hist Median)",
+          "total_selected_slots": 18,
           "total_observed_posts": 5,
           "total_unobserved_slots": 13,
-          "unique_selected_creators": 10,
-          "unique_observed_creators": 5,
           "unique_observed_videos": 5,
-          "repeated_observed_videos": 0,
-          "portfolio_observation_coverage": 0.2778,
-          "total_simulated_spend_inr": 3517000.0,
-          "total_unallocated_inr": 83000.0,
-          "total_realized_gross_views": 49847885.0,
-          "realized_views_per_1000_inr": 14173.4
+          "observation_coverage": 0.2778,
+          "total_simulated_spend_inr": 5970000.0,
+          "observed_only_spend_inr": 2250000.0,
+          "total_realized_gross_views": 364353875.0,
+          "predicted_gross_views_per_1000_inr": 52659.2,
+          "realized_views_per_1000_inr": 61030.8,
+          "conditional_views_per_1000_inr_observed_only": 161935.1,
+          "mean_cutoff_hhi": 0.4182
         },
-        "views_per_1000_inr_delta_pct": -43.56
-      }
+        {
+          "variant_id": "greedy_predicted_median_p50",
+          "label": "Experimental: Greedy Predicted Median Reach (Top P50)",
+          "total_selected_slots": 22,
+          "total_observed_posts": 9,
+          "total_unobserved_slots": 13,
+          "unique_observed_videos": 9,
+          "observation_coverage": 0.4091,
+          "total_simulated_spend_inr": 5955000.0,
+          "observed_only_spend_inr": 3364000.0,
+          "total_realized_gross_views": 474814579.0,
+          "predicted_gross_views_per_1000_inr": 95317.5,
+          "realized_views_per_1000_inr": 79733.8,
+          "conditional_views_per_1000_inr_observed_only": 141145.8,
+          "mean_cutoff_hhi": 0.3916
+        },
+        {
+          "variant_id": "greedy_conservative_p10",
+          "label": "Experimental: Greedy Conservative Lower-Bound (Top P10)",
+          "total_selected_slots": 22,
+          "total_observed_posts": 13,
+          "total_unobserved_slots": 9,
+          "unique_observed_videos": 13,
+          "observation_coverage": 0.5909,
+          "total_simulated_spend_inr": 5939000.0,
+          "observed_only_spend_inr": 4289000.0,
+          "total_realized_gross_views": 412208208.0,
+          "predicted_gross_views_per_1000_inr": 84723.2,
+          "realized_views_per_1000_inr": 69407.0,
+          "conditional_views_per_1000_inr_observed_only": 96108.2,
+          "mean_cutoff_hhi": 0.3609
+        },
+        {
+          "variant_id": "greedy_risk_adjusted_value",
+          "label": "Experimental: Greedy Risk-Adjusted Value (P10-weighted + Agents)",
+          "total_selected_slots": 23,
+          "total_observed_posts": 11,
+          "total_unobserved_slots": 12,
+          "unique_observed_videos": 11,
+          "observation_coverage": 0.4783,
+          "total_simulated_spend_inr": 5977000.0,
+          "observed_only_spend_inr": 3842000.0,
+          "total_realized_gross_views": 517993776.0,
+          "predicted_gross_views_per_1000_inr": 96415.6,
+          "realized_views_per_1000_inr": 86664.5,
+          "conditional_views_per_1000_inr_observed_only": 134824.0,
+          "mean_cutoff_hhi": 0.3742
+        },
+        {
+          "variant_id": "conservative_knapsack",
+          "label": "Experimental: Conservative Knapsack (lambda=0.55)",
+          "total_selected_slots": 102,
+          "total_observed_posts": 13,
+          "total_unobserved_slots": 89,
+          "unique_observed_videos": 13,
+          "observation_coverage": 0.1275,
+          "total_simulated_spend_inr": 5995000.0,
+          "observed_only_spend_inr": 1061000.0,
+          "total_realized_gross_views": 216360183.0,
+          "predicted_gross_views_per_1000_inr": 131979.5,
+          "realized_views_per_1000_inr": 36090.1,
+          "conditional_views_per_1000_inr_observed_only": 203921.0,
+          "mean_cutoff_hhi": 0.1058
+        },
+        {
+          "variant_id": "uncertainty_discounted_knapsack",
+          "label": "Experimental: Uncertainty-Discounted Knapsack (spread penalty)",
+          "total_selected_slots": 74,
+          "total_observed_posts": 19,
+          "total_unobserved_slots": 55,
+          "unique_observed_videos": 19,
+          "observation_coverage": 0.2568,
+          "total_simulated_spend_inr": 5994000.0,
+          "observed_only_spend_inr": 2456000.0,
+          "total_realized_gross_views": 336858094.0,
+          "predicted_gross_views_per_1000_inr": 114915.2,
+          "realized_views_per_1000_inr": 56199.2,
+          "conditional_views_per_1000_inr_observed_only": 137157.2,
+          "mean_cutoff_hhi": 0.1727
+        },
+        {
+          "variant_id": "ev5_recent30d_knapsack",
+          "label": "Experimental: Evidence>=5 & 30d Posts>=2 Knapsack",
+          "total_selected_slots": 91,
+          "total_observed_posts": 19,
+          "total_unobserved_slots": 72,
+          "unique_observed_videos": 19,
+          "observation_coverage": 0.2088,
+          "total_simulated_spend_inr": 5992000.0,
+          "observed_only_spend_inr": 1509000.0,
+          "total_realized_gross_views": 213990646.0,
+          "predicted_gross_views_per_1000_inr": 114432.7,
+          "realized_views_per_1000_inr": 35712.7,
+          "conditional_views_per_1000_inr_observed_only": 141809.6,
+          "mean_cutoff_hhi": 0.1111
+        }
+      ]
+    },
+    {
+      "budget_inr": 600000.0,
+      "num_cutoffs": 6,
+      "eval_window_days": 45,
+      "variants": [
+        {
+          "variant_id": "prod_knapsack_roi",
+          "label": "Production Knapsack (balanced ROI proxy)",
+          "total_selected_slots": 76,
+          "total_observed_posts": 7,
+          "total_unobserved_slots": 69,
+          "unique_observed_videos": 7,
+          "observation_coverage": 0.0921,
+          "total_simulated_spend_inr": 3597000.0,
+          "observed_only_spend_inr": 395000.0,
+          "total_realized_gross_views": 87692149.0,
+          "predicted_gross_views_per_1000_inr": 146188.7,
+          "realized_views_per_1000_inr": 24379.2,
+          "conditional_views_per_1000_inr_observed_only": 222005.4,
+          "mean_cutoff_hhi": 0.091
+        },
+        {
+          "variant_id": "top_historical_reach_proxy",
+          "label": "Top Historical Reach (Proxy: Greedy Hist Median)",
+          "total_selected_slots": 16,
+          "total_observed_posts": 5,
+          "total_unobserved_slots": 11,
+          "unique_observed_videos": 5,
+          "observation_coverage": 0.3125,
+          "total_simulated_spend_inr": 3537000.0,
+          "observed_only_spend_inr": 1301000.0,
+          "total_realized_gross_views": 171938715.0,
+          "predicted_gross_views_per_1000_inr": 49731.9,
+          "realized_views_per_1000_inr": 48611.5,
+          "conditional_views_per_1000_inr_observed_only": 132158.9,
+          "mean_cutoff_hhi": 0.4447
+        },
+        {
+          "variant_id": "greedy_predicted_median_p50",
+          "label": "Experimental: Greedy Predicted Median Reach (Top P50)",
+          "total_selected_slots": 17,
+          "total_observed_posts": 9,
+          "total_unobserved_slots": 8,
+          "unique_observed_videos": 9,
+          "observation_coverage": 0.5294,
+          "total_simulated_spend_inr": 3562000.0,
+          "observed_only_spend_inr": 2084000.0,
+          "total_realized_gross_views": 219177667.0,
+          "predicted_gross_views_per_1000_inr": 79957.4,
+          "realized_views_per_1000_inr": 61532.2,
+          "conditional_views_per_1000_inr_observed_only": 105171.6,
+          "mean_cutoff_hhi": 0.4151
+        },
+        {
+          "variant_id": "greedy_conservative_p10",
+          "label": "Experimental: Greedy Conservative Lower-Bound (Top P10)",
+          "total_selected_slots": 20,
+          "total_observed_posts": 10,
+          "total_unobserved_slots": 10,
+          "unique_observed_videos": 10,
+          "observation_coverage": 0.5,
+          "total_simulated_spend_inr": 3571000.0,
+          "observed_only_spend_inr": 2171000.0,
+          "total_realized_gross_views": 155989844.0,
+          "predicted_gross_views_per_1000_inr": 77898.9,
+          "realized_views_per_1000_inr": 43682.4,
+          "conditional_views_per_1000_inr_observed_only": 71851.6,
+          "mean_cutoff_hhi": 0.3392
+        },
+        {
+          "variant_id": "greedy_risk_adjusted_value",
+          "label": "Experimental: Greedy Risk-Adjusted Value (P10-weighted + Agents)",
+          "total_selected_slots": 18,
+          "total_observed_posts": 9,
+          "total_unobserved_slots": 9,
+          "unique_observed_videos": 9,
+          "observation_coverage": 0.5,
+          "total_simulated_spend_inr": 3534000.0,
+          "observed_only_spend_inr": 1913000.0,
+          "total_realized_gross_views": 188273436.0,
+          "predicted_gross_views_per_1000_inr": 83628.9,
+          "realized_views_per_1000_inr": 53274.9,
+          "conditional_views_per_1000_inr_observed_only": 98417.9,
+          "mean_cutoff_hhi": 0.3924
+        },
+        {
+          "variant_id": "conservative_knapsack",
+          "label": "Experimental: Conservative Knapsack (lambda=0.55)",
+          "total_selected_slots": 69,
+          "total_observed_posts": 10,
+          "total_unobserved_slots": 59,
+          "unique_observed_videos": 10,
+          "observation_coverage": 0.1449,
+          "total_simulated_spend_inr": 3598000.0,
+          "observed_only_spend_inr": 898000.0,
+          "total_realized_gross_views": 135780196.0,
+          "predicted_gross_views_per_1000_inr": 140467.7,
+          "realized_views_per_1000_inr": 37737.7,
+          "conditional_views_per_1000_inr_observed_only": 151202.9,
+          "mean_cutoff_hhi": 0.1295
+        },
+        {
+          "variant_id": "uncertainty_discounted_knapsack",
+          "label": "Experimental: Uncertainty-Discounted Knapsack (spread penalty)",
+          "total_selected_slots": 58,
+          "total_observed_posts": 13,
+          "total_unobserved_slots": 45,
+          "unique_observed_videos": 13,
+          "observation_coverage": 0.2241,
+          "total_simulated_spend_inr": 3589000.0,
+          "observed_only_spend_inr": 1397000.0,
+          "total_realized_gross_views": 176624676.0,
+          "predicted_gross_views_per_1000_inr": 122937.5,
+          "realized_views_per_1000_inr": 49212.8,
+          "conditional_views_per_1000_inr_observed_only": 126431.4,
+          "mean_cutoff_hhi": 0.1624
+        },
+        {
+          "variant_id": "ev5_recent30d_knapsack",
+          "label": "Experimental: Evidence>=5 & 30d Posts>=2 Knapsack",
+          "total_selected_slots": 62,
+          "total_observed_posts": 10,
+          "total_unobserved_slots": 52,
+          "unique_observed_videos": 10,
+          "observation_coverage": 0.1613,
+          "total_simulated_spend_inr": 3582000.0,
+          "observed_only_spend_inr": 915000.0,
+          "total_realized_gross_views": 117075453.0,
+          "predicted_gross_views_per_1000_inr": 122652.8,
+          "realized_views_per_1000_inr": 32684.4,
+          "conditional_views_per_1000_inr_observed_only": 127951.3,
+          "mean_cutoff_hhi": 0.1379
+        }
+      ]
     }
   ]
 }

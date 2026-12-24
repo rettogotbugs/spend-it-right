@@ -1,0 +1,24 @@
+# Exclude local dev virtualenvs, caches, secrets, and raw/internal datasets from Docker/Render builds
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+.env.*
+
+# Never ship 409 MB raw Kaggle CSV or private channel ID mappings in container images
+data/raw/
+data/internal/
+data/processed/*.parquet
+
+# Strictly keep compact anonymized serving snapshot & category artifacts
+!data/processed/creator_history_snapshots.csv.gz
+!data/processed/category_names.json
+!data/processed/creator_catalog.csv
+!data/processed/post_training_data.csv
+!data/processed/weekly_topic_data.csv
+!data/processed/data_audit.json
+!data/processed/processing_config.json
+!artifacts/

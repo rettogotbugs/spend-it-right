@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -114,6 +115,163 @@ def _count_tags(tags_value: object) -> int:
     return len([part for part in text.split("|") if part.strip()])
 
 
+def compute_creator_features_from_prior_snapshots(
+    prior_snaps: pd.DataFrame,
+    reference_ts: pd.Timestamp,
+) -> dict[str, Any]:
+    """Compute the canonical 25 strict pre-publication features from prior snapshots.
+
+    Shared by BOTH offline training (`build_historical_features`) and live serving /
+    portfolio backtesting (`build_as_of_creator_features`) to guarantee zero feature
+    calculation divergence. Preserves missing history strictly as NaN.
+    """
+    prior_snapshot_count = len(prior_snaps)
+    if prior_snapshot_count > 0:
+        eff_col = (
+            "effective_observed_at"
+            if "effective_observed_at" in prior_snaps.columns
+            else "_eff_obs"
+        )
+        pub_col = "_pub_ts" if "_pub_ts" in prior_snaps.columns else "published_at"
+        prior_posts = (
+            prior_snaps.sort_values([eff_col, "view_count"])
+            .groupby("video_id", as_index=False, sort=False)
+            .last()
+            .sort_values([pub_col, eff_col])
+        )
+        prior_post_count = len(prior_posts)
+    else:
+        prior_posts = pd.DataFrame()
+        prior_post_count = 0
+
+    if prior_post_count > 0:
+        pub_col = "_pub_ts" if "_pub_ts" in prior_posts.columns else "published_at"
+        title_len_col = "title_len"
+        tag_col = "tag_count_val" if "tag_count_val" in prior_posts.columns else "tag_count"
+        desc_col = "has_desc_val" if "has_desc_val" in prior_posts.columns else "has_description"
+
+        recent_5 = prior_posts.tail(5)
+        views_5 = recent_5["view_count"].to_numpy(dtype=float)
+        views_all = prior_posts["view_count"].to_numpy(dtype=float)
+        likes_5 = recent_5["likes"].to_numpy(dtype=float)
+        comments_5 = recent_5["comment_count"].to_numpy(dtype=float)
+
+        prev_5_median_views = float(np.median(views_5))
+        prev_5_mean_views = float(np.mean(views_5))
+        prev_all_median_views = float(np.median(views_all))
+        if len(views_5) >= 2:
+            prev_5_std_views = float(np.std(views_5, ddof=1))
+            prev_5_cv_views = (
+                float(prev_5_std_views / prev_5_mean_views)
+                if prev_5_mean_views > 0
+                else np.nan
+            )
+        else:
+            prev_5_std_views = np.nan
+            prev_5_cv_views = np.nan
+
+        prev_5_median_likes = float(np.median(likes_5))
+        prev_5_median_comments = float(np.median(comments_5))
+
+        total_views = float(prior_posts["view_count"].sum())
+        total_likes = float(prior_posts["likes"].sum())
+        total_comments = float(prior_posts["comment_count"].sum())
+        hist_like_to_view = float(total_likes / total_views) if total_views > 0 else np.nan
+        hist_comment_to_view = (
+            float(total_comments / total_views) if total_views > 0 else np.nan
+        )
+
+        prior_pub_dt = pd.to_datetime(prior_posts[pub_col], utc=True)
+        last_prior_pub = pd.Timestamp(prior_pub_dt.iloc[-1])
+        days_since_last = float((reference_ts - last_prior_pub).total_seconds() / 86400.0)
+        prior_posts_30d = int((prior_pub_dt >= (reference_ts - pd.Timedelta(days=30))).sum())
+        prior_posts_90d = int((prior_pub_dt >= (reference_ts - pd.Timedelta(days=90))).sum())
+
+        prev_mean_title_len = (
+            float(prior_posts[title_len_col].mean())
+            if title_len_col in prior_posts.columns and prior_posts[title_len_col].notna().any()
+            else np.nan
+        )
+        prev_mean_tag_count = (
+            float(prior_posts[tag_col].mean())
+            if tag_col in prior_posts.columns and prior_posts[tag_col].notna().any()
+            else np.nan
+        )
+        prev_has_desc_rate = (
+            float(prior_posts[desc_col].mean())
+            if desc_col in prior_posts.columns and prior_posts[desc_col].notna().any()
+            else np.nan
+        )
+
+        cat_vc = prior_posts["category_id"].value_counts()
+        hist_primary_category_id = int(cat_vc.index[0])
+        hist_primary_category_share = float(cat_vc.iloc[0] / prior_post_count)
+        hist_unique_categories_count = int(cat_vc.shape[0])
+
+        hours = prior_pub_dt.dt.hour.to_numpy(dtype=float)
+        hist_mean_pub_hour_utc = float(np.mean(hours))
+        hist_std_pub_hour_utc = float(np.std(hours, ddof=1)) if len(hours) >= 2 else np.nan
+        dow_vc = prior_pub_dt.dt.day_of_week.value_counts()
+        hist_mode_pub_dayofweek_utc = float(dow_vc.index[0])
+
+        if prior_post_count >= 2:
+            diffs_days = prior_pub_dt.diff().dropna().dt.total_seconds() / 86400.0
+            hist_mean_posting_interval_days = float(diffs_days.mean())
+        else:
+            hist_mean_posting_interval_days = np.nan
+    else:
+        prev_5_median_views = np.nan
+        prev_5_mean_views = np.nan
+        prev_all_median_views = np.nan
+        prev_5_std_views = np.nan
+        prev_5_cv_views = np.nan
+        prev_5_median_likes = np.nan
+        prev_5_median_comments = np.nan
+        hist_like_to_view = np.nan
+        hist_comment_to_view = np.nan
+        days_since_last = np.nan
+        prior_posts_30d = 0
+        prior_posts_90d = 0
+        prev_mean_title_len = np.nan
+        prev_mean_tag_count = np.nan
+        prev_has_desc_rate = np.nan
+        hist_primary_category_id = -1
+        hist_primary_category_share = np.nan
+        hist_unique_categories_count = 0
+        hist_mean_pub_hour_utc = np.nan
+        hist_std_pub_hour_utc = np.nan
+        hist_mode_pub_dayofweek_utc = np.nan
+        hist_mean_posting_interval_days = np.nan
+
+    return {
+        "prior_post_count": prior_post_count,
+        "prior_snapshot_count": prior_snapshot_count,
+        "has_prior_history": int(prior_post_count > 0),
+        "prev_5_median_views": prev_5_median_views,
+        "prev_5_mean_views": prev_5_mean_views,
+        "prev_all_median_views": prev_all_median_views,
+        "prev_5_std_views": prev_5_std_views,
+        "prev_5_cv_views": prev_5_cv_views,
+        "prev_5_median_likes": prev_5_median_likes,
+        "prev_5_median_comments": prev_5_median_comments,
+        "hist_like_to_view_ratio": hist_like_to_view,
+        "hist_comment_to_view_ratio": hist_comment_to_view,
+        "days_since_last_prior_post": days_since_last,
+        "prior_posts_30d": prior_posts_30d,
+        "prior_posts_90d": prior_posts_90d,
+        "prev_mean_title_len": prev_mean_title_len,
+        "prev_mean_tag_count": prev_mean_tag_count,
+        "prev_has_description_rate": prev_has_desc_rate,
+        "hist_primary_category_id": hist_primary_category_id,
+        "hist_primary_category_share": hist_primary_category_share,
+        "hist_unique_categories_count": hist_unique_categories_count,
+        "hist_mean_pub_hour_utc": hist_mean_pub_hour_utc,
+        "hist_std_pub_hour_utc": hist_std_pub_hour_utc,
+        "hist_mode_pub_dayofweek_utc": hist_mode_pub_dayofweek_utc,
+        "hist_mean_posting_interval_days": hist_mean_posting_interval_days,
+    }
+
+
 def build_historical_features(
     snapshots_df: pd.DataFrame,
     targets_df: pd.DataFrame,
@@ -178,101 +336,7 @@ def build_historical_features(
         else:
             prior_snaps = pd.DataFrame()
 
-        prior_snapshot_count = len(prior_snaps)
-        if prior_snapshot_count > 0:
-            prior_posts = (
-                prior_snaps.sort_values(["effective_observed_at", "view_count"])
-                .groupby("video_id", as_index=False, sort=False)
-                .last()
-                .sort_values(["published_at", "effective_observed_at"])
-            )
-            prior_post_count = len(prior_posts)
-        else:
-            prior_posts = pd.DataFrame()
-            prior_post_count = 0
-
-        if prior_post_count > 0:
-            recent_5 = prior_posts.tail(5)
-            views_5 = recent_5["view_count"].to_numpy(dtype=float)
-            views_all = prior_posts["view_count"].to_numpy(dtype=float)
-            likes_5 = recent_5["likes"].to_numpy(dtype=float)
-            comments_5 = recent_5["comment_count"].to_numpy(dtype=float)
-
-            prev_5_median_views = float(np.median(views_5))
-            prev_5_mean_views = float(np.mean(views_5))
-            prev_all_median_views = float(np.median(views_all))
-            if len(views_5) >= 2:
-                prev_5_std_views = float(np.std(views_5, ddof=1))
-                prev_5_cv_views = (
-                    float(prev_5_std_views / prev_5_mean_views)
-                    if prev_5_mean_views > 0
-                    else np.nan
-                )
-            else:
-                prev_5_std_views = np.nan
-                prev_5_cv_views = np.nan
-
-            prev_5_median_likes = float(np.median(likes_5))
-            prev_5_median_comments = float(np.median(comments_5))
-
-            total_views = float(prior_posts["view_count"].sum())
-            total_likes = float(prior_posts["likes"].sum())
-            total_comments = float(prior_posts["comment_count"].sum())
-            hist_like_to_view = float(total_likes / total_views) if total_views > 0 else np.nan
-            hist_comment_to_view = (
-                float(total_comments / total_views) if total_views > 0 else np.nan
-            )
-
-            prior_pub_dt = pd.to_datetime(prior_posts["published_at"], utc=True)
-            last_prior_pub = pd.Timestamp(prior_pub_dt.iloc[-1])
-            days_since_last = float((t_pub - last_prior_pub).total_seconds() / 86400.0)
-            prior_posts_30d = int((prior_pub_dt >= (t_pub - pd.Timedelta(days=30))).sum())
-            prior_posts_90d = int((prior_pub_dt >= (t_pub - pd.Timedelta(days=90))).sum())
-
-            prev_mean_title_len = float(prior_posts["title_len"].mean())
-            prev_mean_tag_count = float(prior_posts["tag_count_val"].mean())
-            prev_has_desc_rate = float(prior_posts["has_desc_val"].mean())
-
-            cat_vc = prior_posts["category_id"].value_counts()
-            hist_primary_category_id = int(cat_vc.index[0])
-            hist_primary_category_share = float(cat_vc.iloc[0] / prior_post_count)
-            hist_unique_categories_count = int(cat_vc.shape[0])
-
-            hours = prior_pub_dt.dt.hour.to_numpy(dtype=float)
-            hist_mean_pub_hour_utc = float(np.mean(hours))
-            hist_std_pub_hour_utc = float(np.std(hours, ddof=1)) if len(hours) >= 2 else np.nan
-            dow_vc = prior_pub_dt.dt.day_of_week.value_counts()
-            hist_mode_pub_dayofweek_utc = float(dow_vc.index[0])
-
-            if prior_post_count >= 2:
-                diffs_days = prior_pub_dt.diff().dropna().dt.total_seconds() / 86400.0
-                hist_mean_posting_interval_days = float(diffs_days.mean())
-            else:
-                hist_mean_posting_interval_days = np.nan
-        else:
-            prev_5_median_views = np.nan
-            prev_5_mean_views = np.nan
-            prev_all_median_views = np.nan
-            prev_5_std_views = np.nan
-            prev_5_cv_views = np.nan
-            prev_5_median_likes = np.nan
-            prev_5_median_comments = np.nan
-            hist_like_to_view = np.nan
-            hist_comment_to_view = np.nan
-            days_since_last = np.nan
-            prior_posts_30d = 0
-            prior_posts_90d = 0
-            prev_mean_title_len = np.nan
-            prev_mean_tag_count = np.nan
-            prev_has_desc_rate = np.nan
-            hist_primary_category_id = -1
-            hist_primary_category_share = np.nan
-            hist_unique_categories_count = 0
-            hist_mean_pub_hour_utc = np.nan
-            hist_std_pub_hour_utc = np.nan
-            hist_mode_pub_dayofweek_utc = np.nan
-            hist_mean_posting_interval_days = np.nan
-
+        strict_feats = compute_creator_features_from_prior_snapshots(prior_snaps, t_pub)
         feature_rows.append(
             {
                 "video_id": t_vid,
@@ -283,31 +347,7 @@ def build_historical_features(
                 "target_views_7d": int(row.target_views_7d),
                 "category_id": t_cat,
                 "category_name": str(getattr(row, "category_name", f"Category {t_cat}")),
-                "prior_post_count": prior_post_count,
-                "prior_snapshot_count": prior_snapshot_count,
-                "has_prior_history": int(prior_post_count > 0),
-                "prev_5_median_views": prev_5_median_views,
-                "prev_5_mean_views": prev_5_mean_views,
-                "prev_all_median_views": prev_all_median_views,
-                "prev_5_std_views": prev_5_std_views,
-                "prev_5_cv_views": prev_5_cv_views,
-                "prev_5_median_likes": prev_5_median_likes,
-                "prev_5_median_comments": prev_5_median_comments,
-                "hist_like_to_view_ratio": hist_like_to_view,
-                "hist_comment_to_view_ratio": hist_comment_to_view,
-                "days_since_last_prior_post": days_since_last,
-                "prior_posts_30d": prior_posts_30d,
-                "prior_posts_90d": prior_posts_90d,
-                "prev_mean_title_len": prev_mean_title_len,
-                "prev_mean_tag_count": prev_mean_tag_count,
-                "prev_has_description_rate": prev_has_desc_rate,
-                "hist_primary_category_id": hist_primary_category_id,
-                "hist_primary_category_share": hist_primary_category_share,
-                "hist_unique_categories_count": hist_unique_categories_count,
-                "hist_mean_pub_hour_utc": hist_mean_pub_hour_utc,
-                "hist_std_pub_hour_utc": hist_std_pub_hour_utc,
-                "hist_mode_pub_dayofweek_utc": hist_mode_pub_dayofweek_utc,
-                "hist_mean_posting_interval_days": hist_mean_posting_interval_days,
+                **strict_feats,
             }
         )
 

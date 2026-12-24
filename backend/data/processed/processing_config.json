@@ -13,5 +13,23 @@
   },
   "deduplication_rule": "sort by (video_id, observed_at, view_count, likes, comment_count) ascending and keep last",
   "causal_snapshot_rule": "video_id != target_video_id and effective_observed_at <= target_published_at",
-  "anonymization_scheme": "CR-001..CR-N sorted lexicographically by source channelId"
+  "anonymization_scheme": "CR-001..CR-N sorted lexicographically by source channelId",
+  "compact_history_artifact": {
+    "filename": "creator_history_snapshots.csv.gz",
+    "rows": 248111,
+    "columns": [
+      "video_id",
+      "creator_id",
+      "published_at",
+      "observed_at",
+      "category_id",
+      "view_count",
+      "likes",
+      "comment_count",
+      "title_len",
+      "tag_count",
+      "has_description"
+    ],
+    "provenance": "Deduplicated anonymized cohort <= 2024-04-15 UTC; zero raw titles/descriptions/tags/PII."
+  }
 }

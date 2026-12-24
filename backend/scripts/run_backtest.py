@@ -13,6 +13,8 @@ from config import settings
 from ml.portfolio_backtest import (
     DEFAULT_ROLLING_CUTOFFS_UTC,
     NON_OVERLAPPING_CUTOFFS_UTC,
+    run_controlled_backtest_experiments,
+    run_reversal_decomposition,
     run_rolling_portfolio_backtest,
 )
 from optimizer.pricing import load_pricing_config
@@ -87,10 +89,23 @@ def run_all_backtests() -> dict[str, Any]:
                 }
             )
 
+    reversal_decomposition = run_reversal_decomposition(
+        budgets_inr=(1_000_000.0, 600_000.0),
+        eval_window_days=45,
+        cutoff_dates_utc=NON_OVERLAPPING_CUTOFFS_UTC,
+    )
+    controlled_experiments = run_controlled_backtest_experiments(
+        budgets_inr=(1_000_000.0, 600_000.0),
+        eval_window_days=45,
+        cutoff_dates_utc=NON_OVERLAPPING_CUTOFFS_UTC,
+    )
+
     robustness_report = {
         "primary_non_overlapping": primary_results,
         "monthly_overlapping_sensitivity": monthly_sensitivity,
         "pricing_sensitivity": pricing_sensitivity,
+        "reversal_decomposition": reversal_decomposition,
+        "controlled_experiments": controlled_experiments,
     }
 
     settings.reports_dir.mkdir(parents=True, exist_ok=True)
@@ -141,6 +156,27 @@ def render_robustness_markdown(rep: dict[str, Any]) -> str:
             f"{o['realized_views_per_1000_inr']:,.1f} | {b['realized_views_per_1000_inr']:,.1f} | {d:+.2f}% |"
         )
 
+    decomp_rows = []
+    for block in rep.get("reversal_decomposition", []):
+        for sname, vals in block["stages"].items():
+            decomp_rows.append(
+                f"| ₹{block['budget_inr']:,.0f} | `{sname}` | {vals['avg_candidate_pool_size']:.1f} | "
+                f"{vals['total_selected_slots']} (₹{vals['avg_fee_inr']:,.0f}) | "
+                f"{vals['total_observed_posts']}/{vals['total_selected_slots']} ({vals['observation_coverage']*100:.1f}%) | "
+                f"{vals['realized_views_per_1000_inr']:,.1f} |"
+            )
+
+    exp_rows = []
+    for block in rep.get("controlled_experiments", []):
+        for v in block["variants"]:
+            exp_rows.append(
+                f"| ₹{block['budget_inr']:,.0f} | {v['label']} | "
+                f"{v['total_observed_posts']}/{v['total_selected_slots']} ({v['observation_coverage']*100:.1f}%) | "
+                f"₹{v['total_simulated_spend_inr']/1e5:.2f}L | {v['predicted_gross_views_per_1000_inr']:,.1f} | "
+                f"{v['realized_views_per_1000_inr']:,.1f} | {v['conditional_views_per_1000_inr_observed_only']:,.1f} | "
+                f"{v['mean_cutoff_hhi']:.3f} |"
+            )
+
     return f"""# Portfolio Backtest Robustness — SPEND IT RIGHT
 
 ## 1. Investigation of Overlap & Independence
@@ -158,9 +194,19 @@ def render_robustness_markdown(rep: dict[str, Any]) -> str:
 |---|---:|---|---:|---:|---:|
 {chr(10).join(ps_rows)}
 
-## 4. Key Caveats
-- Unobserved creator slots are explicitly tracked and never dropped or imputed as zero views.
-- Trending-list sampling limits observation coverage across 45-day windows; results are exploratory and do not claim causal campaign lift.
+## 4. Quantitative Train–Serving Reversal Decomposition (6 Disjoint Cutoffs)
+| Budget | Stage | Avg Pool | Slots (Avg Fee) | Observed / Sel (Cov) | Realized Views/₹1K |
+|---:|---|---:|---:|---:|---:|
+{chr(10).join(decomp_rows)}
+
+## 5. Controlled Experimental Variants (Identical Pools, Budgets & Windows)
+| Budget | Experimental Variant | Observed / Sel (Cov) | Spend | Pred V/₹1K | Uncond Real V/₹1K | Cond Obs V/₹1K | Mean HHI |
+|---:|---|---|---:|---:|---:|---:|---:|
+{chr(10).join(exp_rows)}
+
+## 6. Key Caveats
+- Unobserved creator slots are explicitly tracked and never dropped or imputed as zero views; however, aggregate `Uncond Real V/₹1K` divides realized views from observed trending posts by total simulated spend across both observed and unobserved slots.
+- Trending-list sampling limits 45-day observation coverage (`2.8%` among ephemeral prior-trending creators vs `26.3%` among mega-tier leaders); results are exploratory and do not claim causal campaign lift.
 """
 
 

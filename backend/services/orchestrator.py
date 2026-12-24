@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from pathlib import Path
 from typing import Any
@@ -12,10 +13,14 @@ from agents.campaign_auditor import CampaignAuditorAgent
 from agents.influencer_intel import InfluencerIntelAgent
 from agents.trend_scout import TrendScoutAgent
 from config import Settings
-from ml.feature_engineering import dataset_exists
+from ml.feature_engineering import (
+    compute_effective_observation_time,
+    dataset_exists,
+)
 from ml.portfolio_backtest import (
     _select_top_historical_reach_baseline,
     build_as_of_creator_features,
+    load_serving_history_and_categories,
     run_rolling_portfolio_backtest,
 )
 from ml.predictor import QuantilePredictor
@@ -40,7 +45,7 @@ from schemas import (
     PortfolioBenchmarkComparison,
     RejectedCreatorSummary,
 )
-from services.brief_parser import BriefParser
+from services.brief_parser import BriefParser, extract_question_creator
 from services.narrative import build_executive_summary
 
 
@@ -59,19 +64,53 @@ class InfeasibleBudgetError(ValueError):
 class CampaignOrchestrator:
     """Coordinates status checks, creator catalog, model reports, planning, revision, and backtesting."""
 
+    _logger = logging.getLogger("spend_it_right.orchestrator")
+
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.predictor = QuantilePredictor(settings.model_artifacts_dir)
         self.brief_parser = BriefParser(settings=settings)
         self._creators_cache: dict[tuple[Any, ...], CreatorsResponse] = {}
+        self._history_cache: dict[tuple[str, int], tuple[pd.DataFrame, dict[int, str], pd.Timestamp]] = {}
+        self._rejected_lookup_by_campaign: dict[str, dict[str, RejectedCreatorSummary]] = {}
         self.creators_cache_hits: int = 0
         self.creators_cache_misses: int = 0
 
+    def _get_serving_history(
+        self, processed_dir: Path
+    ) -> tuple[pd.DataFrame, dict[int, str], pd.Timestamp]:
+        hist_path = processed_dir / "creator_history_snapshots.csv.gz"
+        post_path = processed_dir / "post_training_data.csv"
+        if not hist_path.exists():
+            self._logger.warning(
+                "Compact history artifact %s missing; falling back to %s (train/serve parity degraded).",
+                hist_path,
+                post_path,
+            )
+        target_path = hist_path if hist_path.exists() else post_path
+        mtime = target_path.stat().st_mtime_ns if target_path.exists() else 0
+        cache_key = (str(target_path.resolve()), mtime)
+        cached = self._history_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        hist_df, cat_names, _ = load_serving_history_and_categories(processed_dir)
+        if "observed_at" in hist_df.columns:
+            latest_cutoff = compute_effective_observation_time(hist_df["observed_at"]).max()
+        else:
+            latest_cutoff = pd.to_datetime(hist_df["target_observed_at"], utc=True).max()
+
+        self._history_cache.clear()
+        val = (hist_df, cat_names, latest_cutoff)
+        self._history_cache[cache_key] = val
+        return val
+
     def _current_cache_version_key(
         self, catalog_path: Path, post_path: Path
-    ) -> tuple[str | None, int, int, int]:
+    ) -> tuple[str | None, int, int, int, int]:
         model_cfg_path = self.settings.model_artifacts_dir / "model_config.json"
         model_p50_path = self.settings.model_artifacts_dir / "model_p50.cbm"
+        hist_path = catalog_path.parent / "creator_history_snapshots.csv.gz"
         model_version: str | None = None
         if model_cfg_path.exists():
             try:
@@ -82,7 +121,8 @@ class CampaignOrchestrator:
         model_mtime = model_p50_path.stat().st_mtime_ns if model_p50_path.exists() else 0
         cat_mtime = catalog_path.stat().st_mtime_ns if catalog_path.exists() else 0
         post_mtime = post_path.stat().st_mtime_ns if post_path.exists() else 0
-        return (model_version, model_mtime, cat_mtime, post_mtime)
+        hist_mtime = hist_path.stat().st_mtime_ns if hist_path.exists() else 0
+        return (model_version, model_mtime, cat_mtime, post_mtime, hist_mtime)
 
     def clear_creators_cache(self) -> None:
         self._creators_cache.clear()
@@ -135,6 +175,24 @@ class CampaignOrchestrator:
             payload["portfolio_backtest"] = bt_data if isinstance(bt_data, list) else [bt_data]
         return ModelReportResponse.model_validate(payload)
 
+    def _simulate_creator_price(
+        self,
+        creator_id: str,
+        historical_median_views: float | None,
+        recent_median_views: float | None,
+        historical_post_count: int,
+        package_type: str = "integrated",
+        pricing_cfg: dict[str, Any] | None = None,
+    ) -> Any:
+        return simulate_creator_price_inr(
+            creator_id=creator_id,
+            historical_median_views=historical_median_views,
+            recent_median_views=recent_median_views,
+            historical_post_count=historical_post_count,
+            package_type=package_type,
+            config=pricing_cfg,
+        )
+
     def get_creators(
         self, limit: int = 100, include_insufficient: bool = False
     ) -> tuple[CreatorsResponse, bool]:
@@ -168,7 +226,7 @@ class CampaignOrchestrator:
 
         self.creators_cache_misses += 1
         # Evict stale versions when model_version or dataset mtime changes
-        stale_keys = [k for k in self._creators_cache if k[:4] != version_key]
+        stale_keys = [k for k in self._creators_cache if k[:5] != version_key]
         for k in stale_keys:
             self._creators_cache.pop(k, None)
 
@@ -187,36 +245,64 @@ class CampaignOrchestrator:
         ).head(limit)
 
         pricing_cfg = load_pricing_config()
-        # Attach latest trained CatBoost intervals when available
+        # Attach active planning pricing basis & CatBoost prediction intervals when available
         intervals_by_id: dict[str, CreatorPredictionInterval] = {}
-        if self.predictor.is_ready():
-            post_df = pd.read_csv(post_path)
-            latest_cutoff = pd.to_datetime(post_df["target_observed_at"], utc=True).max()
-            as_of_rows = build_as_of_creator_features(
-                post_df, as_of_ts=latest_cutoff, lookback_days=365, min_prior_posts=1
+        active_planning_by_id: dict[str, dict[str, Any]] = {}
+        if post_path.exists():
+            hist_df, cat_names, latest_cutoff = self._get_serving_history(post_path.parent)
+            active_rows = build_as_of_creator_features(
+                hist_df,
+                as_of_ts=latest_cutoff,
+                lookback_days=240,
+                min_prior_posts=2,
+                category_names=cat_names,
             )
-            wanted_ids = set(catalog_df["creator_id"].astype(str))
-            filtered_rows = [r for r in as_of_rows if r["creator_id"] in wanted_ids]
-            if filtered_rows:
-                preds = self.predictor.predict(filtered_rows)
-                for p in preds:
-                    intervals_by_id[p["creator_id"]] = CreatorPredictionInterval(
-                        lower_views=p["predicted_views_low"],
-                        median_views=p["predicted_views_median"],
-                        upper_views=p["predicted_views_high"],
-                        nominal_coverage=0.80,
-                    )
+            active_planning_by_id = {str(r["creator_id"]): r for r in active_rows}
+
+            if self.predictor.is_ready():
+                as_of_rows = build_as_of_creator_features(
+                    hist_df,
+                    as_of_ts=latest_cutoff,
+                    lookback_days=365,
+                    min_prior_posts=1,
+                    category_names=cat_names,
+                )
+                wanted_ids = set(catalog_df["creator_id"].astype(str))
+                filtered_rows = [r for r in as_of_rows if r["creator_id"] in wanted_ids]
+                if filtered_rows:
+                    preds = self.predictor.predict(filtered_rows)
+                    for p in preds:
+                        intervals_by_id[p["creator_id"]] = CreatorPredictionInterval(
+                            lower_views=p["predicted_views_low"],
+                            median_views=p["predicted_views_median"],
+                            upper_views=p["predicted_views_high"],
+                            nominal_coverage=0.80,
+                        )
 
         creators: list[CreatorSummary] = []
         for row in catalog_df.itertuples(index=False):
             cid = str(row.creator_id)
-            price_res = simulate_creator_price_inr(
-                creator_id=cid,
-                historical_median_views=float(row.hist_median_views),
-                recent_median_views=float(row.hist_median_views),
-                historical_post_count=int(row.historical_observed_post_count),
-                config=pricing_cfg,
-            )
+            active_row = active_planning_by_id.get(cid)
+            if active_row is not None:
+                recent_views = float(active_row["prev_5_median_views"])
+                price_res = self._simulate_creator_price(
+                    creator_id=cid,
+                    historical_median_views=active_row.get("prev_all_median_views"),
+                    recent_median_views=recent_views,
+                    historical_post_count=int(active_row["prior_post_count"]),
+                    package_type="integrated",
+                    pricing_cfg=pricing_cfg,
+                )
+            else:
+                recent_views = float(row.hist_median_views)
+                price_res = self._simulate_creator_price(
+                    creator_id=cid,
+                    historical_median_views=recent_views,
+                    recent_median_views=recent_views,
+                    historical_post_count=int(row.historical_observed_post_count),
+                    package_type="integrated",
+                    pricing_cfg=pricing_cfg,
+                )
             creators.append(
                 CreatorSummary(
                     creator_id=cid,
@@ -224,7 +310,7 @@ class CampaignOrchestrator:
                     primary_category=str(row.primary_category),
                     available_categories=str(row.available_categories).split("|"),
                     historical_observed_post_count=int(row.historical_observed_post_count),
-                    recent_median_views=float(row.hist_median_views),
+                    recent_median_views=recent_views,
                     estimated_fee_inr=price_res.estimated_fee_inr,
                     currency="INR",
                     is_simulated=True,
@@ -240,7 +326,8 @@ class CampaignOrchestrator:
             creators=creators,
             limitations=[
                 "Catalog represents creators observed in India YouTube daily trending lists, not all YouTube creators.",
-                "All estimated_fee_inr values are explicitly SIMULATED demo assumptions in INR.",
+                "All estimated_fee_inr values are explicitly SIMULATED demo assumptions in INR under the default 'integrated' (1.00x) format.",
+                "Creators in the active 240-day planning cohort (>=2 eligible 5-9d posts) share the exact active planning pricing basis used by POST /api/campaign/plan; inactive catalog creators fall back to all-snapshot catalog medians.",
             ],
             message=f"Loaded {len(creators)} anonymized creators from processed catalog.",
         )
@@ -254,6 +341,68 @@ class CampaignOrchestrator:
         max_spend_share_per_creator: float = 0.50,
         min_unique_categories: int = 0,
     ) -> CampaignPlanResponse:
+        plan, _ = self._plan_with_full_lookup(
+            parsed_brief=parsed_brief,
+            package_type=package_type,
+            max_spend_share_per_creator=max_spend_share_per_creator,
+            min_unique_categories=min_unique_categories,
+        )
+        return plan
+
+    def _store_rejected_lookup(
+        self, campaign_id: str, rejected_map: dict[str, RejectedCreatorSummary]
+    ) -> None:
+        if len(self._rejected_lookup_by_campaign) >= 64:
+            oldest_key = next(iter(self._rejected_lookup_by_campaign))
+            self._rejected_lookup_by_campaign.pop(oldest_key, None)
+        self._rejected_lookup_by_campaign[campaign_id] = rejected_map
+
+    def explain_creator_decision(
+        self,
+        creator_id: str,
+        selected_creators: list[AllocatedCreator],
+        full_rejected_by_id: dict[str, RejectedCreatorSummary],
+        fallback_rejected_by_id: dict[str, RejectedCreatorSummary] | None = None,
+    ) -> str:
+        cid = creator_id.upper()
+        sel_map = {c.creator_id.upper(): c for c in selected_creators}
+        if cid in sel_map:
+            c = sel_map[cid]
+            return f"{cid} was selected: {c.selection_reason} ({c.scoring_explanation})"
+        if cid in full_rejected_by_id:
+            r = full_rejected_by_id[cid]
+            return (
+                f"{cid} ({r.primary_category}) was rejected ({r.rejection_reason}); "
+                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}."
+            )
+        if fallback_rejected_by_id and cid in fallback_rejected_by_id:
+            r = fallback_rejected_by_id[cid]
+            return (
+                f"{cid} ({r.primary_category}) was previously rejected ({r.rejection_reason}); "
+                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}."
+            )
+        return f"{cid} was not in the active candidate pool for the current campaign filters."
+
+    def explain_creator_for_campaign(
+        self, plan: CampaignPlanResponse, creator_id: str
+    ) -> str:
+        """Explain any selected or rejected creator using the full cached lookup if available."""
+        full_map = self._rejected_lookup_by_campaign.get(plan.campaign_id)
+        if full_map is None:
+            full_map = {r.creator_id.upper(): r for r in plan.rejected_creators}
+        return self.explain_creator_decision(
+            creator_id=creator_id,
+            selected_creators=plan.selected_creators,
+            full_rejected_by_id=full_map,
+        )
+
+    def _plan_with_full_lookup(
+        self,
+        parsed_brief: ParsedBrief,
+        package_type: str = "integrated",
+        max_spend_share_per_creator: float = 0.50,
+        min_unique_categories: int = 0,
+    ) -> tuple[CampaignPlanResponse, dict[str, RejectedCreatorSummary]]:
         missing = self._missing_artifacts()
         if missing:
             raise PipelineNotReadyError(
@@ -268,11 +417,14 @@ class CampaignOrchestrator:
 
         budget_inr = float(parsed_brief.budget_inr)
         processed_dir = self.settings.data_dir / "processed"
-        post_df = pd.read_csv(processed_dir / "post_training_data.csv")
-        latest_cutoff = pd.to_datetime(post_df["target_observed_at"], utc=True).max()
+        hist_df, cat_names, latest_cutoff = self._get_serving_history(processed_dir)
 
         cand_rows = build_as_of_creator_features(
-            post_df, as_of_ts=latest_cutoff, lookback_days=240, min_prior_posts=2
+            hist_df,
+            as_of_ts=latest_cutoff,
+            lookback_days=240,
+            min_prior_posts=2,
+            category_names=cat_names,
         )
         if not cand_rows:
             raise InfeasibleBudgetError("No eligible historical creators found in processed cohort.")
@@ -302,13 +454,13 @@ class CampaignOrchestrator:
             if intel is None or audit is None:
                 continue
 
-            price_res = simulate_creator_price_inr(
+            price_res = self._simulate_creator_price(
                 creator_id=cid,
                 historical_median_views=row.get("prev_all_median_views"),
                 recent_median_views=row.get("prev_5_median_views"),
                 historical_post_count=int(row["prior_post_count"]),
                 package_type=package_type,
-                config=pricing_cfg,
+                pricing_cfg=pricing_cfg,
             )
             price_by_id[cid] = price_res
             cat_name = str(row["primary_category"])
@@ -384,7 +536,7 @@ class CampaignOrchestrator:
                 )
             )
 
-        rejected_creators = [
+        all_rejected_sorted = [
             RejectedCreatorSummary(
                 creator_id=r.creator_id,
                 primary_category=r.primary_category,
@@ -392,8 +544,10 @@ class CampaignOrchestrator:
                 adjusted_value=r.adjusted_value,
                 rejection_reason=r.rejection_reason,
             )
-            for r in sorted(alloc.rejected, key=lambda x: (-x.adjusted_value, x.creator_id))[:30]
+            for r in sorted(alloc.rejected, key=lambda x: (-x.adjusted_value, x.creator_id))
         ]
+        rejected_creators = all_rejected_sorted[:30]
+        full_rejected_by_id = {r.creator_id.upper(): r for r in all_rejected_sorted}
 
         # Baseline portfolio under identical budget, pool, and simulated INR prices
         base_sel, base_spent, base_unalloc = _select_top_historical_reach_baseline(
@@ -434,8 +588,11 @@ class CampaignOrchestrator:
             selected=selected_creators,
         )
 
-        return CampaignPlanResponse(
-            campaign_id=f"CMP-{uuid.uuid4().hex[:8].upper()}",
+        campaign_id = f"CMP-{uuid.uuid4().hex[:8].upper()}"
+        self._store_rejected_lookup(campaign_id, full_rejected_by_id)
+
+        plan_resp = CampaignPlanResponse(
+            campaign_id=campaign_id,
             parsed_brief=parsed_brief,
             budget_inr=alloc.budget_inr,
             total_allocated_inr=alloc.total_allocated_inr,
@@ -459,6 +616,7 @@ class CampaignOrchestrator:
                 "No verified historical subscriber counts exist in the dataset; baseline uses Top Historical Reach (Proxy).",
             ],
         )
+        return plan_resp, full_rejected_by_id
 
     def plan_campaign(self, request: CampaignPlanRequest) -> CampaignPlanResponse:
         parsed = self.brief_parser.parse(
@@ -466,12 +624,27 @@ class CampaignOrchestrator:
             explicit_budget_inr=request.budget_inr,
             explicit_max_creators=request.max_creators,
         )
-        return self._run_planning_core(
+        plan, full_rej_map = self._plan_with_full_lookup(
             parsed_brief=parsed,
             package_type=request.package_type,
             max_spend_share_per_creator=request.max_spend_share_per_creator,
             min_unique_categories=request.min_unique_categories,
         )
+        q_cid, _ = extract_question_creator(request.brief)
+        if q_cid:
+            answer = self.explain_creator_decision(
+                creator_id=q_cid,
+                selected_creators=plan.selected_creators,
+                full_rejected_by_id=full_rej_map,
+            )
+            plan = plan.model_copy(
+                update={
+                    "parsed_brief": plan.parsed_brief.model_copy(
+                        update={"notes": [*plan.parsed_brief.notes, answer]}
+                    )
+                }
+            )
+        return plan
 
     def revise_campaign(self, request: CampaignRevisionRequest) -> CampaignRevisionResponse:
         # Compute baseline plan under current constraints for exact before-and-after diff
@@ -488,7 +661,7 @@ class CampaignOrchestrator:
                 "risk_tolerance": request.current_risk_tolerance,
             }
         )
-        prev_plan = self._run_planning_core(
+        prev_plan, prev_full_rej_map = self._plan_with_full_lookup(
             parsed_brief=prev_brief,
             package_type=request.package_type,
             max_spend_share_per_creator=request.max_spend_share_per_creator,
@@ -505,7 +678,7 @@ class CampaignOrchestrator:
             current_risk_tolerance=request.current_risk_tolerance,
             current_max_creators=request.current_max_creators,
         )
-        revised_plan = self._run_planning_core(
+        revised_plan, revised_full_rej_map = self._plan_with_full_lookup(
             parsed_brief=revised_brief,
             package_type=request.package_type,
             max_spend_share_per_creator=request.max_spend_share_per_creator,
@@ -527,16 +700,12 @@ class CampaignOrchestrator:
 
         question_answer: str | None = None
         if q_cid:
-            sel_map = {c.creator_id: c for c in revised_plan.selected_creators}
-            rej_map = {r.creator_id: r for r in revised_plan.rejected_creators}
-            if q_cid in sel_map:
-                c = sel_map[q_cid]
-                question_answer = f"{q_cid} was selected: {c.selection_reason} ({c.scoring_explanation})"
-            elif q_cid in rej_map:
-                r = rej_map[q_cid]
-                question_answer = f"{q_cid} was rejected ({r.rejection_reason}); simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}."
-            else:
-                question_answer = f"{q_cid} was not in the top candidate pool for the current campaign filters."
+            question_answer = self.explain_creator_decision(
+                creator_id=q_cid,
+                selected_creators=revised_plan.selected_creators,
+                full_rejected_by_id=revised_full_rej_map,
+                fallback_rejected_by_id=prev_full_rej_map,
+            )
 
         views_delta = round(revised_plan.predicted_gross_median_views - prev_plan.predicted_gross_median_views, 1)
         diff_expl = (

@@ -9,9 +9,55 @@ Guarantees:
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from optimizer.scoring import ScoredCandidate
+
+
+def _discretize_fee_units(fee_inr: float, fee_unit_inr: int) -> int:
+    """Conservatively convert an INR fee to discrete knapsack units via ceiling."""
+    unit = max(1, int(fee_unit_inr))
+    return max(1, math.ceil((float(fee_inr) - 1e-9) / unit))
+
+
+def _verify_and_enforce_budget_integrity(
+    selected: list[ScoredCandidate],
+    rejected: list[RejectedCandidate],
+    budget_inr: float,
+    required_ids: frozenset[str],
+) -> tuple[list[ScoredCandidate], list[RejectedCandidate]]:
+    """Independently ensure allocated INR spend never exceeds budget_inr and has zero duplicates."""
+    seen: set[str] = set()
+    deduped: list[ScoredCandidate] = []
+    for cand in selected:
+        if cand.creator_id not in seen:
+            seen.add(cand.creator_id)
+            deduped.append(cand)
+
+    total = round(sum(float(c.estimated_fee_inr) for c in deduped), 2)
+    cap = round(float(budget_inr), 2)
+    if total <= cap:
+        return deduped, rejected
+
+    # Trim lowest value-density non-required selections first if float or edge overflow occurs
+    kept = list(deduped)
+    updated_rejected = list(rejected)
+    while kept and round(sum(float(c.estimated_fee_inr) for c in kept), 2) > cap:
+        non_req = [c for c in kept if c.creator_id not in required_ids]
+        trim_pool = non_req if non_req else kept
+        victim = min(trim_pool, key=lambda c: (c.roi_proxy, -c.estimated_fee_inr, c.creator_id))
+        kept.remove(victim)
+        updated_rejected.append(
+            RejectedCandidate(
+                victim.creator_id,
+                victim.primary_category,
+                victim.estimated_fee_inr,
+                victim.adjusted_value,
+                "exceeds_budget_integrity_guard",
+            )
+        )
+    return kept, updated_rejected
 
 
 @dataclass(frozen=True)
@@ -67,7 +113,7 @@ def _solve_knapsack_units(
         dp = [0.0] * (capacity_units + 1)
         keep: list[list[bool]] = [[False] * (capacity_units + 1) for _ in range(len(ordered))]
         for idx, cand in enumerate(ordered):
-            w = max(1, round(cand.estimated_fee_inr / fee_unit_inr))
+            w = _discretize_fee_units(cand.estimated_fee_inr, fee_unit_inr)
             v = float(cand.adjusted_value)
             if w > capacity_units:
                 continue
@@ -83,7 +129,7 @@ def _solve_knapsack_units(
             if keep[idx][rem]:
                 cand = ordered[idx]
                 chosen.append(cand)
-                rem -= max(1, round(cand.estimated_fee_inr / fee_unit_inr))
+                rem -= _discretize_fee_units(cand.estimated_fee_inr, fee_unit_inr)
         chosen.sort(key=lambda c: (-c.adjusted_value, c.creator_id))
         return chosen
 
@@ -95,7 +141,7 @@ def _solve_knapsack_units(
     take = [[[False] * (capacity_units + 1) for _ in range(k_cap + 1)] for _ in range(len(ordered))]
 
     for idx, cand in enumerate(ordered):
-        w = max(1, round(cand.estimated_fee_inr / fee_unit_inr))
+        w = _discretize_fee_units(cand.estimated_fee_inr, fee_unit_inr)
         v = float(cand.adjusted_value)
         if w > capacity_units:
             continue
@@ -113,7 +159,7 @@ def _solve_knapsack_units(
         if cur_k > 0 and take[idx][cur_k][cur_cap]:
             cand = ordered[idx]
             chosen_k.append(cand)
-            cur_cap -= max(1, round(cand.estimated_fee_inr / fee_unit_inr))
+            cur_cap -= _discretize_fee_units(cand.estimated_fee_inr, fee_unit_inr)
             cur_k -= 1
     chosen_k.sort(key=lambda c: (-c.adjusted_value, c.creator_id))
     return chosen_k
@@ -270,6 +316,12 @@ def allocate_budget(
         max_creators=remaining_slots,
     )
     selected.extend(dp_selected)
+    selected, rejected = _verify_and_enforce_budget_integrity(
+        selected=selected,
+        rejected=rejected,
+        budget_inr=budget_inr,
+        required_ids=cfg.required_creator_ids,
+    )
     selected_ids = {c.creator_id for c in selected}
 
     for cand in eligible_pool:

@@ -11,6 +11,7 @@ IMPORTANT TRANSPARENCY:
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +22,14 @@ from agents.campaign_auditor import CampaignAuditorAgent
 from agents.influencer_intel import InfluencerIntelAgent
 from agents.trend_scout import TrendScoutAgent
 from config import settings
+from ml.feature_engineering import (
+    compute_creator_features_from_prior_snapshots,
+    compute_effective_observation_time,
+)
 from ml.predictor import ModelNotReadyError, QuantilePredictor
 from optimizer.allocator import OptimizationConstraints, allocate_budget
 from optimizer.pricing import load_pricing_config, simulate_creator_price_inr
-from optimizer.scoring import ScoredCandidate, score_creator_candidate
+from optimizer.scoring import ScoredCandidate, ScoringConfig, score_creator_candidate
 from schemas import ParsedBrief
 
 NON_OVERLAPPING_CUTOFFS_UTC = (
@@ -73,13 +78,94 @@ def check_historical_subscriber_availability(
     }
 
 
+def load_serving_history_and_categories(
+    processed_dir: Path,
+) -> tuple[pd.DataFrame, dict[int, str], int]:
+    """Load compact point-in-time cohort history artifact if present, else post_training_data."""
+    hist_path = processed_dir / "creator_history_snapshots.csv.gz"
+    cat_path = processed_dir / "category_names.json"
+    cat_names: dict[int, str] = {}
+    if cat_path.exists():
+        raw_map = json.loads(cat_path.read_text(encoding="utf-8"))
+        cat_names = {int(k): str(v) for k, v in raw_map.items()}
+
+    if hist_path.exists():
+        df = pd.read_csv(hist_path)
+        return df, cat_names, hist_path.stat().st_mtime_ns
+
+    post_path = processed_dir / "post_training_data.csv"
+    df = pd.read_csv(post_path)
+    if not cat_names and {"category_id", "category_name"} <= set(df.columns):
+        pairs = df[["category_id", "category_name"]].dropna().drop_duplicates()
+        cat_names = {int(r.category_id): str(r.category_name) for r in pairs.itertuples(index=False)}
+    return df, cat_names, (post_path.stat().st_mtime_ns if post_path.exists() else 0)
+
+
 def build_as_of_creator_features(
     history_df: pd.DataFrame,
     as_of_ts: pd.Timestamp,
     lookback_days: int = 180,
     min_prior_posts: int = 3,
+    category_names: dict[int, str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Construct leakage-free creator feature rows strictly from posts observed <= as_of_ts."""
+    """Construct leakage-free creator feature rows strictly from snapshots observed <= as_of_ts.
+
+    When passed the canonical cohort snapshot schema (`observed_at`, `view_count`, ...),
+    delegates to `compute_creator_features_from_prior_snapshots` to guarantee 100% parity
+    with offline training. Also supports post_training_data fallback schema in isolated tests.
+    """
+    is_snapshot_schema = {"observed_at", "view_count", "likes", "comment_count"} <= set(
+        history_df.columns
+    )
+
+    if is_snapshot_schema:
+        eff_obs = compute_effective_observation_time(history_df["observed_at"])
+        pub_ts = pd.to_datetime(history_df["published_at"], utc=True)
+        mask = (eff_obs <= as_of_ts).to_numpy()
+        causal = history_df.loc[mask].copy()
+        if causal.empty:
+            return []
+
+        causal["_pub_ts"] = pub_ts.to_numpy()[mask]
+        causal["effective_observed_at"] = eff_obs.to_numpy()[mask]
+        recent_cutoff = as_of_ts - pd.Timedelta(days=lookback_days)
+        cat_lookup = category_names or {}
+
+        rows: list[dict[str, Any]] = []
+        for creator_id, grp in causal.groupby("creator_id", sort=True):
+            grp_sorted = grp.sort_values(["effective_observed_at", "_pub_ts", "video_id"])
+            if grp_sorted["effective_observed_at"].iloc[-1] < recent_cutoff:
+                continue
+
+            strict_feats = compute_creator_features_from_prior_snapshots(grp_sorted, as_of_ts)
+            if int(strict_feats["prior_post_count"]) < min_prior_posts:
+                continue
+
+            prior_posts = (
+                grp_sorted.sort_values(["effective_observed_at", "view_count"])
+                .groupby("video_id", as_index=False, sort=False)
+                .last()
+            )
+            cat_ids = prior_posts["category_id"].astype(int)
+            if "category_name" in prior_posts.columns:
+                cat_names_series = prior_posts["category_name"].astype(str)
+            else:
+                cat_names_series = cat_ids.map(lambda cid: cat_lookup.get(int(cid), f"Category {cid}"))
+
+            primary_cat = str(cat_names_series.value_counts().index[0])
+            avail_cats = "|".join(sorted(cat_names_series.unique().tolist()))
+
+            rows.append(
+                {
+                    "creator_id": str(creator_id),
+                    "primary_category": primary_cat,
+                    "available_categories": avail_cats,
+                    **strict_feats,
+                }
+            )
+        return rows
+
+    # Backward-compatible fallback when only post_training_data.csv is provided
     obs_ts = pd.to_datetime(history_df["target_observed_at"], utc=True)
     pub_ts = pd.to_datetime(history_df["published_at"], utc=True)
     causal = history_df.loc[obs_ts <= as_of_ts].copy()
@@ -90,7 +176,7 @@ def build_as_of_creator_features(
     causal["_obs_ts"] = obs_ts.loc[causal.index]
     recent_cutoff = as_of_ts - pd.Timedelta(days=lookback_days)
 
-    rows: list[dict[str, Any]] = []
+    rows = []
     for creator_id, grp in causal.groupby("creator_id", sort=True):
         grp_sorted = grp.sort_values(["_pub_ts", "_obs_ts"])
         if grp_sorted["_obs_ts"].iloc[-1] < recent_cutoff:
@@ -113,7 +199,6 @@ def build_as_of_creator_features(
             else np.nan
         )
 
-        # Carry forward pre-cutoff historical engagement ratios from latest observed snapshot if present
         like_ratio = (
             float(latest["hist_like_to_view_ratio"])
             if pd.notna(latest.get("hist_like_to_view_ratio"))
@@ -179,9 +264,9 @@ def build_as_of_creator_features(
                 "days_since_last_prior_post": days_since,
                 "prior_posts_30d": posts_30d,
                 "prior_posts_90d": posts_90d,
-                "prev_mean_title_len": float(grp_sorted["prev_mean_title_len"].dropna().iloc[-1]) if grp_sorted["prev_mean_title_len"].notna().any() else 45.0,
-                "prev_mean_tag_count": float(grp_sorted["prev_mean_tag_count"].dropna().iloc[-1]) if grp_sorted["prev_mean_tag_count"].notna().any() else 8.0,
-                "prev_has_description_rate": float(grp_sorted["prev_has_description_rate"].dropna().iloc[-1]) if grp_sorted["prev_has_description_rate"].notna().any() else 1.0,
+                "prev_mean_title_len": float(grp_sorted["prev_mean_title_len"].dropna().iloc[-1]) if grp_sorted["prev_mean_title_len"].notna().any() else np.nan,
+                "prev_mean_tag_count": float(grp_sorted["prev_mean_tag_count"].dropna().iloc[-1]) if grp_sorted["prev_mean_tag_count"].notna().any() else np.nan,
+                "prev_has_description_rate": float(grp_sorted["prev_has_description_rate"].dropna().iloc[-1]) if grp_sorted["prev_has_description_rate"].notna().any() else np.nan,
                 "hist_primary_category_id": hist_primary_category_id,
                 "hist_primary_category_share": hist_primary_category_share,
                 "hist_unique_categories_count": hist_unique_categories_count,
@@ -295,6 +380,7 @@ def run_rolling_portfolio_backtest(
         )
 
     post_df = pd.read_csv(processed_dir / "post_training_data.csv")
+    history_df, category_names, _ = load_serving_history_and_categories(processed_dir)
     catalog_path = processed_dir / "creator_catalog.csv"
     catalog_df = pd.read_csv(catalog_path) if catalog_path.exists() else None
     sub_check = check_historical_subscriber_availability(post_df, catalog_df)
@@ -310,7 +396,7 @@ def run_rolling_portfolio_backtest(
         raw_brief=f"General India creator brand awareness campaign with ₹{budget_inr:,.0f} budget.",
         objective="Maximize risk-adjusted near-seven-day views under budget.",
         target_categories=[],
-        budget_usd=None,
+        budget_inr=budget_inr,
         risk_tolerance="balanced",
     )
 
@@ -329,7 +415,13 @@ def run_rolling_portfolio_backtest(
             t_cut = t_cut.tz_localize("UTC")
         t_end = t_cut + pd.Timedelta(days=eval_window_days)
 
-        cand_rows = build_as_of_creator_features(post_df, t_cut, lookback_days=180, min_prior_posts=3)
+        cand_rows = build_as_of_creator_features(
+            history_df,
+            t_cut,
+            lookback_days=180,
+            min_prior_posts=3,
+            category_names=category_names,
+        )
         if not cand_rows:
             continue
 
@@ -513,3 +605,383 @@ def run_rolling_portfolio_backtest(
             "Realized gross views from observed posts do not imply deduplicated unique reach or causal lift.",
         ],
     }
+
+
+def _build_precutoff_scored_pool(
+    source_df: pd.DataFrame,
+    t_cut: pd.Timestamp,
+    budget_inr: float,
+    category_names: dict[int, str],
+    pricing_cfg: dict[str, Any],
+    trend_agent: TrendScoutAgent,
+    intel_agent: InfluencerIntelAgent,
+    auditor_agent: CampaignAuditorAgent,
+    risk_tolerance: str = "balanced",
+    scoring_config: ScoringConfig | None = None,
+) -> tuple[list[dict[str, Any]], list[ScoredCandidate]]:
+    """Construct strict <= t_cut candidate features, run 3 agents, and score identically."""
+    cand_rows = build_as_of_creator_features(
+        source_df,
+        t_cut,
+        lookback_days=180,
+        min_prior_posts=3,
+        category_names=category_names,
+    )
+    if not cand_rows:
+        return [], []
+
+    brief = ParsedBrief(
+        raw_brief=f"General India creator brand awareness campaign with ₹{budget_inr:,.0f} budget.",
+        objective="Maximize risk-adjusted near-seven-day views under budget.",
+        target_categories=[],
+        budget_inr=budget_inr,
+        risk_tolerance=risk_tolerance,
+    )
+    trend_report = trend_agent.analyze(brief, as_of_utc=t_cut)
+    trend_by_topic = {str(f["topic"]): float(f["momentum_score"]) for f in trend_report.findings}
+    intel_report = intel_agent.analyze(brief, cand_rows)
+    intel_by_id = {str(f["creator_id"]): f for f in intel_report.findings}
+    auditor_report = auditor_agent.analyze(brief, cand_rows)
+    audit_by_id = {str(f["creator_id"]): f for f in auditor_report.findings}
+
+    scored_pool: list[ScoredCandidate] = []
+    for row in cand_rows:
+        cid = str(row["creator_id"])
+        intel = intel_by_id.get(cid)
+        audit = audit_by_id.get(cid)
+        if intel is None or audit is None:
+            continue
+        price_res = simulate_creator_price_inr(
+            creator_id=cid,
+            historical_median_views=row.get("prev_all_median_views"),
+            recent_median_views=row.get("prev_5_median_views"),
+            historical_post_count=int(row["prior_post_count"]),
+            config=pricing_cfg,
+        )
+        cat_name = str(row["primary_category"])
+        scored_pool.append(
+            score_creator_candidate(
+                creator_id=cid,
+                primary_category=cat_name,
+                predicted_views_low=float(intel["predicted_views_low"]),
+                predicted_views_median=float(intel["predicted_views_median"]),
+                predicted_views_high=float(intel["predicted_views_high"]),
+                historical_baseline_views=row.get("prev_all_median_views"),
+                estimated_fee_inr=price_res.estimated_fee_inr,
+                campaign_fit_score=float(audit["campaign_fit_score"]),
+                trend_score=trend_by_topic.get(cat_name, 0.50),
+                reliability_score=float(audit["reliability_score"]),
+                evidence_count=int(row["prior_post_count"]),
+                eligibility_status=str(audit["eligibility_status"]),
+                risk_tolerance=risk_tolerance,
+                audit_notes=list(audit["audit_notes"]),
+                config=scoring_config,
+            )
+        )
+    return cand_rows, scored_pool
+
+
+def _greedy_select(
+    candidates: list[ScoredCandidate],
+    budget_inr: float,
+    key_fn: Any,
+    max_spend_share_per_creator: float = 0.50,
+) -> list[ScoredCandidate]:
+    max_fee = budget_inr * max_spend_share_per_creator
+    eligible = [
+        c for c in candidates if c.eligibility_status != "ineligible" and c.estimated_fee_inr <= max_fee
+    ]
+    ordered = sorted(eligible, key=key_fn)
+    selected: list[ScoredCandidate] = []
+    spent = 0.0
+    for cand in ordered:
+        if spent + cand.estimated_fee_inr <= budget_inr + 1e-9:
+            selected.append(cand)
+            spent += cand.estimated_fee_inr
+    return selected
+
+
+def _sort_key_p50(cand: ScoredCandidate) -> tuple[float, float, str]:
+    return (-cand.predicted_views_median, cand.estimated_fee_inr, cand.creator_id)
+
+
+def _sort_key_p10(cand: ScoredCandidate) -> tuple[float, float, str]:
+    return (-cand.predicted_views_low, cand.estimated_fee_inr, cand.creator_id)
+
+
+def _sort_key_adj(cand: ScoredCandidate) -> tuple[float, float, str]:
+    return (-cand.adjusted_value, cand.estimated_fee_inr, cand.creator_id)
+
+
+def run_controlled_backtest_experiments(
+    budgets_inr: tuple[float, ...] = (1_000_000.0, 600_000.0),
+    eval_window_days: int = 45,
+    cutoff_dates_utc: tuple[str, ...] = NON_OVERLAPPING_CUTOFFS_UTC,
+    processed_dir: Path | None = None,
+    artifacts_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Evaluate clearly labelled experimental selector variants under identical pools/budgets."""
+    processed_dir = processed_dir or (settings.data_dir / "processed")
+    artifacts_dir = artifacts_dir or settings.model_artifacts_dir
+
+    predictor = QuantilePredictor(artifacts_dir)
+    if not predictor.is_ready():
+        missing = predictor.missing_artifacts()
+        raise ModelNotReadyError(f"Missing model artifacts: {', '.join(missing)}")
+
+    post_df = pd.read_csv(processed_dir / "post_training_data.csv")
+    post_df["pub_dt"] = pd.to_datetime(post_df["published_at"], utc=True)
+    history_df, category_names, _ = load_serving_history_and_categories(processed_dir)
+    pricing_cfg = load_pricing_config()
+
+    trend_agent = TrendScoutAgent(processed_dir / "weekly_topic_data.csv")
+    intel_agent = InfluencerIntelAgent(artifacts_dir)
+    auditor_agent = CampaignAuditorAgent()
+
+    # Cache per-cutoff candidate pools once across budgets/variants
+    cutoff_data: list[dict[str, Any]] = []
+    for cutoff_str in cutoff_dates_utc:
+        t_cut = pd.Timestamp(cutoff_str)
+        if t_cut.tzinfo is None:
+            t_cut = t_cut.tz_localize("UTC")
+        t_end = t_cut + pd.Timedelta(days=eval_window_days)
+        cand_rows, pool_bal = _build_precutoff_scored_pool(
+            history_df, t_cut, 1_000_000.0, category_names, pricing_cfg,
+            trend_agent, intel_agent, auditor_agent, risk_tolerance="balanced",
+        )
+        _, pool_cons = _build_precutoff_scored_pool(
+            history_df, t_cut, 1_000_000.0, category_names, pricing_cfg,
+            trend_agent, intel_agent, auditor_agent, risk_tolerance="conservative",
+        )
+        future_win = post_df.loc[(post_df["pub_dt"] > t_cut) & (post_df["pub_dt"] <= t_end)].copy()
+        cutoff_data.append({
+            "cutoff": t_cut.isoformat(),
+            "rows_by_id": {str(r["creator_id"]): r for r in cand_rows},
+            "pool_bal": pool_bal,
+            "pool_cons": pool_cons,
+            "future_win": future_win,
+        })
+
+    results: list[dict[str, Any]] = []
+    base_constraints = OptimizationConstraints(max_spend_share_per_creator=0.50, min_evidence_count=3)
+    ev5_constraints = OptimizationConstraints(max_spend_share_per_creator=0.50, min_evidence_count=5)
+
+    for budget in budgets_inr:
+        variant_specs: list[tuple[str, str, Any]] = [
+            (
+                "prod_knapsack_roi",
+                "Production Knapsack (balanced ROI proxy)",
+                lambda cd, b=budget: allocate_budget(cd["pool_bal"], b, base_constraints).selected,
+            ),
+            (
+                "top_historical_reach_proxy",
+                "Top Historical Reach (Proxy: Greedy Hist Median)",
+                lambda cd, b=budget: _select_top_historical_reach_baseline(cd["pool_bal"], b, 0.50)[0],
+            ),
+            (
+                "greedy_predicted_median_p50",
+                "Experimental: Greedy Predicted Median Reach (Top P50)",
+                lambda cd, b=budget: _greedy_select(cd["pool_bal"], b, _sort_key_p50),
+            ),
+            (
+                "greedy_conservative_p10",
+                "Experimental: Greedy Conservative Lower-Bound (Top P10)",
+                lambda cd, b=budget: _greedy_select(cd["pool_cons"], b, _sort_key_p10),
+            ),
+            (
+                "greedy_risk_adjusted_value",
+                "Experimental: Greedy Risk-Adjusted Value (P10-weighted + Agents)",
+                lambda cd, b=budget: _greedy_select(cd["pool_cons"], b, _sort_key_adj),
+            ),
+            (
+                "conservative_knapsack",
+                "Experimental: Conservative Knapsack (lambda=0.55)",
+                lambda cd, b=budget: allocate_budget(cd["pool_cons"], b, base_constraints).selected,
+            ),
+            (
+                "uncertainty_discounted_knapsack",
+                "Experimental: Uncertainty-Discounted Knapsack (spread penalty)",
+                lambda cd, b=budget: allocate_budget(
+                    [
+                        ScoredCandidate(
+                            **{
+                                **c.__dict__,
+                                "adjusted_value": round(
+                                    c.risk_adjusted_views * max(0.1, 1.0 - 0.5 * c.uncertainty_score), 1
+                                ),
+                                "roi_proxy": round(
+                                    (c.risk_adjusted_views * max(0.1, 1.0 - 0.5 * c.uncertainty_score))
+                                    / c.estimated_fee_inr,
+                                    4,
+                                ),
+                            }
+                        )
+                        for c in cd["pool_cons"]
+                    ],
+                    b,
+                    base_constraints,
+                ).selected,
+            ),
+            (
+                "ev5_recent30d_knapsack",
+                "Experimental: Evidence>=5 & 30d Posts>=2 Knapsack",
+                lambda cd, b=budget: allocate_budget(
+                    [c for c in cd["pool_bal"] if int(cd["rows_by_id"][c.creator_id]["prior_posts_30d"]) >= 2],
+                    b,
+                    ev5_constraints,
+                ).selected,
+            ),
+        ]
+
+        variant_rows: list[dict[str, Any]] = []
+        for variant_id, label, selector_fn in variant_specs:
+            tot_spend = 0.0
+            tot_obs_spend = 0.0
+            tot_views = 0.0
+            tot_pred_med = 0.0
+            tot_slots = 0
+            tot_obs = 0
+            obs_vids: list[str] = []
+            hhi_vals: list[float] = []
+
+            for cd in cutoff_data:
+                sel = selector_fn(cd)
+                ev = _evaluate_selected_on_future_window(sel, cd["future_win"])
+                spend = sum(c.estimated_fee_inr for c in sel)
+                obs_set = set(ev["observed_creator_ids"])
+                obs_spend = sum(c.estimated_fee_inr for c in sel if c.creator_id in obs_set)
+                tot_spend += spend
+                tot_obs_spend += obs_spend
+                tot_views += ev["realized_gross_views"]
+                tot_pred_med += sum(c.predicted_views_median for c in sel)
+                tot_slots += len(sel)
+                tot_obs += ev["observed_post_count"]
+                obs_vids.extend(ev["observed_video_ids"])
+                if spend > 0 and sel:
+                    shares = [c.estimated_fee_inr / spend for c in sel]
+                    hhi_vals.append(sum(s * s for s in shares))
+
+            variant_rows.append(
+                {
+                    "variant_id": variant_id,
+                    "label": label,
+                    "total_selected_slots": tot_slots,
+                    "total_observed_posts": tot_obs,
+                    "total_unobserved_slots": tot_slots - tot_obs,
+                    "unique_observed_videos": len(set(obs_vids)),
+                    "observation_coverage": round(tot_obs / max(tot_slots, 1), 4),
+                    "total_simulated_spend_inr": round(tot_spend, 2),
+                    "observed_only_spend_inr": round(tot_obs_spend, 2),
+                    "total_realized_gross_views": round(tot_views, 1),
+                    "predicted_gross_views_per_1000_inr": round(
+                        tot_pred_med / (tot_spend / 1000.0), 1
+                    )
+                    if tot_spend > 0
+                    else 0.0,
+                    "realized_views_per_1000_inr": round(tot_views / (tot_spend / 1000.0), 1)
+                    if tot_spend > 0
+                    else 0.0,
+                    "conditional_views_per_1000_inr_observed_only": round(
+                        tot_views / (tot_obs_spend / 1000.0), 1
+                    )
+                    if tot_obs_spend > 0
+                    else 0.0,
+                    "mean_cutoff_hhi": round(float(np.mean(hhi_vals)), 4) if hhi_vals else 0.0,
+                }
+            )
+
+        results.append(
+            {
+                "budget_inr": budget,
+                "num_cutoffs": len(cutoff_data),
+                "eval_window_days": eval_window_days,
+                "variants": variant_rows,
+            }
+        )
+    return results
+
+
+def run_reversal_decomposition(
+    budgets_inr: tuple[float, ...] = (1_000_000.0, 600_000.0),
+    eval_window_days: int = 45,
+    cutoff_dates_utc: tuple[str, ...] = NON_OVERLAPPING_CUTOFFS_UTC,
+    processed_dir: Path | None = None,
+    artifacts_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Decompose Old (post_training_data) -> Canonical Full-Cohort reversal into explicit stages."""
+    processed_dir = processed_dir or (settings.data_dir / "processed")
+    artifacts_dir = artifacts_dir or settings.model_artifacts_dir
+
+    post_df = pd.read_csv(processed_dir / "post_training_data.csv")
+    post_df["pub_dt"] = pd.to_datetime(post_df["published_at"], utc=True)
+    hist_df, category_names, _ = load_serving_history_and_categories(processed_dir)
+    pricing_cfg = load_pricing_config()
+
+    trend_agent = TrendScoutAgent(processed_dir / "weekly_topic_data.csv")
+    intel_agent = InfluencerIntelAgent(artifacts_dir)
+    auditor_agent = CampaignAuditorAgent()
+    constraints = OptimizationConstraints(max_spend_share_per_creator=0.50, min_evidence_count=3)
+
+    stages_by_budget: list[dict[str, Any]] = []
+    for budget in budgets_inr:
+        acc: dict[str, dict[str, float]] = {
+            "stage1_old_5to9d_pool": {"slots": 0, "obs": 0, "spend": 0.0, "views": 0.0, "pool_sum": 0},
+            "stage2_shared_ids_canonical_features": {"slots": 0, "obs": 0, "spend": 0.0, "views": 0.0, "pool_sum": 0},
+            "stage3_full_canonical_cohort": {"slots": 0, "obs": 0, "spend": 0.0, "views": 0.0, "pool_sum": 0},
+            "baseline_proxy_full_cohort": {"slots": 0, "obs": 0, "spend": 0.0, "views": 0.0, "pool_sum": 0},
+        }
+        for cutoff_str in cutoff_dates_utc:
+            t_cut = pd.Timestamp(cutoff_str)
+            if t_cut.tzinfo is None:
+                t_cut = t_cut.tz_localize("UTC")
+            t_end = t_cut + pd.Timedelta(days=eval_window_days)
+            future_win = post_df.loc[(post_df["pub_dt"] > t_cut) & (post_df["pub_dt"] <= t_end)].copy()
+
+            _, old_pool = _build_precutoff_scored_pool(
+                post_df, t_cut, budget, category_names, pricing_cfg, trend_agent, intel_agent, auditor_agent
+            )
+            _, new_pool = _build_precutoff_scored_pool(
+                hist_df, t_cut, budget, category_names, pricing_cfg, trend_agent, intel_agent, auditor_agent
+            )
+            shared_ids = {c.creator_id for c in old_pool} & {c.creator_id for c in new_pool}
+            shared_new_pool = [c for c in new_pool if c.creator_id in shared_ids]
+
+            selections = {
+                "stage1_old_5to9d_pool": (len(old_pool), allocate_budget(old_pool, budget, constraints).selected),
+                "stage2_shared_ids_canonical_features": (
+                    len(shared_new_pool),
+                    allocate_budget(shared_new_pool, budget, constraints).selected,
+                ),
+                "stage3_full_canonical_cohort": (len(new_pool), allocate_budget(new_pool, budget, constraints).selected),
+                "baseline_proxy_full_cohort": (
+                    len(new_pool),
+                    _select_top_historical_reach_baseline(new_pool, budget, 0.50)[0],
+                ),
+            }
+            for key, (pool_len, sel) in selections.items():
+                ev = _evaluate_selected_on_future_window(sel, future_win)
+                acc[key]["pool_sum"] += pool_len
+                acc[key]["slots"] += ev["selected_count"]
+                acc[key]["obs"] += ev["observed_post_count"]
+                acc[key]["spend"] += sum(c.estimated_fee_inr for c in sel)
+                acc[key]["views"] += ev["realized_gross_views"]
+
+        formatted_stages = {}
+        for key, m in acc.items():
+            slots = int(m["slots"])
+            obs = int(m["obs"])
+            spend = round(m["spend"], 2)
+            views = round(m["views"], 1)
+            formatted_stages[key] = {
+                "avg_candidate_pool_size": round(m["pool_sum"] / max(len(cutoff_dates_utc), 1), 1),
+                "total_selected_slots": slots,
+                "avg_fee_inr": round(spend / max(slots, 1), 0),
+                "total_observed_posts": obs,
+                "observation_coverage": round(obs / max(slots, 1), 4),
+                "total_simulated_spend_inr": spend,
+                "total_realized_gross_views": views,
+                "realized_views_per_1000_inr": round(views / (spend / 1000.0), 1) if spend > 0 else 0.0,
+            }
+        stages_by_budget.append({"budget_inr": budget, "stages": formatted_stages})
+    return stages_by_budget
+
