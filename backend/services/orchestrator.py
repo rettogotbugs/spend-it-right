@@ -72,6 +72,7 @@ class CampaignOrchestrator:
         self.brief_parser = BriefParser(settings=settings)
         self._creators_cache: dict[tuple[Any, ...], CreatorsResponse] = {}
         self._history_cache: dict[tuple[str, int], tuple[pd.DataFrame, dict[int, str], pd.Timestamp]] = {}
+        self._active_features_cache: dict[tuple[str, int, int, int], list[dict[str, Any]]] = {}
         self._rejected_lookup_by_campaign: dict[str, dict[str, RejectedCreatorSummary]] = {}
         self.creators_cache_hits: int = 0
         self.creators_cache_misses: int = 0
@@ -96,14 +97,45 @@ class CampaignOrchestrator:
 
         hist_df, cat_names, _ = load_serving_history_and_categories(processed_dir)
         if "observed_at" in hist_df.columns:
-            latest_cutoff = compute_effective_observation_time(hist_df["observed_at"]).max()
+            hist_df["effective_observed_at"] = compute_effective_observation_time(
+                hist_df["observed_at"]
+            )
+            hist_df["_pub_ts"] = pd.to_datetime(hist_df["published_at"], utc=True)
+            latest_cutoff = hist_df["effective_observed_at"].max()
         else:
             latest_cutoff = pd.to_datetime(hist_df["target_observed_at"], utc=True).max()
 
         self._history_cache.clear()
+        self._active_features_cache.clear()
         val = (hist_df, cat_names, latest_cutoff)
         self._history_cache[cache_key] = val
         return val
+
+    def _get_active_features_cached(
+        self,
+        processed_dir: Path,
+        lookback_days: int,
+        min_prior_posts: int,
+    ) -> tuple[list[dict[str, Any]], pd.Timestamp]:
+        hist_df, cat_names, latest_cutoff = self._get_serving_history(processed_dir)
+        hist_path = processed_dir / "creator_history_snapshots.csv.gz"
+        post_path = processed_dir / "post_training_data.csv"
+        target_path = hist_path if hist_path.exists() else post_path
+        mtime = target_path.stat().st_mtime_ns if target_path.exists() else 0
+        fkey = (str(target_path.resolve()), mtime, lookback_days, min_prior_posts)
+        cached = self._active_features_cache.get(fkey)
+        if cached is not None:
+            return cached, latest_cutoff
+
+        rows = build_as_of_creator_features(
+            hist_df,
+            as_of_ts=latest_cutoff,
+            lookback_days=lookback_days,
+            min_prior_posts=min_prior_posts,
+            category_names=cat_names,
+        )
+        self._active_features_cache[fkey] = rows
+        return rows, latest_cutoff
 
     def _current_cache_version_key(
         self, catalog_path: Path, post_path: Path
@@ -250,8 +282,11 @@ class CampaignOrchestrator:
         active_planning_by_id: dict[str, dict[str, Any]] = {}
         if post_path.exists():
             hist_df, cat_names, latest_cutoff = self._get_serving_history(post_path.parent)
+            wanted_ids = set(catalog_df["creator_id"].astype(str))
+            hist_subset = hist_df.loc[hist_df["creator_id"].astype(str).isin(wanted_ids)]
+
             active_rows = build_as_of_creator_features(
-                hist_df,
+                hist_subset,
                 as_of_ts=latest_cutoff,
                 lookback_days=240,
                 min_prior_posts=2,
@@ -260,15 +295,13 @@ class CampaignOrchestrator:
             active_planning_by_id = {str(r["creator_id"]): r for r in active_rows}
 
             if self.predictor.is_ready():
-                as_of_rows = build_as_of_creator_features(
-                    hist_df,
+                filtered_rows = build_as_of_creator_features(
+                    hist_subset,
                     as_of_ts=latest_cutoff,
                     lookback_days=365,
                     min_prior_posts=1,
                     category_names=cat_names,
                 )
-                wanted_ids = set(catalog_df["creator_id"].astype(str))
-                filtered_rows = [r for r in as_of_rows if r["creator_id"] in wanted_ids]
                 if filtered_rows:
                     preds = self.predictor.predict(filtered_rows)
                     for p in preds:
@@ -417,14 +450,10 @@ class CampaignOrchestrator:
 
         budget_inr = float(parsed_brief.budget_inr)
         processed_dir = self.settings.data_dir / "processed"
-        hist_df, cat_names, latest_cutoff = self._get_serving_history(processed_dir)
-
-        cand_rows = build_as_of_creator_features(
-            hist_df,
-            as_of_ts=latest_cutoff,
+        cand_rows, latest_cutoff = self._get_active_features_cached(
+            processed_dir=processed_dir,
             lookback_days=240,
             min_prior_posts=2,
-            category_names=cat_names,
         )
         if not cand_rows:
             raise InfeasibleBudgetError("No eligible historical creators found in processed cohort.")

@@ -119,15 +119,27 @@ def build_as_of_creator_features(
     )
 
     if is_snapshot_schema:
-        eff_obs = compute_effective_observation_time(history_df["observed_at"])
-        pub_ts = pd.to_datetime(history_df["published_at"], utc=True)
+        eff_obs = (
+            history_df["effective_observed_at"]
+            if "effective_observed_at" in history_df.columns
+            and isinstance(history_df["effective_observed_at"].dtype, pd.DatetimeTZDtype)
+            else compute_effective_observation_time(history_df["observed_at"])
+        )
+        pub_ts = (
+            history_df["_pub_ts"]
+            if "_pub_ts" in history_df.columns
+            and isinstance(history_df["_pub_ts"].dtype, pd.DatetimeTZDtype)
+            else pd.to_datetime(history_df["published_at"], utc=True)
+        )
         mask = (eff_obs <= as_of_ts).to_numpy()
         causal = history_df.loc[mask].copy()
         if causal.empty:
             return []
 
-        causal["_pub_ts"] = pub_ts.to_numpy()[mask]
-        causal["effective_observed_at"] = eff_obs.to_numpy()[mask]
+        if "_pub_ts" not in causal.columns:
+            causal["_pub_ts"] = pub_ts.to_numpy()[mask]
+        if "effective_observed_at" not in causal.columns:
+            causal["effective_observed_at"] = eff_obs.to_numpy()[mask]
         recent_cutoff = as_of_ts - pd.Timedelta(days=lookback_days)
         cat_lookup = category_names or {}
 
