@@ -176,14 +176,14 @@ export const CampaignHome: React.FC<CampaignHomeProps> = ({
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-xs">
-                <span className="font-mono text-[11px] text-[#5A6573]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-2.5 text-xs">
+                <span className="break-all font-mono text-[11px] text-[#5A6573]">
                   {report?.model_version ?? "strict_prepub_v2"}
                 </span>
                 <button
                   type="button"
                   onClick={onNavigateEvidence}
-                  className="font-medium text-[#19212B] underline-offset-2 hover:underline"
+                  className="shrink-0 font-medium text-[#19212B] underline-offset-2 hover:underline"
                 >
                   Inspect Model Evidence →
                 </button>
