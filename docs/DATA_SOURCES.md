@@ -56,3 +56,9 @@ uv run python -m ml.data_pipeline
 - We investigated `blast-cu/tubecensus` (`v1.0.2`, MIT code license; HuggingFace `ceggleston/tubecensus` `CC-BY-4.0`, `16.44 GiB` cache) to check Wayback Machine historical subscriber coverage across our `4,521` `UC...` channels prior to each backtest cutoff.
 - A 12-creator empirical Wayback probe (`2022-01` to `2024-02-05`) yielded `4/12` recent (`2023+`) CDX captures, repeated Archive.org timeouts/refusals, and **`0/12`** parseable historical subscriber counts (archived 2023 channel pages returned non-hydrated HTML lacking `ytInitialData`).
 - Consequently, `subscriber_baseline_available` remains `false`; our backtest uses the explicitly labelled **`Top Historical Reach (Proxy)`** instead of fabricating or scraping post-cutoff follower counts. See [TUBECENSUS_RESEARCH.md](TUBECENSUS_RESEARCH.md).
+
+## 6. Compact Production History Artifact (`creator_history_snapshots.csv.gz`)
+- **Provenance**: Generated deterministically by `uv run python -m ml.data_pipeline` from the deduplicated `<= 2024-04-15` cohort (`248,111` rows, `78,847` unique videos, `4,521` anonymized `CR-xxx` creators), alongside `category_names.json` (`692 B`).
+- **Size & Runtime Footprint**: `5.3 MB` gzip-compressed CSV on disk (1.3% of the `409 MB` raw Kaggle CSV); loads into memory in ~`115 ms` (`~220 MB` peak RSS, fitting comfortably inside Render Free's `512 MB` container).
+- **Schema (11 Non-PII Columns)**: `video_id`, `creator_id`, `published_at`, `observed_at`, `category_id`, `view_count`, `likes`, `comment_count`, `title_len`, `tag_count`, `has_description`. Raw titles, descriptions, tags, thumbnails, channel IDs, and channel titles are completely omitted.
+- **Point-in-Time Guarantee**: At forecast time `as_of_ts`, `compute_effective_observation_time(observed_at)` clamps midnight-stamped dates (`00:00:00Z`) to `23:59:59Z` and strictly excludes any snapshot with `effective_observed_at > as_of_ts`.

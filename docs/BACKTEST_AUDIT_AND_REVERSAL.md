@@ -1,0 +1,28 @@
+# Backtest Audit, Performance Reversal & Controlled Experiments (Milestone 4)
+
+## 1. Independent Backtest Methodology Audit
+- **Candidate Eligibility & Symmetry**: At each of the 6 disjoint `NON_OVERLAPPING_CUTOFFS_UTC` windows (`2023-06-25` to `2024-02-05`, 45-day duration), both `Production Knapsack` and `Top Historical Reach (Proxy)` receive the exact same strict `<= t_cut` candidate universe (`1,618–1,638` creators/cutoff, `lookback=180d`, `min_prior_posts=3`), identical simulated INR pricing (`sim_cpm_inr_v1.0.0`), and identical `50%` single-creator budget caps.
+- **Window Partition & End-of-Cohort Buffer**: `repeated_observed_videos == 0` across all 6 primary windows. The final evaluation window closes `2024-03-21 UTC`, leaving a `25.0`-day observation buffer before `2024-04-15 UTC` (`> 9.0d` target window).
+- **Censoring & Trending-Cohort Bias (Crucial Disclosure)**: The target dataset (`post_training_data.csv`, `8,043` videos) records only uploads that remained on YouTube India Trending into days `5.0–9.0`. While unobserved creators are never given synthetic `0`-view rows, the aggregate `realized_views_per_1000_inr` metric divides realized observed-post views by **total simulated cohort spend**—implicitly assigning `0` trending-list views to non-trending uploads while keeping `100%` of their fees in the denominator. Conversely, conditional `views / observed_spend` ignores unobserved slots and overstates unconditional returns.
+
+## 2. Quantitative Root Cause of the Reversal (`Old` vs. `Canonical Full Cohort`)
+Replacing the `5–9d`-only serving source (`253.3` creators/cutoff, `26.6%–36.3%` 45d re-trending rate) with canonical `creator_history_snapshots.csv.gz` (`1,629.2` creators/cutoff) reversed `₹10L` from `+24.96%` (`87,006.0` vs. `69,625.8` V/₹1K) to `-48.74%` (`31,282.6` vs. `61,030.8` V/₹1K) via three compounding mechanisms:
+
+1. **Candidate Pool Expansion (`253.3 -> 1,629.2` creators/cutoff)**: Canonical snapshots admit ~`1,375` creators/cutoff whose prior hits lasted `< 5` days on Trending; their 45-day future `5–9d` re-charting probability (`2.5%–3.7%`) is **~10x lower** than repeat `5–9d` regulars.
+2. **Fee Contraction + Conditional Mean-Regression Arbitrage**: Removing survivor inflation lowered shared creators' median simulated fee by `37.9%` (`0.621x`), whereas conditional `5–9d` CatBoost `P50` shrank only `13.3%` (`0.867x`). For `₹30–40K` candidates (`N=4,715` creator-cutoffs), simulated fees assume ~`250K` baseline views (`med ROI_proxy = 50.0`) while CatBoost predicts conditional `5–9d` upside (~`1.9M`), yielding `Pred V/₹1K = 134K–146K` despite a `1.8%` 45d observation rate (`690.3` unconditional EV/₹1K vs. `20,990.0` at the `₹450K` fee cap where `obs_rate = 26.3%`).
+3. **Knapsack Slot Fragmentation vs. Top-Reach Concentration**: `Production Knapsack` shifts from `33` higher-tier slots (`₹1,80,697` avg fee, `24.2%` obs) -> `75` shared canonical slots (`₹79,840`, `25.3%` obs, `47,642.3` V/₹1K) -> `107` low-fee slots (`₹56,065`, `13.1%` obs, `HHI = 0.096`, `31,282.6` V/₹1K). Meanwhile `Top Historical Reach (Proxy)` picks `18` high-reach slots (`₹3,31,667` avg fee, `27.8%` obs, `HHI = 0.418`).
+
+## 3. Optimizer Quality & Controlled Experimental Findings
+Across all `723` observed post-cutoff videos (`N=9,775` total slots):
+- **CatBoost Ranking Outperforms Raw History**: On observed outcomes, `Spearman(P50, Actual Views) = 0.7557` vs. `0.6238` for `prev_all_median_views`.
+- **Where Value Density Fails**: `Spearman(ROI_proxy, Observed_Bool) = -0.0529` because `ROI_proxy` divides conditional `P50` by uncalibrated simulated small-creator fees without weighting trending probability. On observed-only spend (`Cond Obs V/₹1K`), `Production Knapsack` delivers **`218,723.2` (₹10L)** and **`222,005.4` (₹6L)** vs. Proxy's `161,935.1` and `132,158.9`.
+- **Controlled Variants (Identical Pools, Budgets & 6 Disjoint Cutoffs)**:
+  - `Greedy Risk-Adjusted Value (P10-weighted + Agents)`: **`86,664.5` V/₹1K (`+42.0%` vs Proxy)** at `₹10L` (`11/23 = 47.8%` obs, `HHI = 0.374`) and `53,274.9` (`+9.6%` vs Proxy) at `₹6L`.
+  - `Greedy Predicted Median Reach (Top P50)`: `79,733.8` (`+30.6%`) at `₹10L` (`40.9%` obs) and **`61,532.2` (`+26.6%`)** at `₹6L` (`52.9%` obs).
+  - `Uncertainty-Discounted Knapsack`: Nearly doubles coverage & unconditional V/₹1K over `Production Knapsack` (`25.7%` cov / `56,199.2` V/₹1K at `₹10L`, `+79.6%`; `22.4%` cov / `49,212.8` V/₹1K at `₹6L`, `+101.9%`, beating Proxy `+1.2%` while preserving diversification at `HHI = 0.162`).
+  - **Policy Decision**: Production `allocator.py` / `scoring.py` weights are intentionally kept **unchanged** because changing production heuristics solely to match trending-list censoring (without commercial rate cards or non-trending organic views) would overfit an incomplete observation proxy.
+
+## 4. Deployment Packaging Audit
+- `backend/data/processed/creator_history_snapshots.csv.gz` (`5.3 MB`) and `category_names.json` (`692 B`) are tracked in Git (`git ls-files`) without unignoring `backend/data/raw/` (`409 MB`) or `backend/data/internal/`.
+- Added `backend/.dockerignore` excluding `.venv/`, `data/raw/`, `data/internal/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, and `.env*` while explicitly keeping `creator_history_snapshots.csv.gz` and `artifacts/`.
+- Verified relative-path runtime (`DATA_DIR=data`, `MODEL_ARTIFACTS_DIR=artifacts`, `REPORTS_DIR=artifacts` from `backend/`) cleanly loads `creator_history_snapshots.csv.gz` through `_history_cache` (`MISS` -> `HIT`) with zero `/Users/` dependencies. Local Docker CLI is absent on this host (`docker not found`), so container image building must run in CI/Render.

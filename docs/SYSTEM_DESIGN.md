@@ -14,8 +14,10 @@
 
 ## 2. Specialist Agents
 - **Trend Scout** (`backend/agents/trend_scout.py`): Evaluates topic and category momentum strictly from pre-cutoff historical posts.
-- **Influencer Intel** (`backend/agents/influencer_intel.py`): Runs the trained CatBoost quantile models (`q15`, `q50`, `q85`) and historical consistency diagnostics.
+- **Influencer Intel** (`backend/agents/influencer_intel.py`): Runs the trained CatBoost quantile models (`P10`, `P50`, `P90` + validation CQR) and historical consistency diagnostics.
 - **Campaign Auditor** (`backend/agents/campaign_auditor.py`): Audits portfolio concentration, prediction interval spread, suspicious engagement ratios (explicitly without claiming manipulation), and budget constraints.
+- **Train/Serving Parity Contract** (`backend/ml/feature_engineering.py` & `creator_history_snapshots.csv.gz`): Both offline training (`build_historical_features`) and live serving/backtesting (`build_as_of_creator_features`) call `compute_creator_features_from_prior_snapshots` over the anonymized `5.3 MB` (`248,111`-row) snapshot cohort with strict `effective_observed_at <= as_of_ts` filtering, achieving zero train-serving skew without shipping the `409 MB` raw Kaggle CSV.
+- **Deterministic Knapsack Allocator** (`backend/optimizer/allocator.py`) & **Orchestrator** (`backend/services/orchestrator.py`): Enforces conservative ceiling-based INR fee discretization plus a post-allocation budget integrity guard, while maintaining an internal complete rejected-candidate index so Decision Copilot explanations cover all rejected creators beyond the top-30 API list.
 
 Each agent outputs structured JSON (`AgentReport`) containing `summary`, `findings`, `evidence`, `confidence`, and `limitations`.
 

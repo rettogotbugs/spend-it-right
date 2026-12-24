@@ -8,7 +8,7 @@ All three agents execute independently on real pre-cutoff inputs and produce str
 - **Decision Impact**: Feeds `trend_score` into `score_creator_candidate` (`trend_multiplier` $\in [0.85, 1.15]$).
 
 ## 2. Influencer Intel ([influencer_intel.py](file:///Users/anshunavbora/Documents/Anshunav%20-%20Code/Spend%20It%20Right/backend/agents/influencer_intel.py))
-- **Inputs**: Causal pre-publication creator features + trained `QuantilePredictor` (`model_p10.cbm`, `model_p50.cbm`, `model_p90.cbm`, CQR `q_hat_log=0.243918`).
+- **Inputs**: Causal pre-publication creator features + trained `QuantilePredictor` (`catboost_strict_prepublication_v2`: `model_p10.cbm`, `model_p50.cbm`, `model_p90.cbm`, CQR `q_hat_log=0.230298`).
 - **Outputs**: Calibrated `predicted_views_low`, `predicted_views_median`, `predicted_views_high`, `historical_baseline`, `prior_post_count`, `target_definition`, `model_version`, deterministic `prediction_evidence`, and `uncertainty_notes`. Rejects `<1` prior post cold-start rows and raises `ModelNotReadyError` if artifacts are missing.
 - **Decision Impact**: Supplies `predicted_views_low` and `predicted_views_median` used to compute `risk_adjusted_views`.
 
