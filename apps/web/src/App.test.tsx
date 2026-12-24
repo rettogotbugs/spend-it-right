@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { API_TIMEOUTS_MS, ApiClientError, createCampaignPlan, isTransientConnectionError } from "./api";
 import { formatInr } from "./formatters";
 import type {
   CampaignPlanResponse,
@@ -440,5 +441,152 @@ describe("SPEND IT RIGHT Frontend", () => {
       await screen.findByText(/The underlying dataset contains trending videos rather than every published video/i)
     ).toBeInTheDocument();
     expect(screen.getAllByText(/Top Historical Reach \(Proxy\)/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("classifies transient Render gateway errors separately from application 503 MODEL_NOT_READY", () => {
+    expect(isTransientConnectionError(new ApiClientError("net", 0, "NETWORK_ERROR"))).toBe(true);
+    expect(isTransientConnectionError(new ApiClientError("timeout", 408, "TIMEOUT"))).toBe(true);
+    expect(isTransientConnectionError(new ApiClientError("bad gw", 502, "HTTP_ERROR"))).toBe(true);
+    expect(isTransientConnectionError(new ApiClientError("render waking", 503, "HTTP_ERROR"))).toBe(true);
+    expect(
+      isTransientConnectionError(new ApiClientError("not trained", 503, "MODEL_NOT_READY"))
+    ).toBe(false);
+    expect(
+      isTransientConnectionError(new ApiClientError("bad budget", 422, "INFEASIBLE_BUDGET"))
+    ).toBe(false);
+    expect(API_TIMEOUTS_MS.coldStart).toBeGreaterThanOrEqual(90_000);
+  });
+
+  it("shows Waking up state during transient cold-start failures and recovers to Online", async () => {
+    let healthCalls = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/health")) {
+        healthCalls += 1;
+        if (healthCalls === 1) {
+          return new Response("Service waking up", { status: 503 });
+        }
+        return new Response(JSON.stringify(MOCK_HEALTH), { status: 200 });
+      }
+      if (url.endsWith("/api/model/report")) {
+        return new Response(JSON.stringify(MOCK_REPORT), { status: 200 });
+      }
+      if (url.includes("/api/creators")) {
+        return new Response(JSON.stringify(MOCK_CREATORS), { status: 200 });
+      }
+      return new Response("Not Found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App wakeBaseDelayMs={10} slowNoticeDelayMs={5} wakeMaxTotalMs={5_000} />);
+
+    expect(await screen.findByText(/Waking up Spend It Right\.\.\./i)).toBeInTheDocument();
+    expect(screen.getByTestId("backend-status-label")).toHaveTextContent("Waking up");
+
+    expect(await screen.findByText(/CatBoost Quantile Models & Historical Cohort Ready/i)).toBeInTheDocument();
+    expect(screen.getByTestId("backend-status-label")).toHaveTextContent("Online");
+    expect(healthCalls).toBe(2);
+  });
+
+  it("transitions to Connection unavailable when retries fail, preserves brief, and recovers on Retry", async () => {
+    let allowHealth = false;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/health")) {
+        if (!allowHealth) {
+          throw new TypeError("Failed to fetch");
+        }
+        return new Response(JSON.stringify(MOCK_HEALTH), { status: 200 });
+      }
+      if (url.endsWith("/api/model/report")) {
+        return new Response(JSON.stringify(MOCK_REPORT), { status: 200 });
+      }
+      if (url.includes("/api/creators")) {
+        return new Response(JSON.stringify(MOCK_CREATORS), { status: 200 });
+      }
+      return new Response("Not Found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <App
+        wakeBaseDelayMs={5}
+        slowNoticeDelayMs={2}
+        wakeMaxAttempts={2}
+        wakeMaxTotalMs={2_000}
+      />
+    );
+
+    const briefBox = screen.getByLabelText(/Campaign Brief/i) as HTMLTextAreaElement;
+    fireEvent.change(briefBox, {
+      target: { value: "Launching an Ayurvedic skincare range across tier-1 Indian cities." },
+    });
+    const budgetBox = screen.getByLabelText(/Campaign Budget \(INR\)/i) as HTMLInputElement;
+    fireEvent.change(budgetBox, { target: { value: "850000" } });
+
+    await waitFor(() =>
+      expect(screen.getByTestId("backend-status-label")).toHaveTextContent(
+        "Connection unavailable"
+      )
+    );
+    expect(screen.getByRole("button", { name: /Retry Connection/i })).toBeInTheDocument();
+    expect(briefBox.value).toContain("Ayurvedic skincare range");
+    expect(budgetBox.value).toBe("850000");
+
+    allowHealth = true;
+    fireEvent.click(screen.getByRole("button", { name: /Retry Connection/i }));
+
+    expect(await screen.findByText(/CatBoost Quantile Models & Historical Cohort Ready/i)).toBeInTheDocument();
+    expect(screen.getByTestId("backend-status-label")).toHaveTextContent("Online");
+    expect(briefBox.value).toContain("Ayurvedic skincare range");
+    expect(budgetBox.value).toBe("850000");
+  });
+
+  it("never blindly retries non-idempotent POST plan requests and uses 90s cold-start timeout", async () => {
+    let planCalls = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/health")) {
+        return new Response(JSON.stringify(MOCK_HEALTH), { status: 200 });
+      }
+      if (url.endsWith("/api/model/report")) {
+        return new Response(JSON.stringify(MOCK_REPORT), { status: 200 });
+      }
+      if (url.includes("/api/creators")) {
+        return new Response(JSON.stringify(MOCK_CREATORS), { status: 200 });
+      }
+      if (url.endsWith("/api/campaign/plan")) {
+        planCalls += 1;
+        return new Response("Bad Gateway", { status: 502 });
+      }
+      return new Response("Not Found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // Direct API test confirms coldStart timeout is 90s and POST runs once without blind retry
+    const timeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    await expect(
+      createCampaignPlan(
+        { brief: "Launch test campaign in India with ₹10 lakh budget.", budget_inr: 1_000_000 },
+        { coldStart: true }
+      )
+    ).rejects.toThrow(/502/);
+    expect(planCalls).toBe(1);
+    expect(timeoutSpy).toHaveBeenCalledWith(expect.any(Function), API_TIMEOUTS_MS.coldStart);
+    timeoutSpy.mockRestore();
+
+    planCalls = 0;
+    render(<App wakeBaseDelayMs={5} slowNoticeDelayMs={5} />);
+    await screen.findByText(/CatBoost Quantile Models & Historical Cohort Ready/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /Skincare launch/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Generate Campaign Plan/i }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/brief and budget are preserved/i);
+    expect(planCalls).toBe(1);
+    expect((screen.getByLabelText(/Campaign Brief/i) as HTMLTextAreaElement).value).toContain(
+      "affordable sunscreen"
+    );
   });
 });

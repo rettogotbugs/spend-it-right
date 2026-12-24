@@ -28,6 +28,18 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
   onRefresh,
 }) => {
   if (!report || !report.available) {
+    if (loading && !report) {
+      return (
+        <div className="mx-auto max-w-5xl space-y-6 py-8">
+          <div className="flex items-center justify-between border-b border-[#DFD9CC] pb-4">
+            <h1 className="font-editorial text-3xl text-[#1C1F23]">Model Evidence</h1>
+          </div>
+          <div className="rounded-lg border border-[#DFD9CC] bg-white p-6 text-sm text-[#586069]">
+            Loading trained CatBoost evaluation artifacts from backend...
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-5xl space-y-6 py-8">
         <div className="flex items-center justify-between border-b border-[#DFD9CC] pb-4">

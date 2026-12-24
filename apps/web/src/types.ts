@@ -1,3 +1,5 @@
+export type BackendConnectionState = "ONLINE" | "WAKING_UP" | "OFFLINE";
+
 export interface HealthResponse {
   status: "ok" | "degraded";
   service: string;

@@ -10,8 +10,10 @@ interface CampaignWorkspaceProps {
   plan: CampaignPlanResponse | null;
   loading: boolean;
   error: string | null;
+  canRetry?: boolean;
+  onRetryConnection?: () => void;
   revisionHistory: SessionRevisionEntry[];
-  onRevisePlan: (instruction: string) => Promise<void>;
+  onRevisePlan: (instruction: string) => Promise<boolean>;
   onNavigateHome: () => void;
 }
 
@@ -19,6 +21,8 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
   plan,
   loading,
   error,
+  canRetry = false,
+  onRetryConnection,
   revisionHistory,
   onRevisePlan,
   onNavigateHome,
@@ -348,6 +352,8 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
       <DecisionCopilot
         loading={loading}
         error={error}
+        canRetry={canRetry}
+        onRetryConnection={onRetryConnection}
         revisionHistory={revisionHistory}
         sampleCreatorIds={plan.selected_creators.map((c) => c.creator_id)}
         onRevise={onRevisePlan}

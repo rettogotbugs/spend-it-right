@@ -6,14 +6,18 @@ import type { SessionRevisionEntry } from "../types";
 interface DecisionCopilotProps {
   loading: boolean;
   error: string | null;
+  canRetry?: boolean;
+  onRetryConnection?: () => void;
   revisionHistory: SessionRevisionEntry[];
   sampleCreatorIds: string[];
-  onRevise: (instruction: string) => Promise<void>;
+  onRevise: (instruction: string) => Promise<boolean>;
 }
 
 export const DecisionCopilot: React.FC<DecisionCopilotProps> = ({
   loading,
   error,
+  canRetry = false,
+  onRetryConnection,
   revisionHistory,
   sampleCreatorIds,
   onRevise,
@@ -35,8 +39,10 @@ export const DecisionCopilot: React.FC<DecisionCopilotProps> = ({
     e.preventDefault();
     if (loading || instruction.trim().length < 3) return;
     const text = instruction.trim();
-    await onRevise(text);
-    setInstruction("");
+    const ok = await onRevise(text);
+    if (ok) {
+      setInstruction("");
+    }
   };
 
   return (
@@ -98,9 +104,18 @@ export const DecisionCopilot: React.FC<DecisionCopilotProps> = ({
         {error && (
           <div
             role="alert"
-            className="mt-3 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800"
+            className="mt-3 flex flex-col justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800 sm:flex-row sm:items-center"
           >
-            {error}
+            <span>{error}</span>
+            {canRetry && onRetryConnection && (
+              <button
+                type="button"
+                onClick={onRetryConnection}
+                className="shrink-0 self-start rounded border border-red-300 bg-white px-2.5 py-1 text-[11px] font-medium text-red-900 hover:bg-red-100/60 sm:self-auto"
+              >
+                Retry Connection
+              </button>
+            )}
           </div>
         )}
       </form>

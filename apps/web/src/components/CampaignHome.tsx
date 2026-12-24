@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { formatInr } from "../formatters";
-import type { HealthResponse } from "../types";
+import type { BackendConnectionState, HealthResponse } from "../types";
 
 interface CampaignHomeProps {
   health: HealthResponse | null;
+  connectionState: BackendConnectionState;
   loading: boolean;
   error: string | null;
+  canRetry?: boolean;
+  onRetryConnection?: () => void;
   onSubmitBrief: (payload: {
     brief: string;
     budget_inr?: number;
@@ -58,8 +61,11 @@ const CAMPAIGN_PRESETS: {
 
 export const CampaignHome: React.FC<CampaignHomeProps> = ({
   health,
+  connectionState,
   loading,
   error,
+  canRetry = false,
+  onRetryConnection,
   onSubmitBrief,
   onNavigateEvidence,
 }) => {
@@ -108,7 +114,7 @@ export const CampaignHome: React.FC<CampaignHomeProps> = ({
         </p>
       </div>
 
-      {health && (
+      {health && connectionState === "ONLINE" && (
         <div
           className={`mb-6 flex flex-col justify-between gap-3 rounded-lg border px-4 py-3 text-sm sm:flex-row sm:items-center ${
             health.dataset_ready && health.model_ready
@@ -230,9 +236,18 @@ export const CampaignHome: React.FC<CampaignHomeProps> = ({
         {(validationError || error) && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+            className="mt-4 flex flex-col justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 sm:flex-row sm:items-center"
           >
-            {validationError ?? error}
+            <span>{validationError ?? error}</span>
+            {!validationError && canRetry && onRetryConnection && (
+              <button
+                type="button"
+                onClick={onRetryConnection}
+                className="shrink-0 self-start rounded border border-red-300 bg-white px-2.5 py-1 text-[11px] font-medium text-red-900 hover:bg-red-100/60 sm:self-auto"
+              >
+                Retry Connection
+              </button>
+            )}
           </div>
         )}
       </form>
