@@ -41,171 +41,190 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
     : [];
 
   return (
-    <aside
-      aria-label={`Creator details for ${creator.creator_id}`}
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-[#DFD9CC] bg-white shadow-xl"
-    >
-      <div className="flex items-start justify-between border-b border-[#DFD9CC] bg-[#FAF9F5] px-5 py-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
-            Creator Evidence Dossier
-          </p>
-          <h3 className="mt-1 text-lg font-semibold text-[#1C1F23]">
-            {creator.anonymized_handle} ({creator.creator_id})
-          </h3>
-          <p className="text-xs text-[#586069]">{creator.primary_category}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close creator details"
-          className="rounded-md p-1.5 text-[#586069] hover:bg-[#EDE9DF] hover:text-[#1C1F23]"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      <div className="flex-1 space-y-5 overflow-y-auto p-5 text-sm">
-        <div className="grid grid-cols-2 gap-3 rounded-md border border-[#EDE9DF] bg-[#FAF9F5] p-3.5">
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#19212B]/30">
+      <aside
+        aria-label={`Creator details for ${creator.creator_id}`}
+        className="flex h-full w-full max-w-md flex-col border-l border-[#E7EBF0] bg-white shadow-2xl"
+      >
+        {/* Dark Dossier Header */}
+        <div className="flex items-start justify-between bg-[#202321] px-6 py-5 text-white">
           <div>
-            <p className="text-[11px] text-[#586069]">Simulated Fee (INR)</p>
-            <p className="mt-0.5 font-semibold text-[#1C1F23] tabular-nums">
-              {formatInr(creator.estimated_fee_inr)}
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6CA9DB]">
+              Creator Evidence Dossier
             </p>
-            <p className="text-[10px] text-[#788089]">SIMULATED ASSUMPTION</p>
+            <h3 className="mt-1 text-lg font-semibold">
+              {creator.anonymized_handle}{" "}
+              <span className="font-mono text-sm text-[#98A29E]">({creator.creator_id})</span>
+            </h3>
+            <p className="mt-0.5 text-xs text-[#98A29E]">{creator.primary_category}</p>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close creator details"
+            className="rounded-lg p-1.5 text-[#98A29E] hover:bg-[#2F3532] hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-5 overflow-y-auto p-6 text-sm">
+          {/* Simulated Pricing & Evidence Depth */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-[#E8DCBA] bg-[#F5EFD9]/65 p-3.5">
+              <p className="text-[11px] text-[#6E4D16]">Simulated Fee (INR)</p>
+              <p className="mt-0.5 text-base font-semibold text-[#19212B] tabular-nums">
+                {formatInr(creator.estimated_fee_inr)}
+              </p>
+              <p className="text-[10px] font-medium text-[#8C611A]">SIMULATED ASSUMPTION</p>
+            </div>
+            <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-3.5">
+              <p className="text-[11px] text-[#5A6573]">Prior Observed Posts</p>
+              <p className="mt-0.5 text-base font-semibold text-[#19212B] tabular-nums">
+                {creator.evidence_count}
+              </p>
+              <p className="text-[10px] font-medium capitalize text-[#25866B]">
+                Status: {creator.eligibility_status}
+              </p>
+            </div>
+          </div>
+
+          {/* Prediction Range */}
           <div>
-            <p className="text-[11px] text-[#586069]">Prior Observed Posts</p>
-            <p className="mt-0.5 font-semibold text-[#1C1F23] tabular-nums">
-              {creator.evidence_count}
-            </p>
-            <p className="text-[10px] text-[#788089]">Status: {creator.eligibility_status}</p>
-          </div>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#586069]">
-            Individual Prediction Range (Near-7d Organic Views)
-          </h4>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded border border-[#EDE9DF] p-2">
-              <p className="text-[10px] text-[#788089]">Lower (CQR P10)</p>
-              <p className="mt-0.5 text-xs font-semibold tabular-nums">
-                {formatViews(creator.predicted_views_low)}
-              </p>
-            </div>
-            <div className="rounded border border-[#1A6B68]/40 bg-[#E8F1F0]/50 p-2">
-              <p className="text-[10px] text-[#1A6B68]">Median (P50)</p>
-              <p className="mt-0.5 text-xs font-semibold text-[#1A6B68] tabular-nums">
-                {formatViews(creator.predicted_views_median)}
-              </p>
-            </div>
-            <div className="rounded border border-[#EDE9DF] p-2">
-              <p className="text-[10px] text-[#788089]">Upper (CQR P90)</p>
-              <p className="mt-0.5 text-xs font-semibold tabular-nums">
-                {formatViews(creator.predicted_views_high)}
-              </p>
-            </div>
-          </div>
-          <p className="mt-2 text-xs text-[#586069] tabular-nums">
-            Historical baseline:{" "}
-            {creator.historical_baseline_views !== null
-              ? `${formatViews(creator.historical_baseline_views)} views`
-              : "Unavailable"}
-          </p>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#586069]">
-            Reason for Selection &amp; Suitability
-          </h4>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#1C1F23]">{creator.selection_reason}</p>
-          <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs tabular-nums">
-            <div className="rounded bg-[#FAF9F5] px-2.5 py-1.5">
-              <span className="text-[#788089]">Fit:</span>{" "}
-              <strong>{(creator.campaign_fit_score * 100).toFixed(0)}%</strong>
-            </div>
-            <div className="rounded bg-[#FAF9F5] px-2.5 py-1.5">
-              <span className="text-[#788089]">Trend:</span>{" "}
-              <strong>{(creator.trend_score * 100).toFixed(0)}%</strong>
-            </div>
-            <div className="rounded bg-[#FAF9F5] px-2.5 py-1.5">
-              <span className="text-[#788089]">Reliability:</span>{" "}
-              <strong>{(creator.reliability_score * 100).toFixed(0)}%</strong>
-            </div>
-          </div>
-        </div>
-
-        {trendFinding && (
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#586069]">
-              Trend Scout Findings ({creator.primary_category})
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+              Prediction Interval (Near-7d Organic Views)
             </h4>
-            <p className="mt-1 text-xs text-[#586069]">
-              Momentum: <strong>{String(trendFinding.momentum_direction)}</strong> (
-              {Number(trendFinding.historical_growth_pct) >= 0 ? "+" : ""}
-              {String(trendFinding.historical_growth_pct)}% recent 4w vs. prior 8w across{" "}
-              {String(trendFinding.evidence_count)} observed weeks).
+            <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-2.5">
+                <p className="text-[10px] text-[#788391]">Lower (CQR P10)</p>
+                <p className="mt-0.5 text-xs font-semibold text-[#19212B] tabular-nums">
+                  {formatViews(creator.predicted_views_low)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#CBE0F7] bg-[#E3F0FC]/75 p-2.5">
+                <p className="text-[10px] font-medium text-[#1C588C]">Median (P50)</p>
+                <p className="mt-0.5 text-xs font-semibold text-[#19212B] tabular-nums">
+                  {formatViews(creator.predicted_views_median)}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-2.5">
+                <p className="text-[10px] text-[#788391]">Upper (CQR P90)</p>
+                <p className="mt-0.5 text-xs font-semibold text-[#19212B] tabular-nums">
+                  {formatViews(creator.predicted_views_high)}
+                </p>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-[#5A6573] tabular-nums">
+              Historical baseline:{" "}
+              <strong className="text-[#19212B]">
+                {creator.historical_baseline_views !== null
+                  ? `${formatViews(creator.historical_baseline_views)} views`
+                  : "Unavailable"}
+              </strong>
             </p>
           </div>
-        )}
 
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#586069]">
-            Influencer Intel &amp; Pricing Calculation
-          </h4>
-          {intelEvidence.length > 0 && (
-            <ul className="mt-1.5 space-y-1 text-xs text-[#1C1F23]">
-              {intelEvidence.map((line, i) => (
-                <li key={i}>• {line}</li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-2 text-xs leading-relaxed text-[#586069]">
-            {creator.price_calculation_explanation}
-          </p>
-        </div>
+          {/* Selection Rationale & Multipliers */}
+          <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+              Selection Rationale &amp; Scores
+            </h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#19212B]">
+              {creator.selection_reason}
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-xs tabular-nums">
+              <div className="rounded-lg bg-white px-2.5 py-1.5 border border-[#E7EBF0]">
+                <span className="text-[#788391]">Fit</span>{" "}
+                <strong className="block text-[#19212B]">
+                  {(creator.campaign_fit_score * 100).toFixed(0)}%
+                </strong>
+              </div>
+              <div className="rounded-lg bg-white px-2.5 py-1.5 border border-[#E7EBF0]">
+                <span className="text-[#788391]">Trend</span>{" "}
+                <strong className="block text-[#19212B]">
+                  {(creator.trend_score * 100).toFixed(0)}%
+                </strong>
+              </div>
+              <div className="rounded-lg bg-white px-2.5 py-1.5 border border-[#E7EBF0]">
+                <span className="text-[#788391]">Reliability</span>{" "}
+                <strong className="block text-[#19212B]">
+                  {(creator.reliability_score * 100).toFixed(0)}%
+                </strong>
+              </div>
+            </div>
+          </div>
 
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#586069]">
-            Campaign Auditor Findings
-          </h4>
-          {auditFlags.length > 0 && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {auditFlags.map((flag) => (
-                <span
-                  key={flag}
-                  className="rounded border border-[#DFD9CC] bg-[#FAF9F5] px-2 py-0.5 text-[11px] text-[#586069]"
-                >
-                  {flag}
-                </span>
-              ))}
+          {trendFinding && (
+            <div>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+                Trend Scout ({creator.primary_category})
+              </h4>
+              <p className="mt-1 text-xs text-[#5A6573]">
+                Momentum: <strong className="text-[#19212B]">{String(trendFinding.momentum_direction)}</strong> (
+                {Number(trendFinding.historical_growth_pct) >= 0 ? "+" : ""}
+                {String(trendFinding.historical_growth_pct)}% recent 4w vs. prior 8w across{" "}
+                {String(trendFinding.evidence_count)} observed weeks).
+              </p>
             </div>
           )}
-          {auditNotes.length > 0 ? (
-            <ul className="mt-1.5 space-y-1 text-xs text-[#586069]">
-              {auditNotes.map((note, i) => (
-                <li key={i}>• {note}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1 text-xs text-[#586069]">
-              Cleared standard historical audit with ordinary variance.
+
+          <div>
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+              Influencer Intel &amp; Simulated Pricing Basis
+            </h4>
+            {intelEvidence.length > 0 && (
+              <ul className="mt-1.5 space-y-1 text-xs text-[#19212B]">
+                {intelEvidence.map((line, i) => (
+                  <li key={i}>• {line}</li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 rounded-lg bg-[#F7F9FC] p-2.5 text-xs leading-relaxed text-[#5A6573]">
+              {creator.price_calculation_explanation}
             </p>
+          </div>
+
+          <div>
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+              Campaign Auditor Findings
+            </h4>
+            {auditFlags.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {auditFlags.map((flag) => (
+                  <span
+                    key={flag}
+                    className="rounded-md border border-[#E7EBF0] bg-[#F7F9FC] px-2 py-0.5 font-mono text-[10px] text-[#5A6573]"
+                  >
+                    {flag}
+                  </span>
+                ))}
+              </div>
+            )}
+            {auditNotes.length > 0 ? (
+              <ul className="mt-2 space-y-1 text-xs text-[#5A6573]">
+                {auditNotes.map((note, i) => (
+                  <li key={i}>• {note}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1.5 text-xs text-[#5A6573]">
+                Cleared standard historical audit with ordinary variance.
+              </p>
+            )}
+          </div>
+
+          {creator.limitations.length > 0 && (
+            <div className="rounded-xl border border-[#E8DCBA] bg-[#F5EFD9]/65 p-3.5 text-xs text-[#6E4D16]">
+              <p className="font-semibold text-[#19212B]">Evidence Limitations</p>
+              <ul className="mt-1 space-y-1">
+                {creator.limitations.map((lim, i) => (
+                  <li key={i}>• {lim}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
-
-        {creator.limitations.length > 0 && (
-          <div className="rounded-md border border-[#EAB308]/40 bg-[#FEF9C3]/50 p-3 text-xs text-[#854D0E]">
-            <p className="font-semibold">Evidence Limitations</p>
-            <ul className="mt-1 space-y-1">
-              {creator.limitations.map((lim, i) => (
-                <li key={i}>• {lim}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </aside>
+      </aside>
+    </div>
   );
 };

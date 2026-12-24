@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { formatPct, formatViews, formatViewsCompact } from "../formatters";
 import type { CreatorsResponse, ModelReportResponse } from "../types";
 
@@ -30,36 +30,36 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
   if (!report || !report.available) {
     if (loading && !report) {
       return (
-        <div className="mx-auto max-w-5xl space-y-6 py-8">
-          <div className="flex items-center justify-between border-b border-[#DFD9CC] pb-4">
-            <h1 className="font-editorial text-3xl text-[#1C1F23]">Model Evidence</h1>
+        <div className="mx-auto max-w-6xl space-y-6 py-8">
+          <div className="flex items-center justify-between border-b border-[#E7EBF0] pb-4">
+            <h1 className="text-2xl font-semibold text-[#19212B]">Model Evidence</h1>
           </div>
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-6 text-sm text-[#586069]">
+          <div className="surface-card p-6 text-sm text-[#5A6573]">
             Loading trained CatBoost evaluation artifacts from backend...
           </div>
         </div>
       );
     }
     return (
-      <div className="mx-auto max-w-5xl space-y-6 py-8">
-        <div className="flex items-center justify-between border-b border-[#DFD9CC] pb-4">
-          <h1 className="font-editorial text-3xl text-[#1C1F23]">Model Evidence</h1>
+      <div className="mx-auto max-w-6xl space-y-6 py-8">
+        <div className="flex items-center justify-between border-b border-[#E7EBF0] pb-4">
+          <h1 className="text-2xl font-semibold text-[#19212B]">Model Evidence</h1>
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#C9C1B0] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1F23] hover:bg-[#FAF9F5]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E0EA] bg-white px-3.5 py-2 text-xs font-medium text-[#19212B] hover:bg-[#F7F9FC]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
         </div>
-        <div className="rounded-lg border border-[#EAB308]/40 bg-[#FEF9C3]/55 p-6 text-sm text-[#854D0E]">
+        <div className="rounded-2xl border border-[#E8DCBA] bg-[#F5EFD9]/65 p-6 text-sm text-[#6E4D16]">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C38B38]" />
             <div>
-              <p className="font-semibold">Trained Model Report Not Available</p>
-              <p className="mt-1 text-xs">
+              <p className="font-semibold text-[#19212B]">Trained Model Report Not Available</p>
+              <p className="mt-1 text-xs text-[#5A6573]">
                 {error ??
                   report?.message ??
                   "No trained CatBoost model evaluation report found. Metrics are never fabricated."}
@@ -81,12 +81,12 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 py-6 lg:py-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#DFD9CC] pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E7EBF0] pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A6B68]">
-            Technical Audit &amp; Chronological Validation
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5A6573]">
+            TECHNICAL AUDIT &amp; CHRONOLOGICAL VALIDATION
           </p>
-          <h1 className="font-editorial mt-1 text-3xl text-[#1C1F23]">
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#19212B] sm:text-3xl">
             Model Evidence &amp; Calibration Report
           </h1>
         </div>
@@ -94,7 +94,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#C9C1B0] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1F23] hover:bg-[#FAF9F5] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E0EA] bg-white px-4 py-2 text-xs font-medium text-[#19212B] hover:bg-[#F7F9FC] disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Refreshing..." : "Refresh Artifacts"}
@@ -102,43 +102,43 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
       </div>
 
       {/* A. MODEL OVERVIEW */}
-      <section className="rounded-lg border border-[#DFD9CC] bg-white p-5">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
-          A. Model Overview
+      <section className="surface-card p-6">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788391]">
+          A. Model Contract &amp; Chronological Partition
         </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-          <div>
-            <p className="text-[#788089]">Model Version &amp; Architecture</p>
-            <p className="mt-1 font-semibold text-[#1C1F23]">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          <div className="min-w-0 rounded-xl border border-[#CBE0F7] bg-[#E3F0FC]/60 p-4">
+            <p className="text-[#5A6573]">Model Version &amp; Architecture</p>
+            <p className="mt-1 break-all font-mono text-[12px] font-semibold text-[#19212B]">
               {report.model_version ?? "CatBoost Quantile CQR"}
             </p>
-            <p className="text-[#586069]">3 Quantile Regressors (P10 / P50 / P90) + log1p CQR</p>
+            <p className="mt-1 text-[#5A6573]">3 Quantile Regressors (P10 / P50 / P90) + log1p CQR</p>
           </div>
-          <div>
-            <p className="text-[#788089]">Historical Dataset Cohort</p>
-            <p className="mt-1 font-semibold text-[#1C1F23]">
+          <div className="min-w-0 rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+            <p className="text-[#5A6573]">Historical Cohort &amp; Parity</p>
+            <p className="mt-1 font-semibold text-[#19212B]">
               {report.dataset_period ?? "2020-08-12 to 2024-04-15 UTC"}
             </p>
-            <p className="text-[#586069]">
+            <p className="mt-1 text-[#5A6573]">
               {creators?.available
                 ? `${creators.total_count} active anonymized catalog creators`
                 : "India YouTube Trending cohort"}
             </p>
           </div>
-          <div>
-            <p className="text-[#788089]">Chronological Split Counts</p>
-            <p className="mt-1 font-semibold text-[#1C1F23] tabular-nums">
+          <div className="min-w-0 rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+            <p className="text-[#5A6573]">Chronological Split Counts</p>
+            <p className="mt-1 font-semibold text-[#19212B] tabular-nums">
               Train {report.train_size.toLocaleString()} / Val{" "}
               {report.validation_size.toLocaleString()} / Test {report.test_size.toLocaleString()}
             </p>
-            <p className="text-[#586069]">Strictly ordered by publication timestamp</p>
+            <p className="mt-1 text-[#5A6573]">Ordered strictly by publication timestamp</p>
           </div>
-          <div>
-            <p className="text-[#788089]">Prediction Target Definition</p>
-            <p className="mt-1 font-semibold text-[#1C1F23]">
+          <div className="min-w-0 rounded-xl border border-[#DDD4EC] bg-[#EAE4F3]/50 p-4">
+            <p className="text-[#5A6573]">Prediction Target Definition</p>
+            <p className="mt-1 font-semibold text-[#19212B]">
               {report.target_definition ?? "near-seven-day observed views (5–9d)"}
             </p>
-            <p className="text-[#586069]">Observed snapshot closest to day 7</p>
+            <p className="mt-1 text-[#5A6573]">Observed snapshot closest to day 7</p>
           </div>
         </div>
       </section>
@@ -146,96 +146,96 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
       {/* B. PREDICTION PERFORMANCE */}
       {topCatBoostTest && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-4">
-            <p className="text-xs text-[#586069]">Test MAE (All N={topCatBoostTest.sample_size})</p>
-            <p className="mt-1 text-xl font-semibold text-[#1C1F23] tabular-nums">
+          <div className="surface-card p-4">
+            <p className="text-xs text-[#5A6573]">Test MAE (All N={topCatBoostTest.sample_size})</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#19212B] tabular-nums">
               {topCatBoostTest.mae !== null ? formatViewsCompact(topCatBoostTest.mae) : "N/A"}
             </p>
-            <p className="text-[11px] text-[#788089] tabular-nums">
+            <p className="mt-1 text-[11px] text-[#788391] tabular-nums">
               MedAE: {topCatBoostTest.median_ae !== null ? formatViewsCompact(topCatBoostTest.median_ae) : "N/A"}
             </p>
           </div>
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-4">
-            <p className="text-xs text-[#586069]">Test RMSE</p>
-            <p className="mt-1 text-xl font-semibold text-[#1C1F23] tabular-nums">
+          <div className="surface-card p-4">
+            <p className="text-xs text-[#5A6573]">Test RMSE</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#19212B] tabular-nums">
               {topCatBoostTest.rmse !== null ? formatViewsCompact(topCatBoostTest.rmse) : "N/A"}
             </p>
-            <p className="text-[11px] text-[#788089]">Sensitive to viral tails</p>
+            <p className="mt-1 text-[11px] text-[#788391]">Sensitive to viral tails</p>
           </div>
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-4">
-            <p className="text-xs text-[#586069]">Test RMSLE (log1p)</p>
-            <p className="mt-1 text-xl font-semibold text-[#1A6B68] tabular-nums">
+          <div className="rounded-2xl border border-[#CBE0F7] bg-[#E3F0FC]/60 p-4">
+            <p className="text-xs text-[#1C588C]">Test RMSLE (log1p)</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#19212B] tabular-nums">
               {topCatBoostTest.rmsle !== null && topCatBoostTest.rmsle !== undefined
                 ? topCatBoostTest.rmsle.toFixed(4)
                 : "N/A"}
             </p>
-            <p className="text-[11px] text-[#788089]">Scale-invariant log error</p>
+            <p className="mt-1 text-[11px] text-[#5A6573]">Scale-invariant log error</p>
           </div>
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-4">
-            <p className="text-xs text-[#586069]">Test R² (log1p / linear)</p>
-            <p className="mt-1 text-xl font-semibold text-[#1C1F23] tabular-nums">
+          <div className="surface-card p-4">
+            <p className="text-xs text-[#5A6573]">Test R² (log1p)</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#19212B] tabular-nums">
               {topCatBoostTest.r2_log !== null && topCatBoostTest.r2_log !== undefined
                 ? topCatBoostTest.r2_log.toFixed(4)
                 : "N/A"}
             </p>
-            <p className="text-[11px] text-[#788089] tabular-nums">
+            <p className="mt-1 text-[11px] text-[#788391] tabular-nums">
               Linear R²:{" "}
               {topCatBoostTest.r2 !== null && topCatBoostTest.r2 !== undefined
                 ? topCatBoostTest.r2.toFixed(4)
                 : "N/A"}
             </p>
           </div>
-          <div className="rounded-lg border border-[#DFD9CC] bg-white p-4">
-            <p className="text-xs text-[#586069]">Spearman Rank ρ</p>
-            <p className="mt-1 text-xl font-semibold text-[#1A6B68] tabular-nums">
+          <div className="rounded-2xl border border-[#CBE3D4] bg-[#DFEFE4]/60 p-4">
+            <p className="text-xs text-[#25866B]">Spearman Rank ρ</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#19212B] tabular-nums">
               {topCatBoostTest.spearman_rho !== null
                 ? topCatBoostTest.spearman_rho.toFixed(4)
                 : "N/A"}
             </p>
-            <p className="text-[11px] text-[#788089]">Cross-creator ordering</p>
+            <p className="mt-1 text-[11px] text-[#5A6573]">Cross-creator rank ordering</p>
           </div>
         </section>
       )}
 
       {/* C. BASELINE COMPARISON */}
-      <section className="rounded-lg border border-[#DFD9CC] bg-white p-5">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
+      <section className="surface-card p-6">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788391]">
           C. Baseline Comparison (Chronological Test &amp; Validation)
         </h2>
 
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
           <div className="overflow-x-auto lg:col-span-2">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF9F5] text-[11px] uppercase text-[#586069]">
+              <thead className="border-b border-[#E7EBF0] bg-[#F7F9FC] text-[11px] uppercase text-[#788391]">
                 <tr>
-                  <th className="px-3 py-2.5 font-medium">Model / Baseline</th>
-                  <th className="px-3 py-2.5 text-right font-medium">N</th>
-                  <th className="px-3 py-2.5 text-right font-medium">MAE</th>
-                  <th className="px-3 py-2.5 text-right font-medium">RMSLE</th>
-                  <th className="px-3 py-2.5 text-right font-medium">R² (log)</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Spearman ρ</th>
+                  <th className="px-4 py-3 font-medium">Model / Baseline</th>
+                  <th className="px-3 py-3 text-right font-medium">N</th>
+                  <th className="px-3 py-3 text-right font-medium">MAE</th>
+                  <th className="px-3 py-3 text-right font-medium">RMSLE</th>
+                  <th className="px-3 py-3 text-right font-medium">R² (log)</th>
+                  <th className="px-4 py-3 text-right font-medium">Spearman ρ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDE9DF]">
+              <tbody className="divide-y divide-[#E7EBF0]">
                 {report.model_comparisons.map((m) => (
-                  <tr key={`${m.model_name}-${m.split}`}>
-                    <td className="px-3 py-2.5">
-                      <div className="font-medium text-[#1C1F23]">{m.model_name}</div>
-                      {m.notes && <div className="text-[11px] text-[#788089]">{m.notes}</div>}
+                  <tr key={`${m.model_name}-${m.split}`} className="hover:bg-[#F7F9FC]">
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-[#19212B]">{m.model_name}</div>
+                      {m.notes && <div className="text-[11px] text-[#788391]">{m.notes}</div>}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-3 text-right text-[#5A6573] tabular-nums">
                       {m.sample_size.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-3 text-right text-[#19212B] tabular-nums">
                       {m.mae !== null ? formatViews(m.mae) : "N/A"}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-3 text-right text-[#19212B] tabular-nums">
                       {m.rmsle !== null && m.rmsle !== undefined ? m.rmsle.toFixed(4) : "N/A"}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-3 text-right text-[#5A6573] tabular-nums">
                       {m.r2_log !== null && m.r2_log !== undefined ? m.r2_log.toFixed(4) : "N/A"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-medium text-[#1A6B68] tabular-nums">
+                    <td className="px-4 py-3 text-right font-semibold text-[#1C588C] tabular-nums">
                       {m.spearman_rho !== null ? m.spearman_rho.toFixed(4) : "N/A"}
                     </td>
                   </tr>
@@ -245,41 +245,44 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
           </div>
 
           {/* LLM Baseline Status Card */}
-          <div className="rounded-md border border-[#EDE9DF] bg-[#FAF9F5] p-4 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-[#1C1F23]">LLM Zero-Shot Baseline</span>
+          <div className="min-w-0 rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#19212B]">LLM Zero-Shot Baseline</span>
               <span
-                className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                   llm?.status === "completed"
-                    ? "bg-[#E8F1F0] text-[#1A6B68]"
-                    : "border border-[#EAB308]/40 bg-[#FEF9C3] text-[#854D0E]"
+                    ? "bg-[#DFEFE4] text-[#25866B]"
+                    : "border border-[#E8DCBA] bg-[#F5EFD9] text-[#8C611A]"
                 }`}
               >
                 {llm?.status === "completed" ? "Completed" : "Pending Credentials"}
               </span>
             </div>
             {llm ? (
-              <div className="mt-2.5 space-y-2 text-[#586069]">
-                <p>
-                  Prompt: <code>{llm.prompt_version}</code> · Temp: {llm.temperature.toFixed(1)} ·
-                  Deterministic Subset N={llm.sample_size}
+              <div className="mt-3 space-y-2.5 text-[#5A6573]">
+                <p className="break-words leading-relaxed">
+                  Prompt:{" "}
+                  <code className="break-all font-mono text-[11px] text-[#19212B]">
+                    {llm.prompt_version}
+                  </code>{" "}
+                  · Temp: {llm.temperature.toFixed(1)} · Subset N={llm.sample_size}
                 </p>
                 {llm.status !== "completed" ? (
-                  <p className="text-[#854D0E]">
+                  <p className="rounded-lg bg-[#F5EFD9]/70 p-2.5 text-[#6E4D16]">
                     {llm.message ??
                       "LLM API credentials are not configured; evaluation is marked pending rather than fabricating scores."}
                   </p>
                 ) : (
                   llm.metrics && (
-                    <p className="text-[#1C1F23] tabular-nums">
+                    <p className="font-medium text-[#19212B] tabular-nums">
                       LLM MAE: {formatViews(llm.metrics.mae)} · RMSLE:{" "}
                       {llm.metrics.rmsle.toFixed(4)} · Spearman:{" "}
                       {llm.metrics.spearman_rho.toFixed(4)}
                     </p>
                   )
                 )}
-                <div className="border-t border-[#DFD9CC] pt-2 text-[11px]">
-                  <p className="font-medium text-[#1C1F23]">
+                <div className="border-t border-[#E7EBF0] pt-3 text-[11px]">
+                  <p className="font-semibold text-[#19212B]">
                     Benchmarks on identical {llm.sample_size}-row subset:
                   </p>
                   <p className="mt-1 tabular-nums">
@@ -294,7 +297,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-[#586069]">LLM baseline metadata unavailable.</p>
+              <p className="mt-2 text-[#5A6573]">LLM baseline metadata unavailable.</p>
             )}
           </div>
         </div>
@@ -302,34 +305,44 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
 
       {/* D. PREDICTION INTERVALS & SEGMENT COVERAGE */}
       {cal && (
-        <section className="rounded-lg border border-[#DFD9CC] bg-white p-5">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
-            D. Prediction Interval Calibration (Conformalized Quantile Regression)
-          </h2>
+        <section className="surface-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788391]">
+              D. Prediction Interval Calibration (Conformalized Quantile Regression)
+            </h2>
+            {cal.q_hat_log !== null && (
+              <span className="font-mono text-[11px] text-[#5A6573]">
+                Validation q_hat_log = {cal.q_hat_log.toFixed(4)}
+              </span>
+            )}
+          </div>
 
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-            <div className="rounded border border-[#EDE9DF] bg-[#FAF9F5] p-3">
-              <p className="text-[#586069]">Nominal Target Coverage</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+              <p className="text-[#5A6573]">Nominal Target Coverage</p>
+              <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
                 {formatPct(cal.nominal_coverage, 0)}
               </p>
-              <p className="text-[11px] text-[#788089]">Central P10–P90 interval</p>
+              <p className="mt-1 text-[11px] text-[#788391]">Central P10–P90 interval</p>
             </div>
-            <div className="rounded border border-[#EDE9DF] bg-[#FAF9F5] p-3">
-              <p className="text-[#586069]">Raw Test Coverage</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
+            <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+              <p className="text-[#5A6573]">Raw Test Coverage</p>
+              <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
                 {cal.raw_empirical_coverage !== null && cal.raw_empirical_coverage !== undefined
                   ? formatPct(cal.raw_empirical_coverage, 2)
                   : "N/A"}
               </p>
-              <p className="text-[11px] text-[#788089]">Before validation CQR</p>
+              <p className="mt-1 text-[11px] text-[#788391]">Before validation CQR</p>
             </div>
-            <div className="rounded border border-[#1A6B68]/30 bg-[#E8F1F0]/60 p-3">
-              <p className="text-[#1A6B68]">Calibrated Test Coverage</p>
-              <p className="mt-1 text-lg font-semibold text-[#1A6B68] tabular-nums">
+            <div className="rounded-xl border border-[#CBE3D4] bg-[#DFEFE4]/65 p-4">
+              <div className="flex items-center justify-between">
+                <p className="font-medium text-[#25866B]">Calibrated Test Coverage</p>
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#25866B]" />
+              </div>
+              <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
                 {cal.empirical_coverage !== null ? formatPct(cal.empirical_coverage, 2) : "N/A"}
               </p>
-              <p className="text-[11px] text-[#586069] tabular-nums">
+              <p className="mt-1 text-[11px] text-[#5A6573] tabular-nums">
                 Crossing rate:{" "}
                 {cal.quantile_crossing_rate_test !== null &&
                 cal.quantile_crossing_rate_test !== undefined
@@ -337,14 +350,14 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                   : "0.00%"}
               </p>
             </div>
-            <div className="rounded border border-[#EDE9DF] bg-[#FAF9F5] p-3">
-              <p className="text-[#586069]">Mean / Median Width</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
+            <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4">
+              <p className="text-[#5A6573]">Mean / Median Width</p>
+              <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
                 {cal.mean_interval_width_views !== null
                   ? formatViewsCompact(cal.mean_interval_width_views)
                   : "N/A"}
               </p>
-              <p className="text-[11px] text-[#788089] tabular-nums">
+              <p className="mt-1 text-[11px] text-[#788391] tabular-nums">
                 Median:{" "}
                 {cal.median_interval_width_views !== null &&
                 cal.median_interval_width_views !== undefined
@@ -355,33 +368,35 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
           </div>
 
           {report.segment_evaluation && (
-            <div className="mt-5 grid gap-6 lg:grid-cols-2">
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-semibold text-[#1C1F23]">
+                <p className="mb-2.5 text-xs font-semibold text-[#19212B]">
                   Coverage &amp; Error by Target Observation Age Band
                 </p>
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF9F5] text-[11px] uppercase text-[#586069]">
+                  <thead className="border-b border-[#E7EBF0] bg-[#F7F9FC] text-[11px] uppercase text-[#788391]">
                     <tr>
-                      <th className="px-3 py-2 font-medium">Age Band</th>
-                      <th className="px-3 py-2 text-right font-medium">N</th>
-                      <th className="px-3 py-2 text-right font-medium">Coverage</th>
-                      <th className="px-3 py-2 text-right font-medium">Mean Width</th>
-                      <th className="px-3 py-2 text-right font-medium">RMSLE</th>
+                      <th className="px-3 py-2.5 font-medium">Age Band</th>
+                      <th className="px-3 py-2.5 text-right font-medium">N</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Coverage</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Mean Width</th>
+                      <th className="px-3 py-2.5 text-right font-medium">RMSLE</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDE9DF]">
+                  <tbody className="divide-y divide-[#E7EBF0]">
                     {report.segment_evaluation.by_target_age_band.map((seg) => (
                       <tr key={seg.age_band}>
-                        <td className="px-3 py-2 font-medium">{seg.age_band}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{seg.sample_size}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 font-medium text-[#19212B]">{seg.age_band}</td>
+                        <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
+                          {seg.sample_size}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-medium text-[#19212B] tabular-nums">
                           {formatPct(seg.empirical_coverage, 1)}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
                           {formatViewsCompact(seg.mean_interval_width)}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
                           {seg.rmsle.toFixed(4)}
                         </td>
                       </tr>
@@ -391,31 +406,33 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold text-[#1C1F23]">
+                <p className="mb-2.5 text-xs font-semibold text-[#19212B]">
                   Performance by Creator Historical Evidence Depth
                 </p>
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF9F5] text-[11px] uppercase text-[#586069]">
+                  <thead className="border-b border-[#E7EBF0] bg-[#F7F9FC] text-[11px] uppercase text-[#788391]">
                     <tr>
-                      <th className="px-3 py-2 font-medium">History Segment</th>
-                      <th className="px-3 py-2 text-right font-medium">N</th>
-                      <th className="px-3 py-2 text-right font-medium">Coverage</th>
-                      <th className="px-3 py-2 text-right font-medium">RMSLE</th>
-                      <th className="px-3 py-2 text-right font-medium">Spearman ρ</th>
+                      <th className="px-3 py-2.5 font-medium">History Segment</th>
+                      <th className="px-3 py-2.5 text-right font-medium">N</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Coverage</th>
+                      <th className="px-3 py-2.5 text-right font-medium">RMSLE</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Spearman ρ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDE9DF]">
+                  <tbody className="divide-y divide-[#E7EBF0]">
                     {report.segment_evaluation.by_history_sufficiency.map((seg) => (
                       <tr key={seg.segment}>
-                        <td className="px-3 py-2 font-medium">{seg.segment}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{seg.sample_size}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 font-medium text-[#19212B]">{seg.segment}</td>
+                        <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
+                          {seg.sample_size}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-medium text-[#19212B] tabular-nums">
                           {formatPct(seg.empirical_coverage, 1)}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
                           {seg.rmsle.toFixed(4)}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right font-medium text-[#1C588C] tabular-nums">
                           {seg.spearman_rho.toFixed(4)}
                         </td>
                       </tr>
@@ -428,46 +445,76 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
         </section>
       )}
 
-      {/* E. FEATURE IMPORTANCE */}
-      {topFeatures.length > 0 && (
-        <section className="rounded-lg border border-[#DFD9CC] bg-white p-5">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
-            E. Feature Importance (CatBoost Median P50)
-          </h2>
-          <div className="mt-4 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topFeatures}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 40, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#EDE9DF" />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#586069" }} />
-                <YAxis
-                  type="category"
-                  dataKey="feature_name"
-                  width={165}
-                  tick={{ fontSize: 11, fill: "#1C1F23" }}
-                />
-                <Tooltip />
-                <Bar dataKey="importance" name="Importance" fill="#1A6B68" radius={[0, 3, 3, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-      )}
+      {/* E. FEATURE IMPORTANCE & LIMITATIONS SPLIT */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {topFeatures.length > 0 && (
+          <section className="surface-card p-6 lg:col-span-7">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788391]">
+              E. Feature Importance (CatBoost Median P50 · Strictly Causal)
+            </h2>
+            <div className="mt-4 h-80 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topFeatures}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                >
+                  <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke="#E7EBF0" />
+                  <XAxis
+                    type="number"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#788391" }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="feature_name"
+                    width={195}
+                    interval={0}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#19212B" }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "#E3F0FC", opacity: 0.45 }}
+                    contentStyle={{
+                      backgroundColor: "#19212B",
+                      borderColor: "#19212B",
+                      borderRadius: "10px",
+                      color: "#FFFFFF",
+                      fontSize: "12px",
+                    }}
+                    itemStyle={{ color: "#E3F0FC" }}
+                  />
+                  <Bar
+                    dataKey="importance"
+                    name="Importance"
+                    fill="#6CA9DB"
+                    radius={[0, 6, 6, 0]}
+                    barSize={16}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        )}
 
-      {/* F. DATA LIMITATIONS */}
-      <section className="rounded-lg border border-[#DFD9CC] bg-white p-5">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1A6B68]">
-          F. Data &amp; Methodological Limitations
-        </h2>
-        <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#586069]">
-          {report.limitations.map((lim, i) => (
-            <li key={i}>• {lim}</li>
-          ))}
-        </ul>
-      </section>
+        {/* F. DATA & METHODOLOGICAL LIMITATIONS */}
+        <section
+          className={`surface-card p-6 ${topFeatures.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}`}
+        >
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788391]">
+            F. Data Coverage, Parity &amp; Methodological Limitations
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#5A6573]">
+            {report.limitations.map((lim, i) => (
+              <li key={i} className="rounded-lg bg-[#F7F9FC] px-3 py-2">
+                {lim}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 };
