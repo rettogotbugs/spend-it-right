@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_provider: str = "none"
     llm_model: str = "gpt-4o-mini"
     openai_api_key: str = ""
+    openai_base_url: str = ""
     gemini_api_key: str = ""
     anthropic_api_key: str = ""
     youtube_api_key: str = ""

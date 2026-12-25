@@ -63,14 +63,16 @@ See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the interactive Mermaid diagram,
 ### Chronological Evaluation (`catboost_strict_prepublication_v2`)
 - **Splits**: Train `5,630` (`2020-08-03`–`2022-10-24`) · Validation `1,206` (`2022-10-24`–`2023-06-24`, CQR calibration only) · Held-out Test `1,207` (`2023-06-24`–`2024-04-09`).
 - **Strictly Causal 25 Features**: Prior trending view medians/means/std/CV, historical like/comment-to-view ratios, historical category modal shares, upload cadence (`30d` / `90d` posts, mean interval, mean/std UTC posting hour), and days since prior post—with `NaN` preserved for cold-start (`0` posts) and single-post (`1` post) history, plus `23:59:59 UTC` midnight clamping on `trending_date`.
-- **Test Metrics (`N=1,207`)**: `MAE = 4,796,962` · `Median AE = 1,523,895` · `RMSLE = 0.7690` · `R² (log1p) = 0.5590` · `Spearman ρ = 0.7713` (`0.7875` vs `0.6465` Recent-5 baseline on `N=1,156` history subset).
+- **Test Metrics (`N=1,207`)**: `MAE = 4,796,962` · `Median AE = 1,523,895` · `RMSLE = 0.7690` · `R² (log1p) = 0.5590` · `Spearman ρ = 0.7713`.
+- **Creator Recent 5-Post Average Baseline (`N=1,043 / 1,207`, `86.41%` coverage)**: Arithmetic mean of up to `5` most recent prior `5–9d` outcomes strictly observable `<= target.published_at` (conservative `23:59:59 UTC` day-end clamping; `164` posts unavailable—`51` cold-start, `113` lacking observable `5–9d` prior outcome). On the shared `1,043` rows, Recent Average achieves `MAE = 4,933,612` (`RMSLE = 0.7311`, `R² (log) = 0.5926`, `Spearman ρ = 0.7907`) vs. `CatBoost Strict v2` (`MAE = 4,981,095`, `RMSLE = 0.7398`, `R² (log) = 0.5827`, `Spearman ρ = 0.7878`, lower `Median AE = 1,550,328` vs. `1,638,276`, plus `100%` coverage and calibrated `P10–P90` bands).
+- **LLM Prediction Baseline (`llm_baseline_v2.1.0_strict_prepub`, `N=1,207` scope)**: Reproducible, SHA-256 cached zero-shot runner (`temperature=0.0`, anonymized `creator_id` + identical 25 strict features, zero raw `video_id`, strict finite non-negative JSON validation) in [`backend/ml/llm_baseline.py`](backend/ml/llm_baseline.py). Remains `pending_credentials` without fabricated scores until `LLM_PROVIDER`, `LLM_MODEL`, and a provider key (`OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`) are set and `cd backend && uv run python -m scripts.evaluate_model` is run.
 - **Conformalized Quantile Calibration**: Validation `q_hat_log = 0.2303` improves central 80% test coverage from `65.29%` (raw) to **`81.44%`** with `0.00%` quantile crossing.
 
 ### Three Specialist Agents & Deterministic Optimization
-1. **Trend Scout** (`backend/agents/trend_scout.py`): Evaluates category view/volume momentum strictly `<= as_of_ts` from `weekly_topic_data.csv` -> bounded `trend_multiplier` `[0.85, 1.15]`.
+1. **Trend Scout** (`backend/agents/trend_scout.py`, `backend/ml/trend_forecasting.py`): Forecasts trajectories for `15` YouTube India Trending content categories over a `+1w` to `+4w` horizon using causal Log1p EWMA (`alpha=0.25`, `alpha_fast/slow=0.35/0.12`) strictly across completed 7-day weeks (`week_end_dt <= as_of_ts`, flagging sparse categories as `insufficient_evidence` with `0.50` neutral fallback). Over `39` chronological rolling origins (`N=2,047` obs), it reduces MAE by `24.04%` vs. Naive and `12.04%` vs. 4-week MA -> bounded `trend_multiplier` `[0.85, 1.15]`.
 2. **Influencer Intel** (`backend/agents/influencer_intel.py`): Rejects `<1` prior post cold starts, runs frozen CatBoost `P10 / P50 / P90` CQR models, and explains prediction drivers/spread.
-3. **Campaign Auditor** (`backend/agents/campaign_auditor.py`): Separates hard category/manager exclusions, statistical engagement outliers (`review_required`, never claiming fraud), `<2` post thin history (`insufficient_evidence`), and ordinary variance -> bounded fit & reliability multipliers.
-4. **Simulated Pricing & `0/1` Ceiling Knapsack** (`optimizer/pricing.py`, `optimizer/scoring.py`, `optimizer/allocator.py`): Computes deterministic demo INR fees (`₹25,000` base + `₹35` CPM on blended views, `[₹30,000, ₹4,50,000]`, `is_simulated=true`), scores risk-adjusted value per rupee, and solves discrete ceiling knapsack optimization (`₹1,000` units + post-allocation integrity guard) so spend never exceeds `budget_inr`.
+3. **Campaign Auditor** (`backend/agents/campaign_auditor.py`, `backend/ml/creator_audit.py`): Performs point-in-time peer MAD Z-score and creator-relative view-shift checks (explicitly non-accusatory warnings, `8.22%` review rate across `2,068` active creators; zero ground-truth fraud labels) plus metadata-based brand suitability (`strong_fit` / `potential_fit` / `weak_fit` / `conflict_with_explicit_constraints` / `insufficient_information`) with negative-clause `excluded_topics` parsing -> bounded fit, reliability, and eligibility multipliers (`0.0` / `0.75` / `0.85` / `1.0`).
+4. **Three-Agent Coordination, Simulated Pricing & `0/1` Ceiling Knapsack** (`services/coordination.py`, `optimizer/pricing.py`, `optimizer/scoring.py`, `optimizer/allocator.py`): Resolves cross-agent disagreements via strict deterministic precedence (`A: Hard Constraints` → `B: Audit Risk & Evidence` → `C: CatBoost Performance` → `D: Bounded Trend Relevance`), attaches explicit arbitration status/rationales to selected & rejected creators, computes demo INR fees (`₹25,000` base + `₹35` CPM, `[₹30,000, ₹4,50,000]`, `is_simulated=true`), and solves exact `₹1,000`-unit ceiling knapsack allocation so spend never exceeds `budget_inr`.
 
 ---
 
@@ -128,7 +130,7 @@ bun run dev
 
 ### Verification Commands
 ```bash
-# Backend lint & 48 unit/integration/parity/packaging tests
+# Backend lint & unit/integration/parity/baseline tests
 cd backend && uv run ruff check . && uv run pytest -v
 
 # Frontend TypeScript/Vite build & 9 Vitest suites
@@ -146,9 +148,9 @@ uv run python -m scripts.run_backtest
 
 ## 7. Explicit Limitations
 - **Organic Trending Views != Sponsored Conversions**: Forecasts estimate near-7-day organic trending-cohort views (`5–9d`), not deduplicated unique audience reach or paid conversion lift.
-- **Trending-Cohort Selection Bias & Exploratory Backtest**: Non-trending uploads are omitted from `IN_youtube_trending_data.csv`, leaving `9.2%–13.1%` 45-day observation coverage on the production portfolio (`-48.74%` at `₹10L` and `-49.85%` at `₹6L` vs. `Top Historical Reach (Proxy)`, reversing from earlier inflated slices once ephemeral-trending creators were restored cleanly). Pricing sensitivity spans `-43.86%` to `+189.76%`; backtests are strictly exploratory.
+- **Trending-Cohort Selection Bias & Exploratory Backtest**: Non-trending uploads are omitted from `IN_youtube_trending_data.csv`, leaving `10.3%–13.2%` 45-day observation coverage on the production portfolio (`-58.40%` at `₹10L` and `-45.70%` at `₹6L` vs. `Top Historical Reach (Proxy)`, reversing from earlier inflated slices once ephemeral-trending creators were restored cleanly). Pricing sensitivity spans `-38.11%` to `+169.69%`; backtests are strictly exploratory.
 - **Simulated INR Pricing**: Fees are deterministic demo assumptions (`sim_cpm_inr_v1.0.0`), not real Indian creator quotations.
-- **Pending Baselines**: `llm_baseline_v2.0.0_strict_prepub` remains `pending_credentials` without an external API key/runtime; historical subscriber counts are unavailable (`0/12` via Wayback `tubecensus`), retaining `Top Historical Reach (Proxy)`.
+- **Pending & Proxy Baselines**: `llm_baseline_v2.1.0_strict_prepub` remains `pending_credentials` without an external API key/runtime. Verified pre-cutoff subscriber counts do not exist in the trending dataset (`0/12` via Wayback `tubecensus`), so backtests retain the explicitly labelled **`Top Historical Reach (Proxy)`** baseline (never claimed equivalent to true follower counts).
 
 ---
 

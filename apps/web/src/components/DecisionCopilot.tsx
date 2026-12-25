@@ -10,6 +10,7 @@ interface DecisionCopilotProps {
   onRetryConnection?: () => void;
   revisionHistory: SessionRevisionEntry[];
   sampleCreatorIds: string[];
+  rejectedCreatorIds?: string[];
   onRevise: (instruction: string) => Promise<boolean>;
 }
 
@@ -20,12 +21,14 @@ export const DecisionCopilot: React.FC<DecisionCopilotProps> = ({
   onRetryConnection,
   revisionHistory,
   sampleCreatorIds,
+  rejectedCreatorIds = [],
   onRevise,
 }) => {
   const [instruction, setInstruction] = useState("");
 
   const firstId = sampleCreatorIds[0] ?? "CR-014";
   const secondId = sampleCreatorIds[1] ?? "CR-021";
+  const firstRejected = rejectedCreatorIds[0] ?? "CR-009";
 
   const quickSuggestions = [
     "Reduce the budget to ₹6 lakh.",
@@ -33,6 +36,7 @@ export const DecisionCopilot: React.FC<DecisionCopilotProps> = ({
     "Prefer educational content.",
     "Be more conservative about uncertainty.",
     `Why did you select ${secondId}?`,
+    `Why did you reject ${firstRejected}?`,
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {

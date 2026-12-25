@@ -73,6 +73,16 @@ def check_historical_subscriber_availability(
                 "by past observed views prior to each decision date."
             )
         ),
+        "missing_data_requirement": (
+            None
+            if available
+            else (
+                "A true Most-Followed Creators Baseline requires verified point-in-time channel "
+                "subscriber counts recorded on or before each decision cutoff t_cut across active "
+                "candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus "
+                "recovered 0/12 parseable pre-cutoff counts)."
+            )
+        ),
     }
 
 
@@ -382,16 +392,25 @@ def _select_top_historical_reach_baseline(
     budget_inr: float,
     max_spend_share_per_creator: float = 0.50,
     max_creators: int | None = None,
+    min_evidence_count: int = 1,
 ) -> tuple[list[ScoredCandidate], float, float]:
-    """Select baseline portfolio strictly by descending historical median views under identical constraints."""
+    """Select proxy baseline strictly by descending pre-cutoff historical median views under matching constraints."""
     max_fee = budget_inr * max_spend_share_per_creator
-    eligible = [
-        c
-        for c in candidates
-        if c.eligibility_status != "ineligible"
-        and c.estimated_fee_inr <= max_fee
-        and (c.historical_baseline_views or 0.0) > 0
-    ]
+    budget_cap = round(float(budget_inr), 2)
+    seen_ids: set[str] = set()
+    eligible: list[ScoredCandidate] = []
+    for c in candidates:
+        if c.creator_id in seen_ids:
+            continue
+        seen_ids.add(c.creator_id)
+        if (
+            c.eligibility_status != "ineligible"
+            and c.evidence_count >= min_evidence_count
+            and c.estimated_fee_inr <= max_fee
+            and (c.historical_baseline_views or 0.0) > 0
+        ):
+            eligible.append(c)
+
     ordered = sorted(
         eligible,
         key=lambda c: (-(c.historical_baseline_views or 0.0), c.estimated_fee_inr, c.creator_id),
@@ -401,9 +420,9 @@ def _select_top_historical_reach_baseline(
     for cand in ordered:
         if max_creators is not None and len(selected) >= max_creators:
             break
-        if spent + cand.estimated_fee_inr <= budget_inr + 1e-9:
+        if round(spent + float(cand.estimated_fee_inr), 2) <= budget_cap:
             selected.append(cand)
-            spent += cand.estimated_fee_inr
+            spent = round(spent + float(cand.estimated_fee_inr), 2)
     return selected, round(spent, 2), round(max(0.0, budget_inr - spent), 2)
 
 
@@ -575,6 +594,8 @@ def run_rolling_portfolio_backtest(
             scored_pool,
             budget_inr=budget_inr,
             max_spend_share_per_creator=constraints.max_spend_share_per_creator,
+            max_creators=constraints.max_creators,
+            min_evidence_count=constraints.min_evidence_count,
         )
 
         future_win = post_df.loc[(post_df["pub_dt"] > t_cut) & (post_df["pub_dt"] <= t_end)].copy()
@@ -874,7 +895,9 @@ def run_controlled_backtest_experiments(
             (
                 "top_historical_reach_proxy",
                 "Top Historical Reach (Proxy: Greedy Hist Median)",
-                lambda cd, b=budget: _select_top_historical_reach_baseline(cd["pool_bal"], b, 0.50)[0],
+                lambda cd, b=budget: _select_top_historical_reach_baseline(
+                    cd["pool_bal"], b, 0.50, min_evidence_count=base_constraints.min_evidence_count
+                )[0],
             ),
             (
                 "greedy_predicted_median_p50",
@@ -1053,7 +1076,9 @@ def run_reversal_decomposition(
                 "stage3_full_canonical_cohort": (len(new_pool), allocate_budget(new_pool, budget, constraints).selected),
                 "baseline_proxy_full_cohort": (
                     len(new_pool),
-                    _select_top_historical_reach_baseline(new_pool, budget, 0.50)[0],
+                    _select_top_historical_reach_baseline(
+                        new_pool, budget, 0.50, min_evidence_count=constraints.min_evidence_count
+                    )[0],
                 ),
             }
             for key, (pool_len, sel) in selections.items():

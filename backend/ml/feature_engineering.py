@@ -416,6 +416,153 @@ def split_chronologically(
     )
 
 
+def compute_creator_recent_average_baseline(
+    snapshots_df: pd.DataFrame,
+    targets_df: pd.DataFrame,
+    window_size: int = 5,
+    min_age_days: float = 5.0,
+    max_age_days: float = 9.0,
+    ideal_age_days: float = 7.0,
+) -> pd.DataFrame:
+    """Compute strictly causal Creator Recent Average baseline respecting the 5-9d target window.
+
+    For each target post `(video_id, creator_id, published_at)`:
+    1. Consider only snapshots belonging to `creator_id` with `video_id != target.video_id`.
+    2. Enforce both `snap.published_at <= target.published_at` and
+       `compute_effective_observation_time(snap.observed_at) <= target.published_at`
+       (midnight `00:00:00Z` observation dates are clamped to `23:59:59Z` so same-day
+       snapshots cannot leak into posts published earlier that calendar date).
+    3. Restrict candidate snapshots to the target observation window `[min_age_days, max_age_days]`,
+       selecting per prior video the snapshot closest to `ideal_age_days` strictly among
+       snapshots already observable at `target.published_at`.
+    4. Sort eligible historical posts chronologically and take the arithmetic mean of up to
+       the `window_size` (default 5) most recent post outcomes.
+    5. When zero eligible historical 5-9d outcomes exist, leave the prediction `NaN` and mark
+       `baseline_available = False` (never substitute global averages).
+    """
+    if window_size < 1:
+        raise ValueError("window_size must be >= 1.")
+
+    required_snap_cols = {"video_id", "creator_id", "published_at", "observed_at", "view_count"}
+    missing_snap = required_snap_cols - set(snapshots_df.columns)
+    if missing_snap:
+        raise ValueError(f"snapshots_df missing required columns: {sorted(missing_snap)}")
+
+    required_tgt_cols = {"video_id", "creator_id", "published_at"}
+    missing_tgt = required_tgt_cols - set(targets_df.columns)
+    if missing_tgt:
+        raise ValueError(f"targets_df missing required columns: {sorted(missing_tgt)}")
+
+    if targets_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "video_id",
+                "creator_id",
+                "baseline_predicted_views",
+                "baseline_available",
+                "baseline_history_post_count",
+                "baseline_exclusion_reason",
+            ]
+        )
+
+    snaps = snapshots_df.copy()
+    snaps["_vid"] = snaps["video_id"].astype(str)
+    snaps["_cid"] = snaps["creator_id"].astype(str)
+    snaps["_pub_ts"] = pd.to_datetime(snaps["published_at"], utc=True)
+    snaps["_obs_ts"] = pd.to_datetime(snaps["observed_at"], utc=True)
+    snaps["_eff_obs"] = compute_effective_observation_time(snaps["_obs_ts"])
+    snaps["_age_days"] = (snaps["_obs_ts"] - snaps["_pub_ts"]).dt.total_seconds() / 86400.0
+    snaps["_views"] = pd.to_numeric(snaps["view_count"], errors="coerce")
+
+    valid_all_snaps = snaps.loc[snaps["_views"].notna()].copy()
+    all_by_creator: dict[str, pd.DataFrame] = {
+        str(cid): grp.sort_values(["_eff_obs", "_pub_ts", "_vid"]).reset_index(drop=True)
+        for cid, grp in valid_all_snaps.groupby("_cid", sort=False)
+    }
+
+    win_snaps = valid_all_snaps.loc[
+        (valid_all_snaps["_age_days"] >= min_age_days)
+        & (valid_all_snaps["_age_days"] <= max_age_days)
+    ].copy()
+    win_snaps["_dist_to_target"] = (win_snaps["_age_days"] - ideal_age_days).abs()
+    win_by_creator: dict[str, pd.DataFrame] = {
+        str(cid): grp.reset_index(drop=True)
+        for cid, grp in win_snaps.groupby("_cid", sort=False)
+    }
+
+    out_rows: list[dict[str, Any]] = []
+    tgt_pub_series = pd.to_datetime(targets_df["published_at"], utc=True)
+
+    for raw_vid, raw_cid, raw_pub in zip(
+        targets_df["video_id"],
+        targets_df["creator_id"],
+        tgt_pub_series,
+        strict=True,
+    ):
+        t_vid = str(raw_vid)
+        cid = str(raw_cid)
+        t_pub = pd.Timestamp(raw_pub)
+
+        c_win = win_by_creator.get(cid)
+        if c_win is not None and not c_win.empty:
+            elig_snaps = c_win.loc[
+                (c_win["_vid"] != t_vid)
+                & (c_win["_pub_ts"] <= t_pub)
+                & (c_win["_eff_obs"] <= t_pub)
+            ]
+        else:
+            elig_snaps = pd.DataFrame()
+
+        if not elig_snaps.empty:
+            per_vid = (
+                elig_snaps.sort_values(
+                    ["_vid", "_dist_to_target", "_obs_ts", "_views"],
+                    kind="mergesort",
+                )
+                .drop_duplicates(subset=["_vid"], keep="first")
+                .sort_values(["_pub_ts", "_eff_obs", "_vid"], kind="mergesort")
+            )
+            recent = per_vid.tail(window_size)
+            pred_val = float(np.mean(recent["_views"].to_numpy(dtype=float)))
+            out_rows.append(
+                {
+                    "video_id": t_vid,
+                    "creator_id": cid,
+                    "baseline_predicted_views": pred_val,
+                    "baseline_available": True,
+                    "baseline_history_post_count": len(recent),
+                    "baseline_exclusion_reason": None,
+                }
+            )
+        else:
+            c_all = all_by_creator.get(cid)
+            has_any_prior_snap = bool(
+                c_all is not None
+                and not c_all.loc[
+                    (c_all["_vid"] != t_vid)
+                    & (c_all["_pub_ts"] <= t_pub)
+                    & (c_all["_eff_obs"] <= t_pub)
+                ].empty
+            )
+            reason = (
+                "prior_snapshots_lack_observable_5_to_9d_outcome"
+                if has_any_prior_snap
+                else "no_prior_observed_posts"
+            )
+            out_rows.append(
+                {
+                    "video_id": t_vid,
+                    "creator_id": cid,
+                    "baseline_predicted_views": np.nan,
+                    "baseline_available": False,
+                    "baseline_history_post_count": 0,
+                    "baseline_exclusion_reason": reason,
+                }
+            )
+
+    return pd.DataFrame(out_rows)
+
+
 def dataset_exists(data_dir: Path) -> bool:
     """Check whether the processed historical YouTube dataset artifact exists."""
     return (

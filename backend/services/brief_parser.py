@@ -30,7 +30,19 @@ KNOWN_CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Sports": ("sports", "cricket", "football", "fitness", "running", "athlete"),
     "Autos & Vehicles": ("auto", "car", "bike", "ev", "vehicle", "motorcycle"),
     "Travel & Events": ("travel", "tourism", "trip", "hotel", "flight"),
+    "Pets & Animals": ("pets", "pet care", "animals", "dog", "cat"),
 }
+
+NEGATIVE_CLAUSE_RE = re.compile(
+    r"\b(?:avoid|exclude|excluding|without|no|not)\s+([^.;!\n]+)",
+    flags=re.IGNORECASE,
+)
+
+BRAND_CONSTRAINT_PATTERNS: list[tuple[str, str]] = [
+    (r"\b(?:family[-\s]?safe|family friendly|clean content|kid[-\s]?friendly|brand[-\s]?safe)\b", "family_safe"),
+    (r"\b(?:high[-\s]?trust|verified|credible|authentic|trustworthy|low controversy)\b", "high_trust"),
+    (r"\b(?:avoid controvers|non[-\s]?political|no politics)\b", "avoid_controversial_news"),
+]
 
 
 def extract_budget_inr(text: str) -> float | None:
@@ -69,11 +81,56 @@ def extract_budget_inr(text: str) -> float | None:
     return None
 
 
-def extract_categories(text: str) -> list[str]:
+def extract_excluded_topics(text: str) -> list[str]:
+    """Extract explicitly negated or excluded content categories from brief/revision clauses."""
+    excluded: list[str] = []
+    for match in NEGATIVE_CLAUSE_RE.finditer(text):
+        clause = match.group(1).lower()
+        # Ignore creator ID exclusions (e.g. 'exclude CR-101')
+        clause_no_ids = re.sub(r"\bcr-\d+\b", "", clause, flags=re.IGNORECASE)
+        for category, keywords in KNOWN_CATEGORY_KEYWORDS.items():
+            cat_match = category.lower() in clause_no_ids or any(
+                re.search(rf"\b{re.escape(kw)}\b", clause_no_ids) for kw in keywords
+            )
+            if cat_match and category not in excluded:
+                excluded.append(category)
+    return excluded
+
+
+def extract_brand_constraints(text: str) -> list[str]:
     lowered = text.lower()
+    constraints: list[str] = []
+    for pattern, label in BRAND_CONSTRAINT_PATTERNS:
+        if re.search(pattern, lowered) and label not in constraints:
+            constraints.append(label)
+    return constraints
+
+
+def extract_target_audience(text: str) -> str | None:
+    match = re.search(
+        r"\bfor\s+([a-z0-9\s\-]{4,60}?)(?=\s+(?:in\s+india|with\s+a?\s*budget|our\s+budget)|[.,;!]|$)",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if match:
+        candidate = re.sub(r"\s+", " ", match.group(1)).strip(" ,.-")
+        # Filter out generic non-audience matches
+        if candidate and not re.match(r"^(?:awareness|engagement|reach|launch|india|campaign)\b", candidate, re.IGNORECASE):
+            return candidate[:80]
+    return None
+
+
+def extract_categories(text: str) -> list[str]:
+    excluded = set(extract_excluded_topics(text))
+    # Strip negative clauses so avoided topics are not mistagged as positive targets
+    positive_text = NEGATIVE_CLAUSE_RE.sub(" ", text).lower()
     matched: list[str] = []
     for category, keywords in KNOWN_CATEGORY_KEYWORDS.items():
-        if any(re.search(rf"\b{re.escape(kw)}\b", lowered) for kw in keywords):
+        if category in excluded:
+            continue
+        if category.lower() in positive_text or any(
+            re.search(rf"\b{re.escape(kw)}\b", positive_text) for kw in keywords
+        ):
             matched.append(category)
     return matched
 
@@ -157,6 +214,9 @@ class BriefParser:
             explicit_budget_inr if explicit_budget_inr is not None else extract_budget_inr(brief_text)
         )
         categories = extract_categories(brief_text)
+        excluded_topics = extract_excluded_topics(brief_text)
+        brand_constraints = extract_brand_constraints(brief_text)
+        target_audience = extract_target_audience(brief_text)
         risk_tolerance = extract_risk_tolerance(brief_text)
         max_creators = (
             explicit_max_creators if explicit_max_creators is not None else extract_max_creators(brief_text)
@@ -167,12 +227,17 @@ class BriefParser:
             notes.append("No explicit INR budget detected in brief; caller must supply budget_inr or specify ₹/lakh amount.")
         if not categories:
             notes.append("No specific category matched; planner will evaluate across all eligible dataset categories.")
+        if excluded_topics:
+            notes.append(f"Excluded content categories detected: {', '.join(excluded_topics)}.")
 
         objective = brief_text.strip().split(".")[0].strip()[:240]
         return ParsedBrief(
             raw_brief=brief_text,
             objective=objective or "Optimize INR creator budget allocation for near-seven-day views.",
             target_categories=categories,
+            excluded_topics=excluded_topics,
+            brand_constraints=brand_constraints,
+            target_audience=target_audience,
             budget_inr=detected_budget,
             risk_tolerance=risk_tolerance,  # type: ignore[arg-type]
             max_creators=max_creators,
@@ -258,6 +323,9 @@ class BriefParser:
             raw_brief=f"{original_brief}\n[Revision]: {revision_instruction}",
             objective=base.objective,
             target_categories=new_categories,
+            excluded_topics=sorted(set(base.excluded_topics) | set(extract_excluded_topics(revision_instruction))),
+            brand_constraints=sorted(set(base.brand_constraints) | set(extract_brand_constraints(revision_instruction))),
+            target_audience=base.target_audience,
             budget_inr=round(float(new_budget), 2),
             risk_tolerance=new_risk,  # type: ignore[arg-type]
             excluded_creator_ids=sorted(excluded),

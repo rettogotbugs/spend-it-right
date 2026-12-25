@@ -46,6 +46,10 @@ from schemas import (
     RejectedCreatorSummary,
 )
 from services.brief_parser import BriefParser, extract_question_creator
+from services.coordination import (
+    COORDINATION_PRECEDENCE_SUMMARY,
+    build_creator_coordination,
+)
 from services.narrative import build_executive_summary
 
 
@@ -404,18 +408,41 @@ class CampaignOrchestrator:
         sel_map = {c.creator_id.upper(): c for c in selected_creators}
         if cid in sel_map:
             c = sel_map[cid]
-            return f"{cid} was selected: {c.selection_reason} ({c.scoring_explanation})"
+            coord = c.coordination
+            if coord is not None:
+                extra = (
+                    f" Coordination: status={coord.final_decision_status} ({coord.decision_precedence_level}). "
+                    + (f"Disagreement resolved: {coord.disagreement_summary} " if coord.disagreement_summary else "")
+                    + f"{coord.decision_rationale} To change: {coord.what_could_change_decision}"
+                )
+            else:
+                extra = f" ({c.scoring_explanation})"
+            return f"{cid} was selected: {c.selection_reason}{extra}"
         if cid in full_rejected_by_id:
             r = full_rejected_by_id[cid]
+            coord = r.coordination
+            if coord is not None:
+                extra = (
+                    f" Final status={coord.final_decision_status}. "
+                    f"Trend Scout: {coord.trend_assessment} "
+                    f"Influencer Intel: {coord.intel_assessment} "
+                    f"Campaign Auditor: {coord.auditor_assessment} "
+                    + (f"Disagreement: {coord.disagreement_summary} " if coord.disagreement_summary else "")
+                    + f"Why: {coord.decision_rationale} To change: {coord.what_could_change_decision}"
+                )
+            else:
+                note = f" Auditor: {r.auditor_summary}" if r.auditor_summary else ""
+                extra = note
             return (
                 f"{cid} ({r.primary_category}) was rejected ({r.rejection_reason}); "
-                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}."
+                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}.{extra}"
             )
         if fallback_rejected_by_id and cid in fallback_rejected_by_id:
             r = fallback_rejected_by_id[cid]
+            note = f" Auditor: {r.auditor_summary}" if r.auditor_summary else ""
             return (
                 f"{cid} ({r.primary_category}) was previously rejected ({r.rejection_reason}); "
-                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}."
+                f"simulated fee ₹{r.estimated_fee_inr:,.0f}, adjusted value {r.adjusted_value:,.0f}.{note}"
             )
         return f"{cid} was not in the active candidate pool for the current campaign filters."
 
@@ -470,6 +497,7 @@ class CampaignOrchestrator:
 
         trend_report = self._trend_agent.analyze(parsed_brief, as_of_utc=latest_cutoff)
         trend_by_topic = {str(f["topic"]): float(f["momentum_score"]) for f in trend_report.findings}
+        trend_finding_by_topic = {str(f["topic"]): f for f in trend_report.findings}
 
         intel_report = self._intel_agent.analyze(parsed_brief, cand_rows)
         intel_by_id = {str(f["creator_id"]): f for f in intel_report.findings}
@@ -480,12 +508,16 @@ class CampaignOrchestrator:
         pricing_cfg = load_pricing_config()
         price_by_id: dict[str, Any] = {}
         scored_candidates: list[ScoredCandidate] = []
+        scored_by_id: dict[str, ScoredCandidate] = {}
+
+        p50_vals = [float(f["predicted_views_median"]) for f in intel_by_id.values() if f.get("predicted_views_median") is not None]
+        cohort_median_p50 = float(sorted(p50_vals)[len(p50_vals) // 2]) if p50_vals else 800_000.0
 
         for row in cand_rows:
             cid = str(row["creator_id"])
             intel = intel_by_id.get(cid)
             audit = audit_by_id.get(cid)
-            if intel is None or audit is None:
+            if audit is None:
                 continue
 
             price_res = self._simulate_creator_price(
@@ -500,12 +532,16 @@ class CampaignOrchestrator:
             cat_name = str(row["primary_category"])
             trend_score = trend_by_topic.get(cat_name, 0.50)
 
+            p_low = float(intel["predicted_views_low"]) if intel is not None else 0.0
+            p_med = float(intel["predicted_views_median"]) if intel is not None else 0.0
+            p_high = float(intel["predicted_views_high"]) if intel is not None else 0.0
+
             scored = score_creator_candidate(
                 creator_id=cid,
                 primary_category=cat_name,
-                predicted_views_low=float(intel["predicted_views_low"]),
-                predicted_views_median=float(intel["predicted_views_median"]),
-                predicted_views_high=float(intel["predicted_views_high"]),
+                predicted_views_low=p_low,
+                predicted_views_median=p_med,
+                predicted_views_high=p_high,
                 historical_baseline_views=row.get("prev_all_median_views"),
                 estimated_fee_inr=price_res.estimated_fee_inr,
                 campaign_fit_score=float(audit["campaign_fit_score"]),
@@ -517,6 +553,7 @@ class CampaignOrchestrator:
                 audit_notes=list(audit["audit_notes"]),
             )
             scored_candidates.append(scored)
+            scored_by_id[cid] = scored
 
         constraints = OptimizationConstraints(
             max_spend_share_per_creator=max_spend_share_per_creator,
@@ -537,10 +574,41 @@ class CampaignOrchestrator:
         selected_creators: list[AllocatedCreator] = []
         for s in alloc.selected:
             pr = price_by_id[s.creator_id]
+            aud = audit_by_id.get(s.creator_id, {})
+            tf = trend_finding_by_topic.get(s.primary_category)
+            trend_mult = 0.85 + 0.30 * s.trend_score
+            if tf is not None:
+                t_cls = str(tf.get("trend_classification", tf.get("momentum_direction", "stable")))
+                t_gr = float(tf.get("estimated_growth_pct", tf.get("historical_growth_pct", 0.0)))
+                t_fc = float(tf.get("forecast_median_views", 0.0))
+                t_hz = int(tf.get("forecast_horizon_weeks", 4))
+                trend_note = (
+                    f"trend={t_cls} ({t_gr:+.1f}%, +{t_hz}w forecast {t_fc:,.0f} views, "
+                    f"score {s.trend_score:.2f} -> {trend_mult:.2f}x)"
+                )
+            else:
+                trend_note = f"trend score {s.trend_score:.2f} -> {trend_mult:.2f}x"
+            aud_suit = str(aud.get("suitability_classification", "potential_fit"))
+            aud_trust = str(aud.get("trust_classification", "no_significant_anomaly"))
             sel_reason = (
                 f"Selected by knapsack optimizer for {s.primary_category} ({s.roi_proxy:.2f} adj-views/₹; "
-                f"fit {s.campaign_fit_score:.2f}, trend {s.trend_score:.2f}, reliability {s.reliability_score:.2f}, "
-                f"simulated fee ₹{s.estimated_fee_inr:,.0f})."
+                f"fit {s.campaign_fit_score:.2f} [{aud_suit}], {trend_note}, "
+                f"reliability {s.reliability_score:.2f} [{aud_trust}], simulated fee ₹{s.estimated_fee_inr:,.0f})."
+            )
+            creator_lims = list(s.limitations)
+            if aud_trust == "review_recommended":
+                creator_lims.append(
+                    "Audit warning: statistical engagement/shift outlier flagged for human review (not proof of manipulation)."
+                )
+            coord_sel = build_creator_coordination(
+                scored=s,
+                brief=parsed_brief,
+                trend_finding=tf,
+                intel_finding=intel_by_id.get(s.creator_id),
+                audit_finding=aud if aud else None,
+                is_selected=True,
+                rejection_reason=None,
+                cohort_median_p50=cohort_median_p50,
             )
             selected_creators.append(
                 AllocatedCreator(
@@ -566,20 +634,53 @@ class CampaignOrchestrator:
                     selection_reason=sel_reason,
                     scoring_explanation=s.scoring_explanation,
                     price_calculation_explanation=pr.price_calculation_explanation,
-                    limitations=s.limitations,
+                    limitations=creator_lims,
+                    coordination=coord_sel,
                 )
             )
 
-        all_rejected_sorted = [
-            RejectedCreatorSummary(
-                creator_id=r.creator_id,
-                primary_category=r.primary_category,
-                estimated_fee_inr=r.estimated_fee_inr,
-                adjusted_value=r.adjusted_value,
-                rejection_reason=r.rejection_reason,
+        all_rejected_sorted = []
+        for r in sorted(alloc.rejected, key=lambda x: (-x.adjusted_value, x.creator_id)):
+            aud = audit_by_id.get(r.creator_id, {})
+            aud_notes = list(aud.get("audit_notes") or [])
+            aud_summary = None
+            if aud:
+                aud_summary = (
+                    f"trust={aud.get('trust_classification')}, "
+                    f"suitability={aud.get('suitability_classification')}"
+                    + (f" — {aud_notes[0]}" if aud_notes else "")
+                )
+            sc_obj = scored_by_id.get(r.creator_id)
+            intel_obj = intel_by_id.get(r.creator_id)
+            tf_rej = trend_finding_by_topic.get(r.primary_category)
+            coord_rej = (
+                build_creator_coordination(
+                    scored=sc_obj,
+                    brief=parsed_brief,
+                    trend_finding=tf_rej,
+                    intel_finding=intel_obj,
+                    audit_finding=aud if aud else None,
+                    is_selected=False,
+                    rejection_reason=r.rejection_reason,
+                    cohort_median_p50=cohort_median_p50,
+                )
+                if sc_obj is not None
+                else None
             )
-            for r in sorted(alloc.rejected, key=lambda x: (-x.adjusted_value, x.creator_id))
-        ]
+            all_rejected_sorted.append(
+                RejectedCreatorSummary(
+                    creator_id=r.creator_id,
+                    primary_category=r.primary_category,
+                    estimated_fee_inr=r.estimated_fee_inr,
+                    adjusted_value=r.adjusted_value,
+                    rejection_reason=r.rejection_reason,
+                    auditor_summary=aud_summary,
+                    predicted_views_low=float(intel_obj["predicted_views_low"]) if intel_obj is not None else None,
+                    predicted_views_median=float(intel_obj["predicted_views_median"]) if intel_obj is not None else None,
+                    predicted_views_high=float(intel_obj["predicted_views_high"]) if intel_obj is not None else None,
+                    coordination=coord_rej,
+                )
+            )
         rejected_creators = all_rejected_sorted[:30]
         full_rejected_by_id = {r.creator_id.upper(): r for r in all_rejected_sorted}
 
@@ -589,6 +690,7 @@ class CampaignOrchestrator:
             budget_inr=budget_inr,
             max_spend_share_per_creator=max_spend_share_per_creator,
             max_creators=parsed_brief.max_creators,
+            min_evidence_count=constraints.min_evidence_count,
         )
         base_pred_med = round(float(sum(c.predicted_views_median for c in base_sel)), 1)
         delta_pct = (
@@ -641,7 +743,12 @@ class CampaignOrchestrator:
             rejected_creators=rejected_creators,
             baseline_comparison=baseline_comp,
             agent_reports=[trend_report, intel_report, auditor_report],
-            optimization_explanation=alloc.optimization_explanation,
+            optimization_explanation=(
+                f"{alloc.optimization_explanation} Trend Scout incorporated causal +4w category forecasts "
+                f"across {len({s.primary_category for s in selected_creators})} selected category/categories "
+                f"(bounded 0.85x–1.15x)."
+            ),
+            coordination_policy_notes=COORDINATION_PRECEDENCE_SUMMARY,
             pricing_assumptions=pricing_assumptions,
             executive_summary=exec_summary,
             limitations=[

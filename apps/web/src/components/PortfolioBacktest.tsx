@@ -129,7 +129,7 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="mt-3.5 grid grid-cols-2 gap-3.5 text-xs tabular-nums">
+                  <div className="mt-3.5 grid grid-cols-2 gap-3.5 text-xs tabular-nums sm:grid-cols-3">
                     <div>
                       <span className="text-[#5A6573]">Total Simulated Spend</span>
                       <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
@@ -137,10 +137,22 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#5A6573]">Observed / Selected Slots</span>
+                      <span className="text-[#5A6573]">Unallocated Budget</span>
+                      <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
+                        {formatInr(opt.total_unallocated_inr)}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#5A6573]">Observed / Selected</span>
                       <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
                         {opt.total_observed_posts} / {opt.total_selected_slots} (
                         {formatPct(opt.portfolio_observation_coverage, 1)})
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#5A6573]">Unique Creators</span>
+                      <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
+                        {opt.unique_selected_creators ?? opt.total_selected_slots}
                       </p>
                     </div>
                     <div>
@@ -159,10 +171,17 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-5">
-                  <p className="text-xs font-semibold text-[#19212B]">
-                    {proxy.strategy_name ?? "Top Historical Reach (Proxy)"}
-                  </p>
-                  <div className="mt-3.5 grid grid-cols-2 gap-3.5 text-xs tabular-nums">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#19212B]">
+                      {proxy.strategy_name ?? bt.subscriber_baseline_status.proxy_strategy_name}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-[#E8DCBA] bg-[#F5EFD9] px-2.5 py-0.5 text-[10px] font-semibold text-[#8C611A]">
+                      {bt.subscriber_baseline_status.subscriber_baseline_available
+                        ? "True Subscriber Ranking"
+                        : "Reach Proxy (No Followers Data)"}
+                    </span>
+                  </div>
+                  <div className="mt-3.5 grid grid-cols-2 gap-3.5 text-xs tabular-nums sm:grid-cols-3">
                     <div>
                       <span className="text-[#5A6573]">Total Simulated Spend</span>
                       <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
@@ -170,10 +189,22 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#5A6573]">Observed / Selected Slots</span>
+                      <span className="text-[#5A6573]">Unallocated Budget</span>
+                      <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
+                        {formatInr(proxy.total_unallocated_inr)}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#5A6573]">Observed / Selected</span>
                       <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
                         {proxy.total_observed_posts} / {proxy.total_selected_slots} (
                         {formatPct(proxy.portfolio_observation_coverage, 1)})
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#5A6573]">Unique Creators</span>
+                      <p className="mt-0.5 text-sm font-semibold text-[#19212B]">
+                        {proxy.unique_selected_creators ?? proxy.total_selected_slots}
                       </p>
                     </div>
                     <div>
@@ -190,6 +221,26 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                     </div>
                   </div>
                 </div>
+              </div>
+
+              {/* API-driven explanation: Reach Proxy vs True Most-Followed Creators */}
+              <div className="rounded-xl border border-[#E7EBF0] bg-[#F7F9FC] p-4 text-xs text-[#5A6573]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-[#19212B]">
+                    Why &ldquo;{bt.subscriber_baseline_status.proxy_strategy_name}&rdquo; is Used Instead of Most-Followed Creators
+                  </p>
+                  <span className="font-mono text-[11px] text-[#788391]">
+                    subscriber_baseline_available:{" "}
+                    {String(bt.subscriber_baseline_status.subscriber_baseline_available)}
+                  </span>
+                </div>
+                <p className="mt-1.5 leading-relaxed">{bt.subscriber_baseline_status.reason}</p>
+                {bt.subscriber_baseline_status.missing_data_requirement && (
+                  <p className="mt-1 text-[11px] text-[#788391]">
+                    <strong>Data required for true follower comparison:</strong>{" "}
+                    {bt.subscriber_baseline_status.missing_data_requirement}
+                  </p>
+                )}
               </div>
 
               {/* Cutoff Chart */}
@@ -252,6 +303,7 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                       <th className="px-3 py-2.5 text-right font-medium">Opt Spend</th>
                       <th className="px-3 py-2.5 text-right font-medium">Opt Observed</th>
                       <th className="px-3 py-2.5 text-right font-medium">Opt Views/₹1K</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Proxy Spend</th>
                       <th className="px-3 py-2.5 text-right font-medium">Proxy Observed</th>
                       <th className="px-3 py-2.5 text-right font-medium">Proxy Views/₹1K</th>
                     </tr>
@@ -274,6 +326,9 @@ export const PortfolioBacktest: React.FC<PortfolioBacktestProps> = ({
                         </td>
                         <td className="px-3 py-2.5 text-right font-semibold text-[#1C588C] tabular-nums">
                           {c.optimized.realized_views_per_1000_inr.toLocaleString()}
+                        </td>
+                        <td className="px-3 py-2.5 text-right text-[#19212B] tabular-nums">
+                          {formatInr(c.baseline_proxy.allocated_inr)}
                         </td>
                         <td className="px-3 py-2.5 text-right text-[#5A6573] tabular-nums">
                           {c.baseline_proxy.observed_post_count}/

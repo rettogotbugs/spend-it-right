@@ -87,6 +87,21 @@ const MOCK_PLAN_10L: CampaignPlanResponse = {
       scoring_explanation: "Deterministic knapsack pick.",
       price_calculation_explanation: "Simulated INR CPM fee ₹5,00,000.",
       limitations: ["Trending cohort bias applies."],
+      coordination: {
+        trend_assessment: "Education: rising (+11.4% EWMA trajectory, +4w forecast 1,240,000 views/wk -> 1.07x multiplier).",
+        intel_assessment: "CatBoost P50 7,500,000 near-7d views (CQR interval 3,500,000–14,000,000).",
+        auditor_assessment: "Trust=review_recommended, Suitability=strong_fit, Eligibility=review_required.",
+        disagreement_detected: true,
+        disagreement_type: "trend_and_intel_vs_audit_anomaly",
+        disagreement_summary:
+          "Trend Scout (rising) and Influencer Intel (7,500,000 P50 views) look positive, but Campaign Auditor flagged statistical_like_ratio_outlier for review.",
+        final_decision_status: "recommended_with_review",
+        decision_precedence_level: "B_evidence_and_audit_risk",
+        decision_rationale:
+          "Selected with 0.85x audit & 0.85x reliability moderation under balanced ROI optimization.",
+        what_could_change_decision:
+          "Manager confirmation or exclusion via Decision Copilot triggers immediate recalculation.",
+      },
     },
     {
       creator_id: "CR-1627",
@@ -121,6 +136,21 @@ const MOCK_PLAN_10L: CampaignPlanResponse = {
       estimated_fee_inr: 300_000,
       adjusted_value: 0,
       rejection_reason: "hard_incompatibility_or_zero_value",
+      predicted_views_low: 1_100_000,
+      predicted_views_median: 2_200_000,
+      predicted_views_high: 4_100_000,
+      coordination: {
+        trend_assessment: "Gaming: rising (+18.0% EWMA trajectory).",
+        intel_assessment: "CatBoost P50 2,200,000 near-7d views.",
+        auditor_assessment: "Trust=explicit_conflict, Suitability=conflict_with_explicit_constraints.",
+        disagreement_detected: true,
+        disagreement_type: "trend_or_intel_vs_brand_conflict",
+        disagreement_summary: "Trend/prediction signals cannot override explicit campaign/topic conflict for Gaming.",
+        final_decision_status: "not_eligible",
+        decision_precedence_level: "A_hard_constraint",
+        decision_rationale: "Precedence A (Hard Constraint): Gaming excluded by brief target constraints.",
+        what_could_change_decision: "Relax target_categories or excluded_topics.",
+      },
     },
   ],
   baseline_comparison: {
@@ -136,9 +166,25 @@ const MOCK_PLAN_10L: CampaignPlanResponse = {
   agent_reports: [
     {
       agent_name: "Trend Scout",
-      summary: "Education is steady (+4.2%).",
-      findings: [{ topic: "Education", momentum_direction: "steady", historical_growth_pct: 4.2, evidence_count: 180 }],
-      evidence: ["Evaluated 15 categories."],
+      summary: "Education is rising (+11.4% EWMA trajectory).",
+      findings: [
+        {
+          topic: "Education",
+          category_name: "Education",
+          momentum_direction: "rising",
+          trend_classification: "rising",
+          historical_growth_pct: 4.2,
+          estimated_growth_pct: 11.4,
+          forecast_horizon_weeks: 4,
+          forecast_median_views: 1_240_000,
+          forecast_low_views: 720_000,
+          forecast_high_views: 2_140_000,
+          evidence_count: 180,
+          historical_observations_used: 180,
+          data_provenance: "weekly_topic_data.csv (180 observed / 192 calendar weeks)",
+        },
+      ],
+      evidence: ["Evaluated 15 YouTube India Trending categories."],
       confidence: 0.85,
       limitations: ["Trending list only."],
     },
@@ -153,7 +199,18 @@ const MOCK_PLAN_10L: CampaignPlanResponse = {
     {
       agent_name: "Campaign Auditor",
       summary: "Audited 240 creators.",
-      findings: [{ creator_id: "CR-2748", flags: ["ordinary_variation_clear"], audit_notes: [] }],
+      findings: [
+        {
+          creator_id: "CR-2748",
+          trust_classification: "no_significant_anomaly",
+          suitability_classification: "strong_fit",
+          flags: ["ordinary_variation_clear"],
+          anomaly_signals: [],
+          audit_notes: [],
+          suitability_evidence: ["Primary category matches brief targets ['Education']."],
+          missing_metadata: ["Full video audio/visuals omitted."],
+        },
+      ],
       evidence: ["Cohort medians checked."],
       confidence: 0.84,
       limitations: ["Statistical audit only."],
@@ -212,19 +269,79 @@ const MOCK_REPORT: ModelReportResponse = {
   test_size: 1207,
   model_comparisons: [
     {
-      model_name: "CatBoost Quantile (P50, All Test)",
+      model_name: "CatBoost Strict v2 (P50, All Test)",
       split: "chronological_test",
-      mae: 4_753_852,
-      rmse: 11_671_858,
-      rmsle: 0.7459,
-      r2: 0.3419,
-      r2_log: 0.5851,
-      mape_pct: 83.29,
-      median_ae: 1_553_070,
-      spearman_rho: 0.7986,
+      mae: 4_796_962,
+      rmse: 11_839_174,
+      rmsle: 0.769,
+      r2: 0.3229,
+      r2_log: 0.559,
+      mape_pct: 78.9,
+      median_ae: 1_523_895,
+      spearman_rho: 0.7713,
       sample_size: 1207,
     },
   ],
+  recent_average_comparison: {
+    baseline_name: "Creator Recent 5-Post Average (5-9d Target Window)",
+    window_size: 5,
+    target_window_days: "5.0-9.0 days post-publication",
+    observability_cutoff_policy:
+      "Same creator only, target excluded, date-only 00:00:00Z clamped to 23:59:59Z <= target.published_at.",
+    methodology_summary:
+      "Arithmetic mean of up to 5 recent observable 5-9d outcomes strictly before target publication.",
+    total_test_samples: 1207,
+    common_sample_size: 1043,
+    unavailable_sample_size: 164,
+    unavailable_cold_start_no_snapshots: 51,
+    unavailable_no_observable_5_to_9d_outcome: 113,
+    baseline_coverage_pct: 86.41,
+    covered_creators_count: 359,
+    total_test_creators_count: 474,
+    history_post_count_distribution: { "0": 164, "1": 97, "2": 71, "3": 64, "4": 63, "5": 748 },
+    catboost_all_test: {
+      mae: 4_796_962,
+      median_ae: 1_523_895,
+      rmse: 11_839_174,
+      rmsle: 0.769,
+      r2: 0.3229,
+      r2_log: 0.559,
+      mape_pct: 78.9,
+      spearman_rho: 0.7713,
+      sample_size: 1207,
+    },
+    catboost_common_subset: {
+      mae: 4_981_095,
+      median_ae: 1_550_328,
+      rmse: 11_739_828,
+      rmsle: 0.7398,
+      r2: 0.3463,
+      r2_log: 0.5827,
+      mape_pct: 74.76,
+      spearman_rho: 0.7878,
+      sample_size: 1043,
+    },
+    recent_average_baseline: {
+      mae: 4_933_612,
+      median_ae: 1_638_276,
+      rmse: 10_620_605,
+      rmsle: 0.7311,
+      r2: 0.465,
+      r2_log: 0.5926,
+      mape_pct: 88.31,
+      spearman_rho: 0.7907,
+      sample_size: 1043,
+    },
+    metric_deltas_catboost_minus_baseline: {
+      mae_diff: 47483.58,
+      median_ae_diff: -87947.73,
+      rmsle_diff: 0.008774,
+      r2_log_diff: -0.009838,
+      spearman_diff: -0.002956,
+    },
+    honest_takeaway:
+      "On the shared 1,043-post subset (86.41% coverage), Creator Recent Average outperforms CatBoost Strict v2 on MAE, RMSLE, log R², and Spearman ρ, while CatBoost covers 100% of test posts and provides CQR intervals.",
+  },
   calibration: {
     nominal_coverage: 0.8,
     empirical_coverage: 0.8277,
@@ -246,14 +363,39 @@ const MOCK_REPORT: ModelReportResponse = {
   llm_baseline: {
     provider: "none",
     model_id: null,
-    prompt_version: "llm_baseline_v1.0.0",
+    prompt_version: "llm_baseline_v2.1.0_strict_prepub",
+    prompt_hash: "ea86837fcd015a62c0bb77016e6a7432a74b392d51fd25e7587edf848a1ddf9a",
     temperature: 0.0,
-    sample_size: 200,
+    methodology_summary:
+      "Independent zero-shot predictions at temperature=0.0 from strict pre-publication history.",
+    missing_env_vars: ["LLM_PROVIDER (openai | gemini | anthropic)", "OPENAI_API_KEY"],
+    total_test_samples: 1207,
+    sample_size: 1207,
+    valid_prediction_count: 0,
+    failed_prediction_count: 0,
+    coverage_pct: 0.0,
     status: "pending_credentials",
     message: "LLM credentials are not configured.",
     metrics: null,
-    catboost_on_llm_subset: { mae: 4_053_642, median_ae: 1_350_872, rmsle: 0.6889, spearman_rho: 0.8075, sample_size: 200 },
-    recent_baseline_on_llm_subset: { mae: 5_306_667, median_ae: 1_875_458, rmsle: 1.4127, spearman_rho: 0.6012, sample_size: 190 },
+    catboost_on_llm_subset: {
+      mae: 4_796_962,
+      median_ae: 1_523_895,
+      rmsle: 0.769,
+      r2_log: 0.559,
+      spearman_rho: 0.7713,
+      sample_size: 1207,
+      coverage_pct: 100.0,
+    },
+    recent_baseline_on_llm_subset: {
+      mae: 4_933_612,
+      median_ae: 1_638_276,
+      rmsle: 0.7311,
+      r2_log: 0.5926,
+      spearman_rho: 0.7907,
+      sample_size: 1043,
+      coverage_pct: 86.41,
+    },
+    common_all_three: null,
   },
   segment_evaluation: {
     by_target_age_band: [
@@ -263,6 +405,80 @@ const MOCK_REPORT: ModelReportResponse = {
       { segment: "5_plus_prior_posts (stronger)", sample_size: 1088, empirical_coverage: 0.831, mae: 4_715_521, median_ae: 1_545_459, rmsle: 0.7257, spearman_rho: 0.8145 },
     ],
     by_category_top: [],
+  },
+  trend_evaluation: {
+    available: true,
+    topic_granularity: "15 YouTube India Trending content categories (not open-ended semantic topics)",
+    method_name: "Causal Log1p EWMA (alpha=0.25, fast/slow trajectory alpha=0.35/0.12)",
+    forecast_horizon_weeks: 4,
+    rolling_origins_count: 39,
+    origin_range_utc: {
+      first_origin: "2023-06-20T00:00:00+00:00",
+      last_origin: "2024-03-12T00:00:00+00:00",
+    },
+    categories_evaluated_count: 15,
+    categories_sufficient_cadence_count: 14,
+    categories_always_sufficient_count: 13,
+    categories_mixed_cadence: ["Category 29"],
+    mixed_category_origin_counts: { "Category 29": { sufficient_origins: 4, sparse_origins: 35 } },
+    categories_always_sparse: ["Pets & Animals"],
+    categories_sparse_or_insufficient: ["Category 29", "Pets & Animals"],
+    category_cadence_breakdown:
+      "15 total categories across 39 origins: 13 always sufficient, 1 mixed (Category 29), 1 always sparse (Pets & Animals).",
+    interval_evaluation: {
+      band_type: "uncalibrated_walk_forward_1step_residual_q80",
+      is_conformal_calibrated: false,
+      nominal_quantile_target_pct: 80.0,
+      covered_all: 1507,
+      total_all: 2047,
+      empirical_coverage_all_pct: 73.62,
+      covered_sufficient: 1480,
+      total_sufficient: 2015,
+      empirical_coverage_sufficient_pct: 73.45,
+      covered_1w: 382,
+      total_1w: 512,
+      empirical_coverage_1w_pct: 74.61,
+      mean_relative_width: 1.67,
+      note: "Uncalibrated walk-forward residual q80 bands achieve 73.62% out-of-time coverage.",
+    },
+    mae_delta_vs_naive_pct: -24.04,
+    mae_delta_vs_ma4_pct: -12.04,
+    model_comparisons: {
+      "Trend Scout (Log1p EWMA alpha=0.25)": {
+        overall: { mae: 358_321.1, rmse: 836_713.4, smape_pct: 40.81, mase: 0.6119, sample_size: 2047 },
+        sufficient_cadence_subset: { mae: 363_442.2, rmse: 845_775.4, smape_pct: 40.14, mase: 0.6119, sample_size: 1995 },
+        by_horizon: [
+          { horizon_weeks: 1, mae: 356_415.2, rmse: 827_346.6, smape_pct: 40.5, mase: 0.6087, sample_size: 512 },
+        ],
+      },
+      "Naive Baseline (Last Observed Week)": {
+        overall: { mae: 471_737.6, rmse: 1_106_387.4, smape_pct: 49.88, mase: 0.8064, sample_size: 2047 },
+        sufficient_cadence_subset: { mae: 480_177.2, rmse: 1_118_719.0, smape_pct: 49.26, mase: 0.8087, sample_size: 1995 },
+        by_horizon: [
+          { horizon_weeks: 1, mae: 454_476.3, rmse: 1_051_255.1, smape_pct: 48.03, mase: 0.7793, sample_size: 512 },
+        ],
+      },
+      "4-Week Moving Average Baseline": {
+        overall: { mae: 407_348.2, rmse: 926_510.9, smape_pct: 44.3, mase: 0.6815, sample_size: 2047 },
+        sufficient_cadence_subset: { mae: 413_413.2, rmse: 936_411.5, smape_pct: 43.75, mase: 0.6821, sample_size: 1995 },
+        by_horizon: [
+          { horizon_weeks: 1, mae: 400_983.5, rmse: 917_936.9, smape_pct: 43.54, mase: 0.6725, sample_size: 512 },
+        ],
+      },
+    },
+    limitations: ["Categories represent 15 YouTube India Trending content categories."],
+  },
+  auditor_evaluation: {
+    available: true,
+    ground_truth_labels_available: false,
+    used_trained_ml_classifier: false,
+    cutoff_utc: "2024-04-15T23:59:59+00:00",
+    cohort_evaluated_count: 2050,
+    min_peer_group_size: 15,
+    peer_fallback_creator_count: 4,
+    review_recommended_rate_pct: 8.2,
+    insufficient_evidence_rate_pct: 6.24,
+    limitations: ["Zero ground-truth fraud labels exist in IN_youtube_trending_data.csv."],
   },
   portfolio_backtest: [
     {
@@ -275,11 +491,13 @@ const MOCK_REPORT: ModelReportResponse = {
         subscriber_baseline_available: false,
         proxy_strategy_name: "Top Historical Reach (Proxy)",
         reason: "No historical subscriber counts in CSV.",
+        missing_data_requirement: "Requires verified point-in-time subscriber snapshots recorded <= cutoff.",
       },
       aggregate_summary: {
         optimized: {
           total_selected_slots: 40,
           total_observed_posts: 13,
+          unique_selected_creators: 25,
           portfolio_observation_coverage: 0.325,
           total_simulated_spend_inr: 7_958_000,
           total_unallocated_inr: 42_000,
@@ -290,6 +508,7 @@ const MOCK_REPORT: ModelReportResponse = {
           strategy_name: "Top Historical Reach (Proxy)",
           total_selected_slots: 24,
           total_observed_posts: 14,
+          unique_selected_creators: 8,
           portfolio_observation_coverage: 0.5833,
           total_simulated_spend_inr: 7_893_000,
           total_unallocated_inr: 107_000,
@@ -409,7 +628,15 @@ describe("SPEND IT RIGHT Frontend", () => {
     fireEvent.click(screen.getByLabelText("Inspect CR-2748"));
     expect(await screen.findByLabelText(/Creator details for CR-2748/i)).toBeInTheDocument();
     expect(screen.getByText(/High risk-adjusted ROI in Education/i)).toBeInTheDocument();
+    expect(screen.getByText(/Next-4w weekly category median forecast/i)).toBeInTheDocument();
+    expect(screen.getByText(/Three-Agent Coordination & Arbitration/i)).toBeInTheDocument();
+    expect(screen.getByText(/Disagreement Resolved:/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Close creator details"));
+
+    // Expand rejected candidates & check Decision Copilot reject suggestion
+    fireEvent.click(screen.getByRole("button", { name: /Inspect Top Rejected Candidates/i }));
+    expect(await screen.findByText(/Trend\/prediction signals cannot override explicit campaign\/topic conflict/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Why did you reject CR-009\?/i })).toBeInTheDocument();
 
     // Revise to ₹6 lakh via Decision Copilot
     const revInput = screen.getByLabelText("Revision instruction");
@@ -430,8 +657,32 @@ describe("SPEND IT RIGHT Frontend", () => {
     fireEvent.click(evidenceButtons[0]);
 
     expect(await screen.findByText(/Model Evidence & Calibration Report/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pending Credentials/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Does AI outperform a creator's own recent average\?/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /How does our trained model compare with an LLM\?/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/86\.41%/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/0\.7311/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/0\.7907/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Pending Credentials/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/82\.8%|82\.77%/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /Does Trend Scout forecast category trajectories better than simple baselines\?/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/-24\.04%/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mixed: Category 29/i)).toBeInTheDocument();
+    expect(screen.getByText(/Always sparse: Pets & Animals/i)).toBeInTheDocument();
+    expect(screen.getByText(/73\.6%/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /Rule-Based Numerical Trust & Metadata Suitability Audit/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/No Ground-Truth Fraud Labels/i)).toBeInTheDocument();
 
     // Navigate to Portfolio Backtest
     const backtestButtons = screen.getAllByRole("button", { name: /Portfolio Backtest/i });
@@ -441,6 +692,8 @@ describe("SPEND IT RIGHT Frontend", () => {
       await screen.findByText(/The underlying dataset contains trending videos rather than every published video/i)
     ).toBeInTheDocument();
     expect(screen.getAllByText(/Top Historical Reach \(Proxy\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Reach Proxy \(No Followers Data\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Requires verified point-in-time subscriber snapshots/i)).toBeInTheDocument();
   });
 
   it("classifies transient Render gateway errors separately from application 503 MODEL_NOT_READY", () => {

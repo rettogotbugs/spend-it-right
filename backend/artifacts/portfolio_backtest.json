@@ -9,22 +9,23 @@
     "subscriber_baseline_status": {
       "subscriber_baseline_available": false,
       "proxy_strategy_name": "Top Historical Reach (Proxy)",
-      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date."
+      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
+      "missing_data_requirement": "A true Most-Followed Creators Baseline requires verified point-in-time channel subscriber counts recorded on or before each decision cutoff t_cut across active candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus recovered 0/12 parseable pre-cutoff counts)."
     },
     "aggregate_summary": {
       "optimized": {
         "total_selected_slots": 107,
-        "total_observed_posts": 14,
-        "total_unobserved_slots": 93,
-        "unique_selected_creators": 52,
-        "unique_observed_creators": 11,
-        "unique_observed_videos": 14,
+        "total_observed_posts": 11,
+        "total_unobserved_slots": 96,
+        "unique_selected_creators": 53,
+        "unique_observed_creators": 8,
+        "unique_observed_videos": 11,
         "repeated_observed_videos": 0,
-        "portfolio_observation_coverage": 0.1308,
-        "total_simulated_spend_inr": 5999000.0,
-        "total_unallocated_inr": 1000.0,
-        "total_realized_gross_views": 187664478.0,
-        "realized_views_per_1000_inr": 31282.6
+        "portfolio_observation_coverage": 0.1028,
+        "total_simulated_spend_inr": 5998000.0,
+        "total_unallocated_inr": 2000.0,
+        "total_realized_gross_views": 152290272.0,
+        "realized_views_per_1000_inr": 25390.2
       },
       "baseline_proxy": {
         "strategy_name": "Top Historical Reach (Proxy)",
@@ -41,7 +42,7 @@
         "total_realized_gross_views": 364353875.0,
         "realized_views_per_1000_inr": 61030.8
       },
-      "views_per_1000_inr_delta_pct": -48.74
+      "views_per_1000_inr_delta_pct": -58.4
     },
     "cutoffs": [
       {
@@ -50,36 +51,36 @@
         "candidate_pool_size": 1630,
         "optimized": {
           "selected_creators": 20,
-          "allocated_inr": 1000000.0,
-          "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 133367783.3,
-          "observed_post_count": 3,
-          "unobserved_creator_count": 17,
-          "observation_coverage": 0.15,
-          "realized_gross_views": 39598749.0,
-          "realized_views_per_1000_inr": 39598.7,
+          "allocated_inr": 999000.0,
+          "unallocated_inr": 1000.0,
+          "predicted_gross_median_views": 127511303.0,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 18,
+          "observation_coverage": 0.1,
+          "realized_gross_views": 35524847.0,
+          "realized_views_per_1000_inr": 35560.4,
           "observed_creator_ids": [
             "CR-955",
-            "CR-1627",
-            "CR-2682"
+            "CR-1627"
           ],
           "unobserved_creator_ids": [
             "CR-353",
             "CR-4462",
-            "CR-3869",
-            "CR-3604",
-            "CR-720",
-            "CR-464",
+            "CR-3613",
             "CR-2092",
+            "CR-464",
             "CR-1037",
-            "CR-1869",
             "CR-022",
-            "CR-176",
             "CR-3791",
-            "CR-2722",
+            "CR-720",
+            "CR-2767",
+            "CR-1869",
+            "CR-1225",
+            "CR-176",
+            "CR-1051",
+            "CR-4508",
             "CR-4393",
             "CR-1110",
-            "CR-1248",
             "CR-4459"
           ]
         },
@@ -100,7 +101,7 @@
             "CR-1683"
           ]
         },
-        "paired_delta_views_per_1000_inr": 39598.7
+        "paired_delta_views_per_1000_inr": 35560.4
       },
       {
         "cutoff_utc": "2023-08-09T00:00:00+00:00",
@@ -110,33 +111,33 @@
           "selected_creators": 18,
           "allocated_inr": 1000000.0,
           "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 140944424.4,
-          "observed_post_count": 4,
-          "unobserved_creator_count": 14,
-          "observation_coverage": 0.2222,
-          "realized_gross_views": 63216440.0,
-          "realized_views_per_1000_inr": 63216.4,
+          "predicted_gross_median_views": 136672510.3,
+          "observed_post_count": 3,
+          "unobserved_creator_count": 15,
+          "observation_coverage": 0.1667,
+          "realized_gross_views": 34029195.0,
+          "realized_views_per_1000_inr": 34029.2,
           "observed_creator_ids": [
             "CR-2414",
             "CR-3604",
-            "CR-2051",
-            "CR-2855"
+            "CR-2051"
           ],
           "unobserved_creator_ids": [
-            "CR-3869",
+            "CR-4462",
             "CR-353",
             "CR-3965",
-            "CR-4109",
-            "CR-614",
-            "CR-2231",
             "CR-1037",
+            "CR-614",
             "CR-022",
+            "CR-2767",
+            "CR-1225",
+            "CR-2231",
+            "CR-4508",
             "CR-2844",
             "CR-4393",
             "CR-176",
-            "CR-2722",
             "CR-1110",
-            "CR-1248"
+            "CR-3511"
           ]
         },
         "baseline_proxy": {
@@ -156,22 +157,22 @@
             "CR-3718"
           ]
         },
-        "paired_delta_views_per_1000_inr": 63216.4
+        "paired_delta_views_per_1000_inr": 34029.2
       },
       {
         "cutoff_utc": "2023-09-23T00:00:00+00:00",
         "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
         "candidate_pool_size": 1624,
         "optimized": {
-          "selected_creators": 19,
-          "allocated_inr": 999000.0,
-          "unallocated_inr": 1000.0,
-          "predicted_gross_median_views": 132918580.5,
+          "selected_creators": 18,
+          "allocated_inr": 1000000.0,
+          "unallocated_inr": 0.0,
+          "predicted_gross_median_views": 130727653.3,
           "observed_post_count": 1,
-          "unobserved_creator_count": 18,
-          "observation_coverage": 0.0526,
+          "unobserved_creator_count": 17,
+          "observation_coverage": 0.0556,
           "realized_gross_views": 49332863.0,
-          "realized_views_per_1000_inr": 49382.2,
+          "realized_views_per_1000_inr": 49332.9,
           "observed_creator_ids": [
             "CR-955"
           ],
@@ -179,21 +180,20 @@
             "CR-4439",
             "CR-4462",
             "CR-353",
+            "CR-3965",
             "CR-614",
-            "CR-2428",
-            "CR-2855",
+            "CR-2051",
             "CR-2680",
             "CR-1037",
+            "CR-2428",
+            "CR-2855",
             "CR-022",
-            "CR-2085",
             "CR-2767",
-            "CR-2844",
             "CR-1225",
+            "CR-2844",
             "CR-176",
             "CR-2728",
-            "CR-4393",
-            "CR-1248",
-            "CR-1110"
+            "CR-1231"
           ]
         },
         "baseline_proxy": {
@@ -213,40 +213,41 @@
             "CR-3718"
           ]
         },
-        "paired_delta_views_per_1000_inr": 49382.2
+        "paired_delta_views_per_1000_inr": 49332.9
       },
       {
         "cutoff_utc": "2023-11-07T00:00:00+00:00",
         "evaluation_window_end_utc": "2023-12-22T00:00:00+00:00",
         "candidate_pool_size": 1637,
         "optimized": {
-          "selected_creators": 15,
-          "allocated_inr": 1000000.0,
-          "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 134332108.8,
+          "selected_creators": 16,
+          "allocated_inr": 999000.0,
+          "unallocated_inr": 1000.0,
+          "predicted_gross_median_views": 127239482.9,
           "observed_post_count": 1,
-          "unobserved_creator_count": 14,
-          "observation_coverage": 0.0667,
+          "unobserved_creator_count": 15,
+          "observation_coverage": 0.0625,
           "realized_gross_views": 560638.0,
-          "realized_views_per_1000_inr": 560.6,
+          "realized_views_per_1000_inr": 561.2,
           "observed_creator_ids": [
             "CR-2940"
           ],
           "unobserved_creator_ids": [
             "CR-323",
-            "CR-363",
             "CR-353",
-            "CR-3563",
-            "CR-614",
-            "CR-2134",
+            "CR-3814",
             "CR-2680",
             "CR-955",
-            "CR-2844",
-            "CR-2766",
+            "CR-614",
             "CR-1037",
             "CR-1225",
+            "CR-2767",
+            "CR-464",
+            "CR-3791",
+            "CR-2844",
+            "CR-2766",
             "CR-176",
-            "CR-2682"
+            "CR-471"
           ]
         },
         "baseline_proxy": {
@@ -267,7 +268,7 @@
             "CR-4439"
           ]
         },
-        "paired_delta_views_per_1000_inr": -132420.0
+        "paired_delta_views_per_1000_inr": -132419.4
       },
       {
         "cutoff_utc": "2023-12-22T00:00:00+00:00",
@@ -277,7 +278,7 @@
           "selected_creators": 14,
           "allocated_inr": 1000000.0,
           "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 132115488.7,
+          "predicted_gross_median_views": 129128514.1,
           "observed_post_count": 1,
           "unobserved_creator_count": 13,
           "observation_coverage": 0.0714,
@@ -289,17 +290,17 @@
           "unobserved_creator_ids": [
             "CR-3828",
             "CR-3331",
+            "CR-353",
             "CR-614",
             "CR-2855",
-            "CR-2134",
             "CR-2680",
-            "CR-2669",
             "CR-1037",
-            "CR-2844",
             "CR-2767",
+            "CR-2844",
             "CR-2766",
-            "CR-2940",
-            "CR-725"
+            "CR-760",
+            "CR-725",
+            "CR-483"
           ]
         },
         "baseline_proxy": {
@@ -330,36 +331,36 @@
           "selected_creators": 21,
           "allocated_inr": 1000000.0,
           "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 132746308.3,
-          "observed_post_count": 4,
-          "unobserved_creator_count": 17,
-          "observation_coverage": 0.1905,
-          "realized_gross_views": 27574274.0,
-          "realized_views_per_1000_inr": 27574.3,
+          "predicted_gross_median_views": 130964221.2,
+          "observed_post_count": 3,
+          "unobserved_creator_count": 18,
+          "observation_coverage": 0.1429,
+          "realized_gross_views": 25461215.0,
+          "realized_views_per_1000_inr": 25461.2,
           "observed_creator_ids": [
             "CR-1309",
             "CR-2051",
-            "CR-3814",
-            "CR-2707"
+            "CR-3814"
           ],
           "unobserved_creator_ids": [
             "CR-3563",
             "CR-3965",
-            "CR-2669",
             "CR-2680",
             "CR-955",
+            "CR-2669",
+            "CR-3759",
             "CR-614",
-            "CR-2134",
-            "CR-2922",
             "CR-3791",
-            "CR-2766",
-            "CR-2940",
+            "CR-2922",
+            "CR-2134",
             "CR-1917",
             "CR-2999",
-            "CR-1110",
-            "CR-2728",
+            "CR-2766",
+            "CR-2940",
             "CR-725",
-            "CR-760"
+            "CR-760",
+            "CR-471",
+            "CR-2568"
           ]
         },
         "baseline_proxy": {
@@ -380,7 +381,7 @@
             "CR-3718"
           ]
         },
-        "paired_delta_views_per_1000_inr": -119904.7
+        "paired_delta_views_per_1000_inr": -122017.8
       }
     ],
     "limitations": [
@@ -400,22 +401,23 @@
     "subscriber_baseline_status": {
       "subscriber_baseline_available": false,
       "proxy_strategy_name": "Top Historical Reach (Proxy)",
-      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date."
+      "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
+      "missing_data_requirement": "A true Most-Followed Creators Baseline requires verified point-in-time channel subscriber counts recorded on or before each decision cutoff t_cut across active candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus recovered 0/12 parseable pre-cutoff counts)."
     },
     "aggregate_summary": {
       "optimized": {
-        "total_selected_slots": 76,
-        "total_observed_posts": 7,
-        "total_unobserved_slots": 69,
-        "unique_selected_creators": 39,
-        "unique_observed_creators": 5,
-        "unique_observed_videos": 7,
+        "total_selected_slots": 68,
+        "total_observed_posts": 9,
+        "total_unobserved_slots": 59,
+        "unique_selected_creators": 34,
+        "unique_observed_creators": 7,
+        "unique_observed_videos": 9,
         "repeated_observed_videos": 0,
-        "portfolio_observation_coverage": 0.0921,
-        "total_simulated_spend_inr": 3597000.0,
-        "total_unallocated_inr": 3000.0,
-        "total_realized_gross_views": 87692149.0,
-        "realized_views_per_1000_inr": 24379.2
+        "portfolio_observation_coverage": 0.1324,
+        "total_simulated_spend_inr": 3592000.0,
+        "total_unallocated_inr": 8000.0,
+        "total_realized_gross_views": 94813427.0,
+        "realized_views_per_1000_inr": 26395.7
       },
       "baseline_proxy": {
         "strategy_name": "Top Historical Reach (Proxy)",
@@ -432,7 +434,7 @@
         "total_realized_gross_views": 171938715.0,
         "realized_views_per_1000_inr": 48611.5
       },
-      "views_per_1000_inr_delta_pct": -49.85
+      "views_per_1000_inr_delta_pct": -45.7
     },
     "cutoffs": [
       {
@@ -440,30 +442,29 @@
         "evaluation_window_end_utc": "2023-08-09T00:00:00+00:00",
         "candidate_pool_size": 1630,
         "optimized": {
-          "selected_creators": 12,
+          "selected_creators": 11,
           "allocated_inr": 598000.0,
           "unallocated_inr": 2000.0,
-          "predicted_gross_median_views": 86690390.2,
-          "observed_post_count": 1,
-          "unobserved_creator_count": 11,
-          "observation_coverage": 0.0833,
-          "realized_gross_views": 30951113.0,
-          "realized_views_per_1000_inr": 51757.7,
+          "predicted_gross_median_views": 79652842.4,
+          "observed_post_count": 2,
+          "unobserved_creator_count": 9,
+          "observation_coverage": 0.1818,
+          "realized_gross_views": 35524847.0,
+          "realized_views_per_1000_inr": 59406.1,
           "observed_creator_ids": [
-            "CR-955"
+            "CR-955",
+            "CR-1627"
           ],
           "unobserved_creator_ids": [
             "CR-353",
-            "CR-3869",
-            "CR-3604",
-            "CR-720",
+            "CR-4462",
+            "CR-2092",
+            "CR-464",
             "CR-1037",
-            "CR-1869",
             "CR-022",
-            "CR-176",
-            "CR-2722",
-            "CR-4393",
-            "CR-1110"
+            "CR-3791",
+            "CR-1869",
+            "CR-176"
           ]
         },
         "baseline_proxy": {
@@ -484,38 +485,35 @@
             "CR-3651"
           ]
         },
-        "paired_delta_views_per_1000_inr": -20130.9
+        "paired_delta_views_per_1000_inr": -12482.5
       },
       {
         "cutoff_utc": "2023-08-09T00:00:00+00:00",
         "evaluation_window_end_utc": "2023-09-23T00:00:00+00:00",
         "candidate_pool_size": 1618,
         "optimized": {
-          "selected_creators": 13,
+          "selected_creators": 10,
           "allocated_inr": 600000.0,
           "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 90496217.8,
+          "predicted_gross_median_views": 83885593.0,
           "observed_post_count": 2,
-          "unobserved_creator_count": 11,
-          "observation_coverage": 0.1538,
-          "realized_gross_views": 25397548.0,
-          "realized_views_per_1000_inr": 42329.2,
+          "unobserved_creator_count": 8,
+          "observation_coverage": 0.2,
+          "realized_gross_views": 25885213.0,
+          "realized_views_per_1000_inr": 43142.0,
           "observed_creator_ids": [
-            "CR-3604",
+            "CR-2414",
             "CR-2051"
           ],
           "unobserved_creator_ids": [
-            "CR-3869",
+            "CR-353",
             "CR-3965",
-            "CR-614",
-            "CR-2231",
             "CR-1037",
-            "CR-2844",
+            "CR-022",
             "CR-2767",
-            "CR-4393",
-            "CR-464",
-            "CR-176",
-            "CR-1110"
+            "CR-2231",
+            "CR-2844",
+            "CR-1051"
           ]
         },
         "baseline_proxy": {
@@ -534,36 +532,34 @@
             "CR-2782"
           ]
         },
-        "paired_delta_views_per_1000_inr": 42329.2
+        "paired_delta_views_per_1000_inr": 43142.0
       },
       {
         "cutoff_utc": "2023-09-23T00:00:00+00:00",
         "evaluation_window_end_utc": "2023-11-07T00:00:00+00:00",
         "candidate_pool_size": 1624,
         "optimized": {
-          "selected_creators": 12,
+          "selected_creators": 10,
           "allocated_inr": 599000.0,
           "unallocated_inr": 1000.0,
-          "predicted_gross_median_views": 86997916.8,
+          "predicted_gross_median_views": 80146172.3,
           "observed_post_count": 0,
-          "unobserved_creator_count": 12,
+          "unobserved_creator_count": 10,
           "observation_coverage": 0.0,
           "realized_gross_views": 0.0,
           "realized_views_per_1000_inr": 0.0,
           "observed_creator_ids": [],
           "unobserved_creator_ids": [
             "CR-4439",
+            "CR-4462",
             "CR-353",
             "CR-614",
-            "CR-2428",
-            "CR-2855",
+            "CR-2680",
             "CR-1037",
-            "CR-2844",
-            "CR-176",
-            "CR-2728",
-            "CR-4393",
-            "CR-1248",
-            "CR-1110"
+            "CR-022",
+            "CR-2767",
+            "CR-1051",
+            "CR-2844"
           ]
         },
         "baseline_proxy": {
@@ -591,30 +587,30 @@
         "candidate_pool_size": 1637,
         "optimized": {
           "selected_creators": 13,
-          "allocated_inr": 600000.0,
-          "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 86262148.8,
+          "allocated_inr": 599000.0,
+          "unallocated_inr": 1000.0,
+          "predicted_gross_median_views": 82681966.4,
           "observed_post_count": 1,
           "unobserved_creator_count": 12,
           "observation_coverage": 0.0769,
           "realized_gross_views": 560638.0,
-          "realized_views_per_1000_inr": 934.4,
+          "realized_views_per_1000_inr": 936.0,
           "observed_creator_ids": [
             "CR-2940"
           ],
           "unobserved_creator_ids": [
-            "CR-363",
             "CR-353",
-            "CR-614",
-            "CR-2134",
+            "CR-3814",
             "CR-2680",
             "CR-955",
+            "CR-614",
+            "CR-2134",
+            "CR-1037",
+            "CR-1225",
+            "CR-464",
             "CR-2844",
             "CR-2766",
-            "CR-1037",
-            "CR-176",
-            "CR-2682",
-            "CR-1248"
+            "CR-176"
           ]
         },
         "baseline_proxy": {
@@ -635,38 +631,37 @@
             "CR-938"
           ]
         },
-        "paired_delta_views_per_1000_inr": -36285.5
+        "paired_delta_views_per_1000_inr": -36283.9
       },
       {
         "cutoff_utc": "2023-12-22T00:00:00+00:00",
         "evaluation_window_end_utc": "2024-02-05T00:00:00+00:00",
         "candidate_pool_size": 1628,
         "optimized": {
-          "selected_creators": 13,
-          "allocated_inr": 600000.0,
-          "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 88497128.6,
+          "selected_creators": 12,
+          "allocated_inr": 599000.0,
+          "unallocated_inr": 1000.0,
+          "predicted_gross_median_views": 85069137.0,
           "observed_post_count": 1,
-          "unobserved_creator_count": 12,
-          "observation_coverage": 0.0769,
+          "unobserved_creator_count": 11,
+          "observation_coverage": 0.0833,
           "realized_gross_views": 7381514.0,
-          "realized_views_per_1000_inr": 12302.5,
+          "realized_views_per_1000_inr": 12323.1,
           "observed_creator_ids": [
             "CR-955"
           ],
           "unobserved_creator_ids": [
             "CR-3331",
+            "CR-353",
             "CR-614",
             "CR-2855",
-            "CR-2134",
             "CR-2680",
-            "CR-2669",
             "CR-1037",
+            "CR-2767",
+            "CR-3791",
             "CR-2844",
             "CR-2766",
-            "CR-2940",
-            "CR-760",
-            "CR-725"
+            "CR-760"
           ]
         },
         "baseline_proxy": {
@@ -687,38 +682,37 @@
             "CR-3401"
           ]
         },
-        "paired_delta_views_per_1000_inr": -44409.3
+        "paired_delta_views_per_1000_inr": -44388.7
       },
       {
         "cutoff_utc": "2024-02-05T00:00:00+00:00",
         "evaluation_window_end_utc": "2024-03-21T00:00:00+00:00",
         "candidate_pool_size": 1638,
         "optimized": {
-          "selected_creators": 13,
-          "allocated_inr": 600000.0,
-          "unallocated_inr": 0.0,
-          "predicted_gross_median_views": 86897003.5,
-          "observed_post_count": 2,
-          "unobserved_creator_count": 11,
-          "observation_coverage": 0.1538,
-          "realized_gross_views": 23401336.0,
-          "realized_views_per_1000_inr": 39002.2,
+          "selected_creators": 12,
+          "allocated_inr": 597000.0,
+          "unallocated_inr": 3000.0,
+          "predicted_gross_median_views": 84119832.8,
+          "observed_post_count": 3,
+          "unobserved_creator_count": 9,
+          "observation_coverage": 0.25,
+          "realized_gross_views": 25461215.0,
+          "realized_views_per_1000_inr": 42648.6,
           "observed_creator_ids": [
             "CR-1309",
-            "CR-2051"
+            "CR-2051",
+            "CR-3814"
           ],
           "unobserved_creator_ids": [
+            "CR-3563",
             "CR-3965",
-            "CR-2669",
             "CR-2680",
-            "CR-614",
-            "CR-2922",
+            "CR-2669",
             "CR-3791",
-            "CR-2766",
-            "CR-2940",
             "CR-1917",
             "CR-2999",
-            "CR-725"
+            "CR-2766",
+            "CR-2940"
           ]
         },
         "baseline_proxy": {
@@ -739,7 +733,7 @@
             "CR-611"
           ]
         },
-        "paired_delta_views_per_1000_inr": -26677.3
+        "paired_delta_views_per_1000_inr": -23030.9
       }
     ],
     "limitations": [

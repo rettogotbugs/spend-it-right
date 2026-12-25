@@ -232,9 +232,22 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
                     {formatPct(c.reliability_score, 0)}
                   </td>
                   <td className="px-6 py-3.5">
-                    <span className="inline-flex items-center rounded-full bg-[#DFEFE4] px-2.5 py-0.5 text-[11px] font-medium text-[#25866B]">
-                      Selected ({c.eligibility_status})
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        c.coordination?.final_decision_status === "recommended_with_review"
+                          ? "bg-[#F5EFD9] text-[#94661F]"
+                          : "bg-[#DFEFE4] text-[#25866B]"
+                      }`}
+                    >
+                      {c.coordination?.final_decision_status === "recommended_with_review"
+                        ? "Recommended w/ Review"
+                        : `Selected (${c.eligibility_status})`}
                     </span>
+                    {c.coordination?.disagreement_detected && (
+                      <div className="mt-0.5 text-[10px] text-[#94661F]">
+                        Agent disagreement noted
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -268,8 +281,9 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
                       <th className="px-6 py-2.5 font-medium">Creator ID</th>
                       <th className="px-4 py-2.5 font-medium">Category</th>
                       <th className="px-4 py-2.5 text-right font-medium">Simulated Fee</th>
+                      <th className="px-4 py-2.5 text-right font-medium">CatBoost P50</th>
                       <th className="px-4 py-2.5 text-right font-medium">Adjusted Value</th>
-                      <th className="px-6 py-2.5 font-medium">Rejection Reason</th>
+                      <th className="px-6 py-2.5 font-medium">Decision &amp; Conflict Resolution</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E7EBF0]">
@@ -282,10 +296,27 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
                         <td className="px-4 py-2.5 text-right tabular-nums">
                           {formatInr(r.estimated_fee_inr)}
                         </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-[#5A6573]">
+                          {r.predicted_views_median != null
+                            ? formatViews(r.predicted_views_median)
+                            : "—"}
+                        </td>
                         <td className="px-4 py-2.5 text-right tabular-nums">
                           {formatViews(r.adjusted_value)}
                         </td>
-                        <td className="px-6 py-2.5 text-[#5A6573]">{r.rejection_reason}</td>
+                        <td className="px-6 py-2.5 text-[#5A6573]">
+                          <span className="font-medium text-[#19212B]">
+                            {r.coordination?.final_decision_status
+                              ? r.coordination.final_decision_status.replace(/_/g, " ")
+                              : r.rejection_reason}
+                          </span>{" "}
+                          <span className="text-[#788391]">({r.rejection_reason})</span>
+                          {(r.coordination?.disagreement_summary || r.auditor_summary) && (
+                            <span className="mt-0.5 block text-[11px] text-[#788391]">
+                              {r.coordination?.disagreement_summary ?? r.auditor_summary}
+                            </span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -322,10 +353,29 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
               ? "bg-[#EAE4F3] text-[#5D4B8A]"
               : "bg-[#DFEFE4] text-[#25866B]";
           const decisionInfluence = isTrend
-            ? "Influences bounded trend_multiplier [0.85, 1.15] per category."
+            ? "Influences bounded trend_multiplier [0.85, 1.15] per YouTube India Trending category (1.00x if sparse)."
             : isIntel
               ? "Supplies calibrated CatBoost P10/P50/P90 intervals and risk_adjusted_views."
               : "Sets eligibility_status, campaign_fit_score, reliability_score, and audit_multiplier.";
+
+          const targetCats = new Set(plan.parsed_brief.target_categories);
+          const isAuditor = agent.agent_name === "Campaign Auditor";
+          const trendPreview = isTrend
+            ? [...agent.findings]
+                .sort((a, b) => {
+                  const aHit = targetCats.has(String(a.category_name ?? a.topic ?? "")) ? 1 : 0;
+                  const bHit = targetCats.has(String(b.category_name ?? b.topic ?? "")) ? 1 : 0;
+                  return bHit - aHit;
+                })
+                .slice(0, 4)
+            : [];
+          const auditTrustSummary = isAuditor
+            ? agent.findings.reduce<Record<string, number>>((acc, item) => {
+                const key = String(item.trust_classification ?? "no_significant_anomaly");
+                acc[key] = (acc[key] ?? 0) + 1;
+                return acc;
+              }, {})
+            : {};
 
           return (
             <div key={agent.agent_name} className="surface-card flex flex-col justify-between p-5">
@@ -347,6 +397,94 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
                 <p className="mt-2.5 rounded-lg bg-[#F7F9FC] px-3 py-2 text-[11px] font-medium text-[#19212B]">
                   {decisionInfluence}
                 </p>
+                {isTrend && trendPreview.length > 0 && (
+                  <div className="mt-3 space-y-1.5 border-t border-[#E7EBF0] pt-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+                      YouTube India Trending Categories (+4w Horizon)
+                    </p>
+                    {trendPreview.map((item, idx) => {
+                      const catLabel = String(item.category_name ?? item.topic ?? "Unknown");
+                      const classification = String(
+                        item.trend_classification ?? item.momentum_direction ?? "stable"
+                      );
+                      const growth = Number(
+                        item.estimated_growth_pct ?? item.historical_growth_pct ?? 0
+                      );
+                      const forecastViews = Number(item.forecast_median_views ?? 0);
+                      const obsWeeks = Number(
+                        item.historical_observations_used ?? item.evidence_count ?? 0
+                      );
+                      const badgeClass =
+                        classification === "rising"
+                          ? "bg-[#DFEFE4] text-[#25866B]"
+                          : classification === "declining"
+                            ? "bg-[#FBEAEA] text-[#C45C5C]"
+                            : classification === "insufficient_evidence"
+                              ? "bg-[#F5EFD9] text-[#94661F]"
+                              : "bg-[#E3F0FC] text-[#2D6296]";
+                      return (
+                        <div
+                          key={`${catLabel}-${idx}`}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#E7EBF0] px-2.5 py-1.5 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-medium text-[#19212B]">{catLabel}</span>
+                            {forecastViews > 0 && (
+                              <span className="ml-1.5 text-[#788391] tabular-nums">
+                                ~{formatViewsCompact(forecastViews)}/wk
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className="tabular-nums text-[#5A6573]">
+                              {growth >= 0 ? "+" : ""}
+                              {growth.toFixed(1)}% · {obsWeeks}w
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${badgeClass}`}>
+                              {classification === "insufficient_evidence" ? "sparse" : classification}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {isAuditor && agent.findings.length > 0 && (
+                  <div className="mt-3 space-y-2 border-t border-[#E7EBF0] pt-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+                      Trust &amp; Metadata Constraints (Rule-Based)
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 text-[10px]">
+                      <span className="rounded-full bg-[#DFEFE4] px-2 py-0.5 font-medium text-[#25866B] tabular-nums">
+                        Clear: {auditTrustSummary.no_significant_anomaly ?? 0}
+                      </span>
+                      <span className="rounded-full bg-[#F5EFD9] px-2 py-0.5 font-medium text-[#94661F] tabular-nums">
+                        Review: {auditTrustSummary.review_recommended ?? 0}
+                      </span>
+                      <span className="rounded-full bg-[#E3F0FC] px-2 py-0.5 font-medium text-[#2D6296] tabular-nums">
+                        Sparse: {auditTrustSummary.insufficient_evidence ?? 0}
+                      </span>
+                      <span className="rounded-full bg-[#FBEAEA] px-2 py-0.5 font-medium text-[#C45C5C] tabular-nums">
+                        Conflict: {auditTrustSummary.explicit_conflict ?? 0}
+                      </span>
+                    </div>
+                    {(plan.parsed_brief.excluded_topics?.length ||
+                      plan.parsed_brief.brand_constraints?.length ||
+                      plan.parsed_brief.target_audience) && (
+                      <p className="text-[11px] text-[#5A6573]">
+                        {plan.parsed_brief.target_audience && (
+                          <span>Audience: {plan.parsed_brief.target_audience}. </span>
+                        )}
+                        {plan.parsed_brief.excluded_topics?.length ? (
+                          <span>Avoided: {plan.parsed_brief.excluded_topics.join(", ")}. </span>
+                        ) : null}
+                        {plan.parsed_brief.brand_constraints?.length ? (
+                          <span>Constraints: {plan.parsed_brief.brand_constraints.join(", ")}.</span>
+                        ) : null}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {agent.evidence.length > 0 && (
                   <ul className="mt-3 space-y-1.5 border-t border-[#E7EBF0] pt-3 text-xs text-[#5A6573]">
                     {agent.evidence.slice(0, 4).map((ev, idx) => (
@@ -365,6 +503,25 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
         })}
       </section>
 
+      {/* Three-Agent Decision Precedence Policy */}
+      {plan.coordination_policy_notes && plan.coordination_policy_notes.length > 0 && (
+        <section className="surface-card p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+            Three-Agent Arbitration Hierarchy (Production Policy)
+          </p>
+          <div className="mt-2.5 grid gap-2 md:grid-cols-2">
+            {plan.coordination_policy_notes.map((note, idx) => (
+              <p
+                key={idx}
+                className="rounded-lg border border-[#E7EBF0] bg-[#FAFBFD] px-3 py-2 text-[11px] leading-relaxed text-[#5A6573]"
+              >
+                {note}
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Decision Copilot */}
       <DecisionCopilot
         loading={loading}
@@ -373,6 +530,7 @@ export const CampaignWorkspace: React.FC<CampaignWorkspaceProps> = ({
         onRetryConnection={onRetryConnection}
         revisionHistory={revisionHistory}
         sampleCreatorIds={plan.selected_creators.map((c) => c.creator_id)}
+        rejectedCreatorIds={plan.rejected_creators.map((r) => r.creator_id)}
         onRevise={onRevisePlan}
       />
 

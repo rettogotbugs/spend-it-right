@@ -23,6 +23,9 @@ export interface ParsedBrief {
   raw_brief: string;
   objective: string;
   target_categories: string[];
+  excluded_topics?: string[];
+  brand_constraints?: string[];
+  target_audience?: string | null;
   budget_inr: number | null;
   risk_tolerance: "conservative" | "balanced" | "growth";
   excluded_creator_ids: string[];
@@ -62,6 +65,28 @@ export interface CreatorsResponse {
   message: string;
 }
 
+export interface CreatorCoordinationSummary {
+  trend_assessment: string;
+  intel_assessment: string;
+  auditor_assessment: string;
+  disagreement_detected: boolean;
+  disagreement_type?: string | null;
+  disagreement_summary?: string | null;
+  final_decision_status:
+    | "recommended"
+    | "recommended_with_review"
+    | "lower_priority"
+    | "not_eligible"
+    | "insufficient_evidence";
+  decision_precedence_level:
+    | "A_hard_constraint"
+    | "B_evidence_and_audit_risk"
+    | "C_performance_prediction"
+    | "D_trend_relevance";
+  decision_rationale: string;
+  what_could_change_decision: string;
+}
+
 export interface AllocatedCreator {
   creator_id: string;
   anonymized_handle: string;
@@ -86,6 +111,7 @@ export interface AllocatedCreator {
   scoring_explanation: string;
   price_calculation_explanation: string;
   limitations: string[];
+  coordination?: CreatorCoordinationSummary | null;
 }
 
 export interface RejectedCreatorSummary {
@@ -94,6 +120,11 @@ export interface RejectedCreatorSummary {
   estimated_fee_inr: number;
   adjusted_value: number;
   rejection_reason: string;
+  auditor_summary?: string | null;
+  predicted_views_low?: number | null;
+  predicted_views_median?: number | null;
+  predicted_views_high?: number | null;
+  coordination?: CreatorCoordinationSummary | null;
 }
 
 export interface PortfolioBenchmarkComparison {
@@ -134,6 +165,7 @@ export interface CampaignPlanResponse {
   baseline_comparison: PortfolioBenchmarkComparison;
   agent_reports: AgentReport[];
   optimization_explanation: string;
+  coordination_policy_notes?: string[];
   pricing_assumptions: string[];
   executive_summary: string;
   limitations: string[];
@@ -217,36 +249,46 @@ export interface CalibrationMetrics {
   sample_size: number;
 }
 
+export interface LlmEvalMetricBlock {
+  mae: number;
+  median_ae: number;
+  rmse?: number;
+  rmsle: number;
+  r2?: number;
+  r2_log?: number;
+  mape_pct?: number;
+  spearman_rho: number;
+  sample_size: number;
+  coverage_pct?: number;
+}
+
 export interface LlmBaselineStatus {
   provider: string;
   model_id: string | null;
   prompt_version: string;
+  prompt_hash?: string;
   temperature: number;
+  methodology_summary?: string;
+  missing_env_vars?: string[];
+  total_test_samples?: number;
   sample_size: number;
-  status: "pending_credentials" | "completed" | "failed";
+  valid_prediction_count?: number;
+  failed_prediction_count?: number;
+  coverage_pct?: number;
+  status: "pending_credentials" | "completed" | "partial" | "failed";
   message?: string;
-  metrics: {
-    mae: number;
-    median_ae: number;
-    rmse: number;
-    rmsle: number;
-    spearman_rho: number;
+  metrics: LlmEvalMetricBlock | null;
+  catboost_all_test?: LlmEvalMetricBlock;
+  recent_average_reference?: LlmEvalMetricBlock;
+  catboost_on_llm_subset: LlmEvalMetricBlock;
+  recent_baseline_on_llm_subset: LlmEvalMetricBlock;
+  common_all_three?: {
     sample_size: number;
+    coverage_pct: number;
+    catboost: LlmEvalMetricBlock;
+    recent_average: LlmEvalMetricBlock;
+    llm: LlmEvalMetricBlock;
   } | null;
-  catboost_on_llm_subset: {
-    mae: number;
-    median_ae: number;
-    rmsle: number;
-    spearman_rho: number;
-    sample_size: number;
-  };
-  recent_baseline_on_llm_subset: {
-    mae: number;
-    median_ae: number;
-    rmsle: number;
-    spearman_rho: number;
-    sample_size: number;
-  };
 }
 
 export interface AgeBandSegment {
@@ -277,6 +319,8 @@ export interface BacktestStrategySummary {
   strategy_name?: string;
   total_selected_slots: number;
   total_observed_posts: number;
+  unique_selected_creators?: number;
+  repeated_observed_videos?: number;
   portfolio_observation_coverage: number;
   total_simulated_spend_inr: number;
   total_unallocated_inr: number;
@@ -322,6 +366,7 @@ export interface CampaignBacktestResponse {
     subscriber_baseline_available: boolean;
     proxy_strategy_name: string;
     reason: string;
+    missing_data_requirement?: string | null;
   };
   aggregate_summary: {
     optimized: BacktestStrategySummary;
@@ -330,6 +375,40 @@ export interface CampaignBacktestResponse {
   };
   cutoffs: BacktestCutoffRow[];
   limitations: string[];
+}
+
+export interface RecentAverageMetricsBlock {
+  mae: number;
+  median_ae: number;
+  rmse: number;
+  rmsle: number;
+  r2: number;
+  r2_log: number;
+  mape_pct: number;
+  spearman_rho: number;
+  sample_size: number;
+}
+
+export interface RecentAverageComparison {
+  baseline_name: string;
+  window_size: number;
+  target_window_days: string;
+  observability_cutoff_policy: string;
+  methodology_summary: string;
+  total_test_samples: number;
+  common_sample_size: number;
+  unavailable_sample_size: number;
+  unavailable_cold_start_no_snapshots: number;
+  unavailable_no_observable_5_to_9d_outcome: number;
+  baseline_coverage_pct: number;
+  covered_creators_count: number;
+  total_test_creators_count: number;
+  history_post_count_distribution: Record<string, number>;
+  catboost_all_test: RecentAverageMetricsBlock;
+  catboost_common_subset: RecentAverageMetricsBlock;
+  recent_average_baseline: RecentAverageMetricsBlock;
+  metric_deltas_catboost_minus_baseline: Record<string, number>;
+  honest_takeaway: string;
 }
 
 export interface ModelReportResponse {
@@ -342,6 +421,7 @@ export interface ModelReportResponse {
   validation_size: number;
   test_size: number;
   model_comparisons: ModelMetricComparison[];
+  recent_average_comparison?: RecentAverageComparison | null;
   calibration: CalibrationMetrics | null;
   llm_baseline: LlmBaselineStatus | null;
   segment_evaluation: {
@@ -356,10 +436,94 @@ export interface ModelReportResponse {
       rmsle: number;
     }[];
   } | null;
+  trend_evaluation?: TrendEvaluationReport | null;
+  auditor_evaluation?: AuditorEvaluationReport | null;
   portfolio_backtest: CampaignBacktestResponse[];
   feature_importance: FeatureImportanceItem[];
   limitations: string[];
   message: string;
+}
+
+export interface TrendForecastMetricBlock {
+  mae: number;
+  rmse: number;
+  smape_pct: number;
+  mase: number | null;
+  sample_size: number;
+}
+
+export interface TrendHorizonMetric extends TrendForecastMetricBlock {
+  horizon_weeks: number;
+}
+
+export interface TrendModelSummary {
+  overall: TrendForecastMetricBlock;
+  sufficient_cadence_subset: TrendForecastMetricBlock;
+  by_horizon: TrendHorizonMetric[];
+}
+
+export interface TrendEvaluationReport {
+  available: boolean;
+  message?: string;
+  target_series?: string;
+  topic_granularity?: string;
+  method_name?: string;
+  forecast_horizon_weeks?: number;
+  rolling_origins_count?: number;
+  origin_range_utc?: {
+    first_origin: string;
+    last_origin: string;
+  };
+  categories_evaluated_count?: number;
+  categories_sufficient_cadence_count?: number;
+  categories_always_sufficient_count?: number;
+  categories_mixed_cadence?: string[];
+  mixed_category_origin_counts?: Record<string, { sufficient_origins: number; sparse_origins: number }>;
+  categories_always_sparse?: string[];
+  categories_sparse_or_insufficient?: string[];
+  category_cadence_breakdown?: string;
+  interval_evaluation?: {
+    band_type: string;
+    is_conformal_calibrated: boolean;
+    nominal_quantile_target_pct: number;
+    covered_all: number;
+    total_all: number;
+    empirical_coverage_all_pct: number;
+    covered_sufficient: number;
+    total_sufficient: number;
+    empirical_coverage_sufficient_pct: number;
+    covered_1w: number;
+    total_1w: number;
+    empirical_coverage_1w_pct: number;
+    mean_relative_width: number;
+    note: string;
+  } | null;
+  model_comparisons?: Record<string, TrendModelSummary>;
+  volume_comparisons?: Record<string, TrendForecastMetricBlock>;
+  mae_delta_vs_naive_pct?: number;
+  mae_delta_vs_ma4_pct?: number;
+  limitations?: string[];
+}
+
+export interface AuditorEvaluationReport {
+  available: boolean;
+  message?: string;
+  ground_truth_labels_available?: boolean;
+  used_trained_ml_classifier?: boolean;
+  cutoff_utc?: string;
+  cohort_evaluated_count?: number;
+  min_peer_group_size?: number;
+  global_cohort_reference?: {
+    like_median: number;
+    comment_median: number;
+  };
+  peer_fallback_creator_count?: number;
+  trust_classification_counts?: Record<string, number>;
+  suitability_classification_counts?: Record<string, number>;
+  review_signal_counts?: Record<string, number>;
+  review_recommended_rate_pct?: number;
+  insufficient_evidence_rate_pct?: number;
+  limitations?: string[];
 }
 
 export interface SessionRevisionEntry {

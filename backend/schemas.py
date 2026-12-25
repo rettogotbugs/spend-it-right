@@ -28,6 +28,9 @@ class ParsedBrief(BaseModel):
     raw_brief: str
     objective: str
     target_categories: list[str] = Field(default_factory=list)
+    excluded_topics: list[str] = Field(default_factory=list)
+    brand_constraints: list[str] = Field(default_factory=list)
+    target_audience: str | None = None
     budget_inr: float | None = Field(default=None, gt=0)
     risk_tolerance: Literal["conservative", "balanced", "growth"] = "balanced"
     excluded_creator_ids: list[str] = Field(default_factory=list)
@@ -67,6 +70,30 @@ class CreatorsResponse(BaseModel):
     message: str
 
 
+class CreatorCoordinationSummary(BaseModel):
+    trend_assessment: str
+    intel_assessment: str
+    auditor_assessment: str
+    disagreement_detected: bool = False
+    disagreement_type: str | None = None
+    disagreement_summary: str | None = None
+    final_decision_status: Literal[
+        "recommended",
+        "recommended_with_review",
+        "lower_priority",
+        "not_eligible",
+        "insufficient_evidence",
+    ]
+    decision_precedence_level: Literal[
+        "A_hard_constraint",
+        "B_evidence_and_audit_risk",
+        "C_performance_prediction",
+        "D_trend_relevance",
+    ]
+    decision_rationale: str
+    what_could_change_decision: str
+
+
 class AllocatedCreator(BaseModel):
     creator_id: str
     anonymized_handle: str
@@ -91,6 +118,7 @@ class AllocatedCreator(BaseModel):
     scoring_explanation: str
     price_calculation_explanation: str
     limitations: list[str] = Field(default_factory=list)
+    coordination: CreatorCoordinationSummary | None = None
 
 
 class RejectedCreatorSummary(BaseModel):
@@ -99,6 +127,11 @@ class RejectedCreatorSummary(BaseModel):
     estimated_fee_inr: float = Field(gt=0.0)
     adjusted_value: float = Field(ge=0.0)
     rejection_reason: str
+    auditor_summary: str | None = None
+    predicted_views_low: float | None = None
+    predicted_views_median: float | None = None
+    predicted_views_high: float | None = None
+    coordination: CreatorCoordinationSummary | None = None
 
 
 class PortfolioBenchmarkComparison(BaseModel):
@@ -156,6 +189,7 @@ class CampaignPlanResponse(BaseModel):
     baseline_comparison: PortfolioBenchmarkComparison
     agent_reports: list[AgentReport]
     optimization_explanation: str
+    coordination_policy_notes: list[str] = Field(default_factory=list)
     pricing_assumptions: list[str]
     executive_summary: str
     limitations: list[str]
@@ -233,6 +267,40 @@ class CalibrationMetrics(BaseModel):
     sample_size: int = Field(ge=0)
 
 
+class RecentAverageMetricsBlock(BaseModel):
+    mae: float
+    median_ae: float
+    rmse: float
+    rmsle: float
+    r2: float
+    r2_log: float
+    mape_pct: float
+    spearman_rho: float
+    sample_size: int = Field(ge=0)
+
+
+class RecentAverageComparison(BaseModel):
+    baseline_name: str
+    window_size: int = Field(ge=1)
+    target_window_days: str
+    observability_cutoff_policy: str
+    methodology_summary: str
+    total_test_samples: int = Field(ge=0)
+    common_sample_size: int = Field(ge=0)
+    unavailable_sample_size: int = Field(ge=0)
+    unavailable_cold_start_no_snapshots: int = Field(ge=0)
+    unavailable_no_observable_5_to_9d_outcome: int = Field(ge=0)
+    baseline_coverage_pct: float = Field(ge=0.0, le=100.0)
+    covered_creators_count: int = Field(ge=0)
+    total_test_creators_count: int = Field(ge=0)
+    history_post_count_distribution: dict[str, int] = Field(default_factory=dict)
+    catboost_all_test: RecentAverageMetricsBlock
+    catboost_common_subset: RecentAverageMetricsBlock
+    recent_average_baseline: RecentAverageMetricsBlock
+    metric_deltas_catboost_minus_baseline: dict[str, float] = Field(default_factory=dict)
+    honest_takeaway: str
+
+
 class ModelReportResponse(BaseModel):
     available: bool
     status: Literal["trained", "not_trained"]
@@ -243,8 +311,11 @@ class ModelReportResponse(BaseModel):
     validation_size: int = Field(default=0, ge=0)
     test_size: int = Field(default=0, ge=0)
     model_comparisons: list[ModelMetricComparison] = Field(default_factory=list)
+    recent_average_comparison: RecentAverageComparison | None = None
     calibration: CalibrationMetrics | None = None
     llm_baseline: dict[str, Any] | None = None
+    trend_evaluation: dict[str, Any] | None = None
+    auditor_evaluation: dict[str, Any] | None = None
     segment_evaluation: dict[str, Any] | None = None
     portfolio_backtest: list[dict[str, Any]] = Field(default_factory=list)
     feature_importance: list[dict[str, Any]] = Field(default_factory=list)

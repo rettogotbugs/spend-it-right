@@ -39,6 +39,21 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
   const auditFlags = Array.isArray(auditFinding?.flags)
     ? (auditFinding.flags as string[])
     : [];
+  const trustClass = typeof auditFinding?.trust_classification === "string"
+    ? auditFinding.trust_classification
+    : "no_significant_anomaly";
+  const suitabilityClass = typeof auditFinding?.suitability_classification === "string"
+    ? auditFinding.suitability_classification
+    : "potential_fit";
+  const anomalySignals = Array.isArray(auditFinding?.anomaly_signals)
+    ? (auditFinding.anomaly_signals as Record<string, unknown>[])
+    : [];
+  const suitabilityEvidence = Array.isArray(auditFinding?.suitability_evidence)
+    ? (auditFinding.suitability_evidence as string[])
+    : [];
+  const missingMetadata = Array.isArray(auditFinding?.missing_metadata)
+    ? (auditFinding.missing_metadata as string[])
+    : [];
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-[#19212B]/30">
@@ -154,17 +169,106 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
             </div>
           </div>
 
+          {creator.coordination && (
+            <div className="rounded-xl border border-[#DCE6F2] bg-[#FAFBFD] p-4 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
+                  Three-Agent Coordination &amp; Arbitration
+                </h4>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    creator.coordination.final_decision_status === "recommended_with_review"
+                      ? "bg-[#F5EFD9] text-[#94661F]"
+                      : creator.coordination.final_decision_status === "not_eligible"
+                        ? "bg-[#FBEAEA] text-[#C45C5C]"
+                        : "bg-[#DFEFE4] text-[#25866B]"
+                  }`}
+                >
+                  {creator.coordination.final_decision_status.replace(/_/g, " ")}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#5A6573]">
+                <strong className="text-[#19212B]">Trend Scout:</strong>{" "}
+                {creator.coordination.trend_assessment}
+              </p>
+              <p className="text-[11px] text-[#5A6573]">
+                <strong className="text-[#19212B]">Influencer Intel:</strong>{" "}
+                {creator.coordination.intel_assessment}
+              </p>
+              <p className="text-[11px] text-[#5A6573]">
+                <strong className="text-[#19212B]">Campaign Auditor:</strong>{" "}
+                {creator.coordination.auditor_assessment}
+              </p>
+              {creator.coordination.disagreement_detected &&
+                creator.coordination.disagreement_summary && (
+                  <div className="rounded-lg border border-[#E8DCBA] bg-[#F5EFD9]/70 p-2.5 text-[11px] text-[#6E4D16]">
+                    <strong className="text-[#19212B]">Disagreement Resolved:</strong>{" "}
+                    {creator.coordination.disagreement_summary}
+                  </div>
+                )}
+              <p className="text-[11px] text-[#19212B]">
+                <strong>Decision rationale:</strong> {creator.coordination.decision_rationale}
+              </p>
+              <p className="text-[11px] text-[#788391]">
+                <strong>What could change it:</strong>{" "}
+                {creator.coordination.what_could_change_decision}
+              </p>
+            </div>
+          )}
+
           {trendFinding && (
             <div>
               <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
-                Trend Scout ({creator.primary_category})
+                Trend Scout ({creator.primary_category} · YouTube India Trending Category)
               </h4>
-              <p className="mt-1 text-xs text-[#5A6573]">
-                Momentum: <strong className="text-[#19212B]">{String(trendFinding.momentum_direction)}</strong> (
-                {Number(trendFinding.historical_growth_pct) >= 0 ? "+" : ""}
-                {String(trendFinding.historical_growth_pct)}% recent 4w vs. prior 8w across{" "}
-                {String(trendFinding.evidence_count)} observed weeks).
-              </p>
+              <div className="mt-1.5 space-y-1 text-xs text-[#5A6573]">
+                <p>
+                  Forecast state:{" "}
+                  <strong className="text-[#19212B]">
+                    {String(
+                      trendFinding.trend_classification ?? trendFinding.momentum_direction ?? "stable"
+                    )}
+                  </strong>{" "}
+                  (
+                  {Number(
+                    trendFinding.estimated_growth_pct ?? trendFinding.historical_growth_pct ?? 0
+                  ) >= 0
+                    ? "+"
+                    : ""}
+                  {String(
+                    trendFinding.estimated_growth_pct ?? trendFinding.historical_growth_pct ?? 0
+                  )}
+                  % trajectory across{" "}
+                  {String(
+                    trendFinding.historical_observations_used ?? trendFinding.evidence_count ?? 0
+                  )}{" "}
+                  completed weeks; multiplier{" "}
+                  <strong className="text-[#19212B] tabular-nums">
+                    {(0.85 + 0.3 * creator.trend_score).toFixed(2)}x
+                  </strong>
+                  ).
+                </p>
+                {Number(trendFinding.forecast_median_views ?? 0) > 0 && (
+                  <p>
+                    Next-{String(trendFinding.forecast_horizon_weeks ?? 4)}w weekly category median
+                    forecast:{" "}
+                    <strong className="text-[#19212B] tabular-nums">
+                      {formatViews(Number(trendFinding.forecast_median_views))}
+                    </strong>
+                    {Number(trendFinding.forecast_high_views ?? 0) > 0 && (
+                      <span>
+                        {" "}
+                        (uncalibrated residual band {formatViews(Number(trendFinding.forecast_low_views ?? 0))} –{" "}
+                        {formatViews(Number(trendFinding.forecast_high_views))})
+                      </span>
+                    )}
+                    .
+                  </p>
+                )}
+                {typeof trendFinding.data_provenance === "string" && (
+                  <p className="text-[11px] text-[#788391]">{trendFinding.data_provenance}</p>
+                )}
+              </div>
             </div>
           )}
 
@@ -186,10 +290,28 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
 
           <div>
             <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#788391]">
-              Campaign Auditor Findings
+              Campaign Auditor — Trust &amp; Content Suitability
             </h4>
+            <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-medium ${
+                  trustClass === "review_recommended"
+                    ? "bg-[#F5EFD9] text-[#94661F]"
+                    : trustClass === "explicit_conflict"
+                      ? "bg-[#FBEAEA] text-[#C45C5C]"
+                      : trustClass === "insufficient_evidence"
+                        ? "bg-[#E3F0FC] text-[#2D6296]"
+                        : "bg-[#DFEFE4] text-[#25866B]"
+                }`}
+              >
+                Trust: {trustClass.replace(/_/g, " ")}
+              </span>
+              <span className="rounded-full bg-[#EDF2F7] px-2.5 py-0.5 font-medium text-[#19212B]">
+                Suitability: {suitabilityClass.replace(/_/g, " ")}
+              </span>
+            </div>
             {auditFlags.length > 0 && (
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {auditFlags.map((flag) => (
                   <span
                     key={flag}
@@ -200,6 +322,32 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
                 ))}
               </div>
             )}
+            {anomalySignals.length > 0 && (
+              <div className="mt-2 space-y-1.5">
+                {anomalySignals.map((sig, idx) => (
+                  <div
+                    key={`${String(sig.signal_name)}-${idx}`}
+                    className="rounded-lg border border-[#E8DCBA] bg-[#FAF6EA] p-2 text-[11px] text-[#5A471D]"
+                  >
+                    <p className="font-semibold text-[#19212B]">
+                      {String(sig.signal_name)} · {String(sig.severity)} ({String(sig.impact)})
+                    </p>
+                    <p>
+                      Observed: <span className="tabular-nums">{String(sig.observed_value)}</span> ·
+                      Ref: {String(sig.reference_value)} ({String(sig.reference_scope)})
+                    </p>
+                    <p className="mt-0.5 text-[#5A6573]">{String(sig.explanation)}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {suitabilityEvidence.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-[#5A6573]">
+                {suitabilityEvidence.map((ev, i) => (
+                  <li key={i}>• {ev}</li>
+                ))}
+              </ul>
+            )}
             {auditNotes.length > 0 ? (
               <ul className="mt-2 space-y-1 text-xs text-[#5A6573]">
                 {auditNotes.map((note, i) => (
@@ -208,7 +356,12 @@ export const CreatorDetailPanel: React.FC<CreatorDetailPanelProps> = ({
               </ul>
             ) : (
               <p className="mt-1.5 text-xs text-[#5A6573]">
-                Cleared standard historical audit with ordinary variance.
+                No peer-relative or creator-relative statistical anomalies flagged.
+              </p>
+            )}
+            {missingMetadata.length > 0 && (
+              <p className="mt-2 text-[11px] text-[#788391]">
+                Missing metadata: {missingMetadata.join(" ")}
               </p>
             )}
           </div>
