@@ -931,7 +931,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                         {formatViewsCompact(summary.overall.rmse)}
                       </td>
                       <td className="text-right tabular-nums">
-                        {formatPct(summary.overall.smape_pct)}
+                        {formatPct(summary.overall.smape_pct / 100, 2)}
                       </td>
                       <td className="text-right tabular-nums">
                         {summary.overall.mase != null ? summary.overall.mase.toFixed(4) : "—"}
@@ -987,7 +987,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                         <td className="text-right tabular-nums">
                           {ma4?.by_horizon[idx] ? formatViewsCompact(ma4.by_horizon[idx].mae) : "—"}
                         </td>
-                        <td className="text-right tabular-nums">{formatPct(row.smape_pct)}</td>
+                        <td className="text-right tabular-nums">{formatPct(row.smape_pct / 100, 2)}</td>
                         <td className="text-right tabular-nums">{row.sample_size}</td>
                       </tr>
                     ))}
@@ -1041,7 +1041,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                 Review-Recommended Rate
               </p>
               <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
-                {formatPct(report.auditor_evaluation.review_recommended_rate_pct ?? 0)}
+                {formatPct((report.auditor_evaluation.review_recommended_rate_pct ?? 0) / 100, 2)}
               </p>
               <p className="mt-0.5 text-xs text-[#94661F]">
                 Peer-relative engagement / view-shift warnings (not proof of fraud)
@@ -1052,7 +1052,7 @@ export const ModelEvidence: React.FC<ModelEvidenceProps> = ({
                 Insufficient-Evidence Rate
               </p>
               <p className="mt-1 text-xl font-semibold text-[#19212B] tabular-nums">
-                {formatPct(report.auditor_evaluation.insufficient_evidence_rate_pct ?? 0)}
+                {formatPct((report.auditor_evaluation.insufficient_evidence_rate_pct ?? 0) / 100, 2)}
               </p>
               <p className="mt-0.5 text-xs text-[#2D6296]">
                 Peer fallback applied to{" "}

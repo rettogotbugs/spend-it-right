@@ -677,11 +677,15 @@ describe("SPEND IT RIGHT Frontend", () => {
     expect(screen.getByText(/Mixed: Category 29/i)).toBeInTheDocument();
     expect(screen.getByText(/Always sparse: Pets & Animals/i)).toBeInTheDocument();
     expect(screen.getByText(/73\.6%/i)).toBeInTheDocument();
+    expect(screen.getByText(/40\.81%/i)).toBeInTheDocument();
+    expect(screen.queryByText(/4081\.0%/i)).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         name: /Rule-Based Numerical Trust & Metadata Suitability Audit/i,
       })
     ).toBeInTheDocument();
+    expect(screen.getByText(/8\.20%/i)).toBeInTheDocument();
+    expect(screen.getByText(/6\.24%/i)).toBeInTheDocument();
     expect(screen.getByText(/No Ground-Truth Fraud Labels/i)).toBeInTheDocument();
 
     // Navigate to Portfolio Backtest
