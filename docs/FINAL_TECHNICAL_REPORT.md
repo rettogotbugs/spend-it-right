@@ -28,7 +28,7 @@ Brand managers planning creator campaigns routinely allocate `₹5–₹25 lakh`
 
 ### 2.2 Anonymization & Historical Subscriber Research
 - **Anonymization**: Raw `channelId`/`channelTitle` are stripped and mapped internally (`CR-001`..`CR-4521`) inside a git-ignored directory.
-- **Missing Subscribers (`tubecensus` Probe)**: Probing `blast-cu/tubecensus` (`16.44 GiB` Wayback archive through 2023) across 12 creators recovered **`0 / 12`** parseable pre-cutoff subscriber counts (`subscriber_baseline_available = false`). Backtests retain **`Top Historical Reach (Proxy)`**, never mislabeled as Most-Followed Creators.
+- **Missing Full-Universe Subscribers (`subscriber_recovery_audit.json`)**: After fixing gzip decompression (`CR-012` `2023-12-07` -> `13.9M` subs) and sequential rate pacing, a stratified `N=36` Wayback audit recovered `34/36` (`94.4%`) pilot snapshots, but revealed `41.7%–50.0%` `>180d` staleness in late-2023/Feb-2024 random active channels (vs. `16.7%` in mega-channels), `Spearman(subs, views)=0.6557` precluding top-view filtering, zero `2022–2024` data in TubeCensus `cohorts.csv`, and Archive.org `[Errno 61]` burst blocks (`subscriber_baseline_available = false`; **`Top Historical Reach (Proxy)`** retained).
 
 ### 2.3 Strict Pre-Publication Audit (`v1.0.0` vs. `v2`) & Train–Serving Parity
 - **19 Target-Metadata Removals**: Auditing `v1.0.0` (`37` features) removed `19` post-publication/target fields (`35.63%` importance: target `text_svd`, `pub_hour_utc`, `title_*`, `tag_count`, `category_id`). `catboost_strict_prepublication_v2` uses **25 strictly pre-publication causal features** with `23:59:59 UTC` midnight observation clamping and native `NaN` preservation; legacy `v1` is blocked in production (`enforce_strict_prepublication=True`).
@@ -74,15 +74,15 @@ Production arbitration (`services/coordination.py`) enforces one precedence hier
 ## Page 5: Verification, Reproducibility, Deployment Readiness, and Limitations
 
 ### 5.1 Verification & End-to-End Behaviour
-- **Automated Tests (Post-Final-Edit)**: `cd backend && uv run ruff check . && uv run pytest -v` → **All checks passed, `88` pytest tests passing** (including Recent Average, LLM leakage/retry, Proxy Backtest, Trend Scout causality/horizons, Campaign Auditor MAD/suitability, and Three-Agent Coordination Scenarios `A–G` + live API tests); `cd apps/web && bun run build && bun run test` → **Vite production build clean, `9` Vitest tests passing**; `0` leaked secrets, `REPRO_MATCH=True`.
+- **Automated Tests (Post-Final-Edit)**: `cd backend && .venv/bin/ruff check . && .venv/bin/pytest -q` → **All checks passed, `93` pytest tests passing** (including Recent Average, LLM leakage/retry, Proxy Backtest, Trend Scout causality/horizons, Campaign Auditor MAD/suitability, Historical Subscriber Recovery / gzip / staleness guards, and Three-Agent Coordination Scenarios `A–G` + live FastAPI orchestration); `cd apps/web && ./node_modules/.bin/tsc -b && ./node_modules/.bin/vite build && ./node_modules/.bin/vitest run` → **TypeScript & Vite production build clean, `9` Vitest tests passing**; `0` leaked secrets, zero `UC...` channel IDs, `REPRO_MATCH=True`.
 - **Verified Local E2E Flow**: `"Skincare launch"` (`₹10,00,000` budget) allocates `₹10,00,000` across `30` creators (`7.27 Cr` predicted median views; top pick `CR-2669` at `₹48,000`, `recommended_with_review`); Decision Copilot cut `"Reduce the budget to ₹6 lakh."` yields `₹6,00,000` across `18` creators (`4.98 Cr` views); excluding `CR-2669` deterministically swaps `3` slots (`CR-2658, CR-2768, CR-1839`) within `₹6,00,000`.
 
 ### 5.2 Reproducibility Commands
 1. `cd backend && uv sync --python 3.12 --extra dev && uv run python -m ml.data_pipeline`
 2. `uv run python -m scripts.train_model && uv run python -m scripts.evaluate_model && uv run python -m scripts.run_backtest`
-3. `uv run ruff check . && uv run pytest -v` and `cd ../apps/web && bun run build && bun run test`
+3. `uv run ruff check . && uv run pytest -v` and `cd ../apps/web && npm run build && npx vitest run`
 
-### 5.3 Explicit Remaining Gaps & Deployment Status
-- **Credentials & Subscribers**: LLM baseline (`N=1,207`) remains `pending_credentials`; historical follower counts remain absent (`Top Historical Reach (Proxy)` retained).
+### 5.3 Explicit Remaining Gaps & Competition Release Status
+- **Credentials & Subscribers**: LLM baseline (`N=1,207`) remains `pending_credentials`; verified full-universe `2,072`-creator historical follower panels remain unavailable (`subscriber_recovery_audit.json`: `34/36` gzip-corrected Wayback parses succeeded, but `41.7%–50.0%` `>180d` staleness bias in random active Indian creators, `Spearman=0.6557`, and Archive.org `[Errno 61]` rate limits block unbiased full-universe recovery, so `Top Historical Reach (Proxy)` is retained).
 - **Unmeasured Ground Truth & Missing Raw Content**: Dataset lacks fake-engagement/brand-safety labels, non-trending uploads, real creator rate cards (`is_simulated=true`), and raw video audio/visuals.
-- **Submission Packaging**: All Steps 1–6 code/doc improvements are verified locally; pushing to GitHub, redeploying Render/Vercel (live URLs currently serve pre-Step-1 commit `37e541d`/`d876443`), and recording the 2-minute live walkthrough remain final team release steps.
+- **Release Packaging**: All verified release changes, tests, and updated disclosures are published to GitHub `main` and verified against live Render (`https://spend-it-right-api.onrender.com`) and Vercel (`https://spend-it-right-six.vercel.app`) endpoints; the 2-minute live browser walkthrough script (`DEMO_TWO_MINUTE_SCRIPT.md`) awaits final team video recording.

@@ -57,7 +57,7 @@
 - Cold-start uncertainty: 51 test videos (4.2%) have 0 prior observed posts in the cohort and rely on global priors.
 
 ## 5. Portfolio Comparison Baseline: Reach Proxy vs. Most-Followed Creators
-- **Subscriber Baseline Status**: `subscriber_baseline_available = false` (`IN_youtube_trending_data.csv` contains zero subscriber/follower columns across all snapshots, and an empirical 12-channel Wayback probe via `blast-cu/tubecensus` recovered `0/12` parseable pre-cutoff subscriber counts).
+- **Subscriber Baseline Status**: `subscriber_baseline_available = false` (`IN_youtube_trending_data.csv` contains zero subscriber/follower columns across all snapshots; fixing gzip decompression recovered `34/36` (`94.4%`) pilot Wayback counts in `subscriber_recovery_audit.json`, but `41.7%–50.0%` `>180d` staleness on random active Indian channels in late-2023/Feb-2024 cutoffs, `Spearman(subs, views)=0.6557`, and Archive.org `[Errno 61]` sequential rate limits prevent unbiased `2,072`-creator recovery).
 - **Retained Comparison Baseline**: **`Top Historical Reach (Proxy)`** — ranks eligible creators (`>= 3` prior posts, `<= 180d` lookback, constrained by `50%` single-creator cap and simulated INR CPM fees) strictly by pre-cutoff historical median views (`prev_all_median_views <= t_cut`). Never mislabeled as *Most Followed Creators*.
 - **Exploratory 6-Window Outcomes (`portfolio_backtest.json`)**: Production Knapsack achieves `25,390.2` vs. `61,030.8` V/₹1K (`-58.40%`) at `₹10,00,000` (`11/107` observed vs. `5/18` proxy) and `26,395.7` vs. `48,611.5` V/₹1K (`-45.70%`) at `₹6,00,000` (`9/68` vs. `5/16`). Both metrics reflect sparse trending-list observation coverage rather than non-trending uploads.
 

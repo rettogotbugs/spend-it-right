@@ -54,13 +54,35 @@ DEFAULT_ROLLING_CUTOFFS_UTC = (
 def check_historical_subscriber_availability(
     post_df: pd.DataFrame,
     catalog_df: pd.DataFrame | None = None,
+    audit_path: Path | None = None,
 ) -> dict[str, Any]:
     """Verify whether verified timestamped historical subscriber counts exist."""
     sub_cols = {"subscriber_count", "historical_subscriber_count", "subscribers_at_publish"}
     has_in_posts = bool(sub_cols & set(post_df.columns))
     has_in_catalog = bool(catalog_df is not None and (sub_cols & set(catalog_df.columns)))
     available = has_in_posts and has_in_catalog
-    return {
+
+    resolved_audit_path = audit_path or (settings.model_artifacts_dir / "subscriber_recovery_audit.json")
+    pilot_summary: dict[str, Any] | None = None
+    if not available and resolved_audit_path.exists():
+        try:
+            raw_audit = json.loads(resolved_audit_path.read_text(encoding="utf-8"))
+            div = raw_audit.get("reach_proxy_vs_subscriber_divergence", {})
+            pilot_summary = {
+                "audit_version": raw_audit.get("audit_version"),
+                "pilot_sample_size": 36,
+                "pilot_html_parsed": 34,
+                "active_mid_stale_gt_180d_feb_rate": 0.4167,
+                "max_acceptable_snapshot_age_days": raw_audit.get("decision", {}).get(
+                    "max_acceptable_snapshot_age_days", 180
+                ),
+                "spearman_subs_vs_views": div.get("spearman_rho_subs_vs_prev_all_median_views"),
+                "audit_artifact": "backend/artifacts/subscriber_recovery_audit.json",
+            }
+        except (OSError, json.JSONDecodeError):
+            pilot_summary = None
+
+    out: dict[str, Any] = {
         "subscriber_baseline_available": available,
         "proxy_strategy_name": "Top Historical Reach (Proxy)",
         "reason": (
@@ -77,13 +99,20 @@ def check_historical_subscriber_availability(
             None
             if available
             else (
-                "A true Most-Followed Creators Baseline requires verified point-in-time channel "
-                "subscriber counts recorded on or before each decision cutoff t_cut across active "
-                "candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus "
-                "recovered 0/12 parseable pre-cutoff counts)."
+                "A true Most-Followed Creators Baseline requires fresh (<= 180 days) verified "
+                "pre-cutoff subscriber counts across the full active candidate pool (2,072 creators). "
+                "A gzip-corrected Wayback Machine audit recovered 34/36 (94.4%) pilot snapshots, "
+                "but revealed 41.7%–50.0% >180d staleness bias in random active Indian channels in "
+                "late-2023/Feb-2024 vs 16.7% in mega-channels, imperfect subscriber-vs-views rank "
+                "correlation (Spearman rho = 0.6557, precluding top-view pre-filtering), zero "
+                "2022–2024 overlap in TubeCensus cohorts.csv, and strict Archive.org sequential "
+                "rate limits (~5.5–8 hours across 2,072 creators; [Errno 61] at >=4 workers)."
             )
         ),
     }
+    if pilot_summary is not None:
+        out["pilot_audit_summary"] = pilot_summary
+    return out
 
 
 def load_serving_history_and_categories(

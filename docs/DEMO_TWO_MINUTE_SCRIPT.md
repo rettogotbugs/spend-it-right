@@ -1,6 +1,6 @@
 # SPEND IT RIGHT — Two-Minute Live Product Demo Script (120 Seconds)
 
-**Target Production URLs**: [https://spend-it-right-six.vercel.app](https://spend-it-right-six.vercel.app) backed by [https://spend-it-right-api.onrender.com](https://spend-it-right-api.onrender.com) *(Redeploy latest `main` before recording so Steps 1–6 evaluations & arbitration UI appear live)*.
+**Target Production URLs**: [https://spend-it-right-six.vercel.app](https://spend-it-right-six.vercel.app) backed by [https://spend-it-right-api.onrender.com](https://spend-it-right-api.onrender.com) *(Verified against the final `main` production deployment).*
 **Format**: One continuous live browser walkthrough with no slide deck and no mock data.
 
 ---

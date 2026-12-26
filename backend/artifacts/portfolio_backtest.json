@@ -10,7 +10,16 @@
       "subscriber_baseline_available": false,
       "proxy_strategy_name": "Top Historical Reach (Proxy)",
       "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
-      "missing_data_requirement": "A true Most-Followed Creators Baseline requires verified point-in-time channel subscriber counts recorded on or before each decision cutoff t_cut across active candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus recovered 0/12 parseable pre-cutoff counts)."
+      "missing_data_requirement": "A true Most-Followed Creators Baseline requires fresh (<= 180 days) verified pre-cutoff subscriber counts across the full active candidate pool (2,072 creators). A gzip-corrected Wayback Machine audit recovered 34/36 (94.4%) pilot snapshots, but revealed 41.7%\u201350.0% >180d staleness bias in random active Indian channels in late-2023/Feb-2024 vs 16.7% in mega-channels, imperfect subscriber-vs-views rank correlation (Spearman rho = 0.6557, precluding top-view pre-filtering), zero 2022\u20132024 overlap in TubeCensus cohorts.csv, and strict Archive.org sequential rate limits (~5.5\u20138 hours across 2,072 creators; [Errno 61] at >=4 workers).",
+      "pilot_audit_summary": {
+        "audit_version": "2.0.0",
+        "pilot_sample_size": 36,
+        "pilot_html_parsed": 34,
+        "active_mid_stale_gt_180d_feb_rate": 0.4167,
+        "max_acceptable_snapshot_age_days": 180,
+        "spearman_subs_vs_views": 0.6557,
+        "audit_artifact": "backend/artifacts/subscriber_recovery_audit.json"
+      }
     },
     "aggregate_summary": {
       "optimized": {
@@ -402,7 +411,16 @@
       "subscriber_baseline_available": false,
       "proxy_strategy_name": "Top Historical Reach (Proxy)",
       "reason": "IN_youtube_trending_data.csv contains no historical subscriber counts. To avoid fabricating subscriber data or leaking current counts into past cutoffs, the benchmark uses a clearly labelled 'Top Historical Reach (Proxy)' baseline ranked by past observed views prior to each decision date.",
-      "missing_data_requirement": "A true Most-Followed Creators Baseline requires verified point-in-time channel subscriber counts recorded on or before each decision cutoff t_cut across active candidates (an empirical 12-channel Wayback Machine probe via blast-cu/tubecensus recovered 0/12 parseable pre-cutoff counts)."
+      "missing_data_requirement": "A true Most-Followed Creators Baseline requires fresh (<= 180 days) verified pre-cutoff subscriber counts across the full active candidate pool (2,072 creators). A gzip-corrected Wayback Machine audit recovered 34/36 (94.4%) pilot snapshots, but revealed 41.7%\u201350.0% >180d staleness bias in random active Indian channels in late-2023/Feb-2024 vs 16.7% in mega-channels, imperfect subscriber-vs-views rank correlation (Spearman rho = 0.6557, precluding top-view pre-filtering), zero 2022\u20132024 overlap in TubeCensus cohorts.csv, and strict Archive.org sequential rate limits (~5.5\u20138 hours across 2,072 creators; [Errno 61] at >=4 workers).",
+      "pilot_audit_summary": {
+        "audit_version": "2.0.0",
+        "pilot_sample_size": 36,
+        "pilot_html_parsed": 34,
+        "active_mid_stale_gt_180d_feb_rate": 0.4167,
+        "max_acceptable_snapshot_age_days": 180,
+        "spearman_subs_vs_views": 0.6557,
+        "audit_artifact": "backend/artifacts/subscriber_recovery_audit.json"
+      }
     },
     "aggregate_summary": {
       "optimized": {
