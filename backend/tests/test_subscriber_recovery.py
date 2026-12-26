@@ -127,3 +127,17 @@ def test_subscriber_recovery_audit_artifact_is_anonymized_and_consistent() -> No
     assert len(pilot) == 36
     assert sum(1 for r in pilot if r["quality_status"] == "ok") == 34
     assert all(str(r["creator_id"]).startswith("CR-") for r in pilot)
+
+
+def test_orchestrator_backtest_reuses_canonical_artifact_without_oom() -> None:
+    from fastapi.testclient import TestClient
+
+    from main import app
+
+    client = TestClient(app)
+    resp = client.post("/api/campaign/backtest", json={"budget_inr": 1_000_000, "eval_window_days": 45})
+    assert resp.status_code == 200
+    body = resp.json()
+    sub = body["subscriber_baseline_status"]
+    assert sub["subscriber_baseline_available"] is False
+    assert sub["pilot_audit_summary"]["pilot_html_parsed"] == 34

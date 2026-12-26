@@ -513,12 +513,17 @@ def run_rolling_portfolio_backtest(
     artifacts_dir: Path | None = None,
     pricing_config_override: dict[str, Any] | None = None,
     regime_label: str = "non_overlapping_primary",
+    preloaded_history: tuple[pd.DataFrame, dict[int, str]] | None = None,
+    preloaded_trend_agent: TrendScoutAgent | None = None,
+    preloaded_intel_agent: InfluencerIntelAgent | None = None,
+    preloaded_auditor_agent: CampaignAuditorAgent | None = None,
 ) -> dict[str, Any]:
     """Run chronological portfolio comparison inside the untouched test period."""
     processed_dir = processed_dir or (settings.data_dir / "processed")
     artifacts_dir = artifacts_dir or settings.model_artifacts_dir
 
-    predictor = QuantilePredictor(artifacts_dir)
+    intel_agent = preloaded_intel_agent or InfluencerIntelAgent(artifacts_dir)
+    predictor = intel_agent.predictor
     if not predictor.is_ready():
         missing = predictor.missing_artifacts()
         raise ModelNotReadyError(
@@ -526,7 +531,10 @@ def run_rolling_portfolio_backtest(
         )
 
     post_df = pd.read_csv(processed_dir / "post_training_data.csv")
-    history_df, category_names, _ = load_serving_history_and_categories(processed_dir)
+    if preloaded_history is not None:
+        history_df, category_names = preloaded_history
+    else:
+        history_df, category_names, _ = load_serving_history_and_categories(processed_dir)
     catalog_path = processed_dir / "creator_catalog.csv"
     catalog_df = pd.read_csv(catalog_path) if catalog_path.exists() else None
     sub_check = check_historical_subscriber_availability(post_df, catalog_df)
@@ -534,9 +542,8 @@ def run_rolling_portfolio_backtest(
     post_df["pub_dt"] = pd.to_datetime(post_df["published_at"], utc=True)
     pricing_cfg = pricing_config_override or load_pricing_config()
 
-    trend_agent = TrendScoutAgent(processed_dir / "weekly_topic_data.csv")
-    intel_agent = InfluencerIntelAgent(artifacts_dir)
-    auditor_agent = CampaignAuditorAgent()
+    trend_agent = preloaded_trend_agent or TrendScoutAgent(processed_dir / "weekly_topic_data.csv")
+    auditor_agent = preloaded_auditor_agent or CampaignAuditorAgent()
 
     neutral_brief = ParsedBrief(
         raw_brief=f"General India creator brand awareness campaign with ₹{budget_inr:,.0f} budget.",

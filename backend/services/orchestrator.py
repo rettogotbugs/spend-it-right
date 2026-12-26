@@ -889,10 +889,39 @@ class CampaignOrchestrator:
                 "Cannot run portfolio backtest before dataset and trained CatBoost models exist.",
                 missing_artifacts=missing,
             )
+        processed_dir = self.settings.data_dir / "processed"
+        precomputed_path = self.settings.model_artifacts_dir / "portfolio_backtest.json"
+        if precomputed_path.exists():
+            try:
+                saved = json.loads(precomputed_path.read_text(encoding="utf-8"))
+                if isinstance(saved, list):
+                    for item in saved:
+                        if (
+                            isinstance(item, dict)
+                            and item.get("regime_label") == "non_overlapping_primary"
+                            and round(float(item.get("budget_inr", -1.0)), 2)
+                            == round(float(request.budget_inr), 2)
+                            and int(item.get("eval_window_days", -1)) == int(request.eval_window_days)
+                        ):
+                            return CampaignBacktestResponse.model_validate(item)
+            except (OSError, json.JSONDecodeError, ValueError):
+                pass
+
+        hist_df, cat_names, _ = self._get_serving_history(processed_dir)
+        topic_csv = processed_dir / "weekly_topic_data.csv"
+        if self._trend_agent is None or self._trend_agent.weekly_topic_csv != topic_csv:
+            self._trend_agent = TrendScoutAgent(topic_csv)
+        if self._intel_agent is None or self._intel_agent.artifacts_dir != self.settings.model_artifacts_dir:
+            self._intel_agent = InfluencerIntelAgent(self.settings.model_artifacts_dir)
+
         result = run_rolling_portfolio_backtest(
             budget_inr=request.budget_inr,
             eval_window_days=request.eval_window_days,
-            processed_dir=self.settings.data_dir / "processed",
+            processed_dir=processed_dir,
             artifacts_dir=self.settings.model_artifacts_dir,
+            preloaded_history=(hist_df, cat_names),
+            preloaded_trend_agent=self._trend_agent,
+            preloaded_intel_agent=self._intel_agent,
+            preloaded_auditor_agent=self._auditor_agent,
         )
         return CampaignBacktestResponse.model_validate(result)
