@@ -14,7 +14,7 @@ SPEND IT RIGHT turns a natural-language brand campaign brief into an auditable, 
 
 Brand managers planning `₹5–₹25 lakh` creator campaigns routinely rely on raw subscriber counts, spreadsheets, or unverified LLM estimates. That breaks down because creator organic views fluctuate by orders of magnitude across posts, picking only top-reach anchors under-diversifies spend, and mid-stream manager revisions ("cut budget to ₹6 lakh", "exclude CR-2669") force manual re-planning.
 
-**SPEND IT RIGHT** resolves this via four guarantees:
+**SPEND IT RIGHT** addresses this through four engineering design principles:
 1. **LLMs Never Invent Numbers**: All view estimates, engagement baselines, simulated INR fees, prediction intervals, and allocations come strictly from historical observations, trained CatBoost `.cbm` weights, or deterministic math.
 2. **Strict Pre-Publication Causality (`catboost_strict_prepublication_v2`)**: Uses `25` causal historical/cadence features available strictly prior to upload—blocking legacy `v1` target-metadata models in production.
 3. **Exact Train–Serving Parity**: Both offline training and live API inference run the same strict feature contract over [creator_history_snapshots.csv.gz](backend/data/processed/creator_history_snapshots.csv.gz) (`5.3 MB`, `248,111` anonymized snapshots), achieving `0.0` numerical drift across all `1,207` chronological test rows.
@@ -24,7 +24,7 @@ Brand managers planning `₹5–₹25 lakh` creator campaigns routinely rely on 
 
 ## 2. Production Screenshots
 
-*Captured directly from the live hosted release (`commit 37e541d`) at `https://spend-it-right-six.vercel.app` paired with `https://spend-it-right-api.onrender.com`.*
+*Captured directly from the live hosted release (`commit 2bdcfdd`) at `https://spend-it-right-six.vercel.app` paired with `https://spend-it-right-api.onrender.com`.*
 
 | Campaign Planner (Desktop) | Campaign Workspace (`₹10L` Plan · Predicted Views) |
 |---|---|
@@ -133,7 +133,7 @@ bun run dev
 # Backend lint & unit/integration/parity/baseline tests
 cd backend && uv run ruff check . && uv run pytest -v
 
-# Frontend TypeScript/Vite build & 9 Vitest suites
+# Frontend TypeScript/Vite build & 9 Vitest tests
 cd apps/web && bun run build && bun run test
 
 # Reproducible ML training, evaluation & backtests (uses frozen artifacts if skipped)
